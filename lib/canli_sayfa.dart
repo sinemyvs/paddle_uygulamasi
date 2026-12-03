@@ -1,14 +1,21 @@
-// Canlı kamera (1. sürüm): kamera açık kalır, bir kare okunurken gelen kareler atlanır, hep en son kare okunur.
-// Ekranda: okunan satırlar, son karenin süresi ve özet (medyan, p95, 500 ms'yi aşan oran).
-// "Kaydet" bütün kare sürelerini CSV olarak Dosyalar > paddle_ocr klasörüne yazar.
-// Tablo (alanlar) ve sesli cevap sonraki sürümde.
+// Canlı kamera: kamera açık kalır, bir kare okunurken gelen kareler atlanır, hep en son kare okunur.
+// Her karede alanlar (ad, marka, gramaj, SKT, kalori, içindekiler) çıkarılıp oylanır (alan_cikar.dart);
+// aynı değer 2 karede görülen alan "kesin" olur (yeşil).
+//
+// Kayıt (Dosyalar > iPhone'umda > paddle_ocr):
+//   canli_log.jsonl    her okunan kare için bir satır, kendiliğinden (süre ölçümü: kare başına < 0,5 sn)
+//   urun_tablosu.csv   "Kaydet / Yeni ürün" (ya da ekrana çift dokunma) ile ürün başına bir satır
+//   urun_###.jpg       kayıt anındaki kare (doğruluğu sonra kontrol etmek için)
+import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
+import 'alan_cikar.dart';
 import 'ocr/paddle_ocr.dart';
 
 class CanliSayfa extends StatefulWidget {
@@ -18,23 +25,17 @@ class CanliSayfa extends StatefulWidget {
   State<CanliSayfa> createState() => _CanliSayfaState();
 }
 
-class _Olcum {
-  final int toplamMs, cevirmeMs, detMs, recMs, kutu, satir;
-  final String ayar;
-  _Olcum(this.toplamMs, this.cevirmeMs, this.detMs, this.recMs, this.kutu, this.satir, this.ayar);
-}
-
 class _CanliSayfaState extends State<CanliSayfa> {
   static const int sinirMs = 500; // Seçim kuralı: canlı modda kare başına en fazla 0,5 sn
-  /// Okuma çerçevesi (görüntünün oranı olarak). Yalnız bu bölge okunur.
+  /// Okuma çerçevesi (görüntünün oranı olarak). Varsayılan kapalı: görme engelli kullanıcı sarı
+  /// çerçeveyi göremez; yalnız "ortayı okumak ne kadar hızlandırır" denemesi için.
   static const Rect cerceve = Rect.fromLTRB(0.06, 0.25, 0.94, 0.75);
 
   String _boy = 'tiny';
   int _limit = 640;
   String _saglayici = 'CPU';
-  // Varsayılan: bütün kare okunur. Görme engelli kullanıcı sarı çerçeveyi göremez; çerçeve yalnız
-  // "ortayı okumak ne kadar hızlandırır" denemesi için. Yönlendirme sesle/titreşimle yapılacak.
   bool _cerceveAcik = false;
+  bool _metinGoster = false;
 
   CameraController? _kamera;
   PaddleOcr? _ocr;
@@ -42,7 +43,15 @@ class _CanliSayfaState extends State<CanliSayfa> {
   String _hata = '';
   String _metin = '';
   int _sonMs = 0;
-  final List<_Olcum> _olcumler = [];
+  final List<int> _sureler = [];
+  int _kareNo = 0;
+
+  final UrunTablosu _tablo = UrunTablosu();
+  Map<String, (String, bool)> _satir = {for (final a in alanlar) a: ('', false)};
+  RgbGoruntu? _sonGoruntu;
+
+  Directory? _klasor;
+  IOSink? _log;
 
   @override
   void initState() {
@@ -52,6 +61,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   Future<void> _baslat() async {
     try {
+      _klasor = await getApplicationDocumentsDirectory();
+      _log = File('${_klasor!.path}/canli_log.jsonl').openWrite(mode: FileMode.append);
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
       final kameralar = await availableCameras();
       final arka = kameralar.firstWhere((k) => k.lensDirection == CameraLensDirection.back,
@@ -72,7 +83,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     try {
       await _ocr?.kapat();
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
-      setState(_olcumler.clear);
+      setState(_sureler.clear);
     } catch (e) {
       setState(() => _hata = 'Model yüklenemedi: $e');
     } finally {
@@ -90,13 +101,31 @@ class _CanliSayfaState extends State<CanliSayfa> {
       final cevirme = sw.elapsedMilliseconds;
       final satirlar = await ocr.oku(g);
       final toplam = sw.elapsedMilliseconds;
+      _tablo.ekle(satirlar);
+      _kareNo++;
+      _log?.writeln(jsonEncode({
+        'zaman': DateTime.now().toIso8601String(),
+        'kare': _kareNo,
+        'toplam_ms': toplam,
+        'cevirme_ms': cevirme,
+        'det_ms': ocr.sonSure['det_ms'],
+        'rec_ms': ocr.sonSure['rec_ms'],
+        'kutu': ocr.sonSure['kutu_sayisi'],
+        'satir': satirlar.length,
+        'model': 'PP-OCRv6_$_boy',
+        'limit': _limit,
+        'saglayici': _saglayici,
+        'bolge': _cerceveAcik ? 'cerceve' : 'tam',
+        'boyut': '${g.genislik}x${g.yukseklik}',
+        'cihaz': 'iPhone 15',
+      }));
       if (!mounted) return;
       setState(() {
         _sonMs = toplam;
+        _sureler.add(toplam);
         _metin = satirlar.map((s) => s.metin).join('\n');
-        _olcumler.add(_Olcum(toplam, cevirme, ocr.sonSure['det_ms'] ?? 0, ocr.sonSure['rec_ms'] ?? 0,
-            ocr.sonSure['kutu_sayisi'] ?? 0, satirlar.length,
-            '$_boy;$_limit;$_saglayici;${_cerceveAcik ? 'cerceve' : 'tam'};${g.genislik}x${g.yukseklik}'));
+        _satir = _tablo.satir();
+        _sonGoruntu = g;
       });
     } catch (e) {
       if (mounted) setState(() => _hata = 'Kare hatası: $e');
@@ -105,32 +134,68 @@ class _CanliSayfaState extends State<CanliSayfa> {
     }
   }
 
+  /// Ürünün satırını urun_tablosu.csv'ye ekler, o anki kareyi JPG kaydeder, tabloyu sıfırlar.
   Future<void> _kaydet() async {
-    final klasor = await getApplicationDocumentsDirectory();
-    final zaman = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
-    final dosya = File('${klasor.path}/canli_olcum_$zaman.csv');
-    final b = StringBuffer('kare_no;toplam_ms;cevirme_ms;det_ms;rec_ms;kutu;satir;model;limit;saglayici;bolge;boyut;cihaz\n');
-    for (var i = 0; i < _olcumler.length; i++) {
-      final o = _olcumler[i];
-      b.writeln('${i + 1};${o.toplamMs};${o.cevirmeMs};${o.detMs};${o.recMs};${o.kutu};${o.satir};${o.ayar};iPhone 15');
+    final klasor = _klasor;
+    if (klasor == null) return;
+    if (_tablo.kareSayisi == 0) {
+      HapticFeedback.heavyImpact();
+      return;
     }
-    await dosya.writeAsString(b.toString());
+    final csv = File('${klasor.path}/urun_tablosu.csv');
+    final yeni = !csv.existsSync();
+    final no = yeni ? 1 : csv.readAsLinesSync().where((l) => l.trim().isNotEmpty).length; // başlık dahil
+    final foto = 'urun_${no.toString().padLeft(3, '0')}.jpg';
+    final satir = _tablo.satir();
+    final kesinler = [for (final a in alanlar) if (satir[a]!.$2 && satir[a]!.$1.isNotEmpty) a].join(',');
+    final alanlarCsv = [for (final a in alanlar) _csv(satir[a]!.$1)];
+    final b = StringBuffer();
+    if (yeni) {
+      b.write('﻿'); // Excel'in Türkçe karakterleri doğru açması için
+      b.writeln(['urun_no', 'zaman', ...alanlar, 'kesin_alanlar', 'kare_sayisi', 'foto', 'model'].join(';'));
+    }
+    b.writeln([
+      no,
+      DateTime.now().toIso8601String().split('.').first,
+      ...alanlarCsv,
+      _csv(kesinler),
+      _tablo.kareSayisi,
+      foto,
+      'PP-OCRv6_$_boy/$_limit/$_saglayici',
+    ].join(';'));
+    await csv.writeAsString(b.toString(), mode: FileMode.append, encoding: utf8);
+
+    final g = _sonGoruntu;
+    if (g != null) {
+      final im = img.Image.fromBytes(width: g.genislik, height: g.yukseklik, bytes: g.veri.buffer, numChannels: 3);
+      await File('${klasor.path}/$foto').writeAsBytes(img.encodeJpg(im, quality: 85));
+    }
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _tablo.sifirla();
+      _satir = _tablo.satir();
+    });
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${_olcumler.length} kare kaydedildi. Dosyalar > iPhone\'umda > paddle_ocr')));
+        duration: const Duration(seconds: 2),
+        content: Text('Ürün $no kaydedildi ($foto). Dosyalar > iPhone\'umda > paddle_ocr')));
   }
+
+  static String _csv(String s) =>
+      (s.contains(';') || s.contains('"') || s.contains('\n')) ? '"${s.replaceAll('"', '""')}"' : s;
 
   @override
   void dispose() {
     _kamera?.stopImageStream().catchError((_) {});
     _kamera?.dispose();
     _ocr?.kapat();
+    _log?.close();
     super.dispose();
   }
 
   String _ozet() {
-    if (_olcumler.isEmpty) return 'henüz ölçüm yok';
-    final s = _olcumler.map((o) => o.toplamMs).toList()..sort();
+    if (_sureler.isEmpty) return 'henüz ölçüm yok';
+    final s = [..._sureler]..sort();
     final medyan = s[s.length ~/ 2];
     final p95 = s[((s.length - 1) * 0.95).round()];
     final asan = s.where((x) => x > sinirMs).length * 100 / s.length;
@@ -147,20 +212,48 @@ class _CanliSayfaState extends State<CanliSayfa> {
         },
       );
 
+  Widget _tabloGorunumu() => ListView(
+        padding: const EdgeInsets.all(8),
+        children: [
+          Text('Ürün tablosu  (${_tablo.kareSayisi} kare)', style: const TextStyle(fontWeight: FontWeight.bold)),
+          for (final a in alanlar)
+            if (a != 'fiyat' || _satir[a]!.$1.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _satir[a]!.$1.isEmpty
+                      ? Colors.grey.shade200
+                      : (_satir[a]!.$2 ? Colors.green.shade100 : Colors.amber.shade50),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 120, child: Text(alanEtiketi[a]!, style: const TextStyle(fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(_satir[a]!.$1.isEmpty ? '—' : _satir[a]!.$1)),
+                  if (_satir[a]!.$2 && _satir[a]!.$1.isNotEmpty) const Icon(Icons.check, size: 18, color: Colors.green),
+                ]),
+              ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final k = _kamera;
     return Scaffold(
       appBar: AppBar(title: const Text('Canlı'), actions: [
         IconButton(
-            tooltip: 'Çerçeve',
+            tooltip: 'Tablo / okunan metin',
+            icon: Icon(_metinGoster ? Icons.table_rows : Icons.notes),
+            onPressed: () => setState(() => _metinGoster = !_metinGoster)),
+        IconButton(
+            tooltip: 'Çerçeve (hız denemesi)',
             icon: Icon(_cerceveAcik ? Icons.crop_free : Icons.fullscreen),
             onPressed: () => setState(() {
                   _cerceveAcik = !_cerceveAcik;
-                  _olcumler.clear();
+                  _sureler.clear();
                 })),
-        IconButton(tooltip: 'Sıfırla', icon: const Icon(Icons.restart_alt), onPressed: () => setState(_olcumler.clear)),
-        IconButton(tooltip: 'Kaydet', icon: const Icon(Icons.save), onPressed: _olcumler.isEmpty ? null : _kaydet),
+        IconButton(
+            tooltip: 'Süre özetini sıfırla', icon: const Icon(Icons.restart_alt), onPressed: () => setState(_sureler.clear)),
       ]),
       body: Column(children: [
         Padding(
@@ -173,43 +266,66 @@ class _CanliSayfaState extends State<CanliSayfa> {
         ),
         Expanded(
           flex: 3,
-          child: k == null
-              ? Center(child: _hata.isEmpty ? const CircularProgressIndicator() : Text(_hata))
-              : Center(
-                  child: CameraPreview(
-                    k,
-                    child: LayoutBuilder(
-                      builder: (context, alan) => Stack(children: [
-                        if (_cerceveAcik)
-                          Positioned(
-                            left: cerceve.left * alan.maxWidth,
-                            top: cerceve.top * alan.maxHeight,
-                            width: cerceve.width * alan.maxWidth,
-                            height: cerceve.height * alan.maxHeight,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                border: Border.all(color: Colors.yellowAccent, width: 3),
-                                borderRadius: BorderRadius.circular(8),
+          // Ekrana çift dokunma = Kaydet / Yeni ürün (görme engelli kullanıcı için).
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onDoubleTap: _kaydet,
+            child: k == null
+                ? Center(child: _hata.isEmpty ? const CircularProgressIndicator() : Text(_hata))
+                : Center(
+                    child: CameraPreview(
+                      k,
+                      child: LayoutBuilder(
+                        builder: (context, alan) => Stack(children: [
+                          if (_cerceveAcik)
+                            Positioned(
+                              left: cerceve.left * alan.maxWidth,
+                              top: cerceve.top * alan.maxHeight,
+                              width: cerceve.width * alan.maxWidth,
+                              height: cerceve.height * alan.maxHeight,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.yellowAccent, width: 3),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
                             ),
-                          ),
-                      ]),
+                        ]),
+                      ),
                     ),
                   ),
-                ),
+          ),
         ),
         Container(
           width: double.infinity,
           color: _sonMs > sinirMs ? Colors.red.shade100 : Colors.green.shade100,
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(6),
           child: Text('Son kare: $_sonMs ms   |   ${_ozet()}${_hata.isEmpty ? '' : '\n$_hata'}',
-              style: const TextStyle(fontWeight: FontWeight.bold)),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
         ),
         Expanded(
-          flex: 2,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(8),
-            child: Text(_metin.isEmpty ? '(metin yok)' : _metin, style: const TextStyle(fontSize: 16)),
+          flex: 3,
+          child: _metinGoster
+              ? SingleChildScrollView(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(_metin.isEmpty ? '(metin yok)' : _metin, style: const TextStyle(fontSize: 15)),
+                )
+              : _tabloGorunumu(),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.save_alt, size: 28),
+                label: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 14),
+                    child: Text('Kaydet / Yeni ürün', style: TextStyle(fontSize: 20))),
+                onPressed: _kaydet,
+              ),
+            ),
           ),
         ),
       ]),
