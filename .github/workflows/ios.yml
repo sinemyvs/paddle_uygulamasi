@@ -11,7 +11,7 @@ jobs:
   derle:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: subosito/flutter-action@v2
         with:
@@ -22,7 +22,17 @@ jobs:
       - run: flutter pub get
 
       - name: Derle (imzasız)
-        run: flutter build ios --release --no-codesign
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign 2>&1 | tee build.log
+
+      # Hata olursa kaydın sonunu not (annotation) olarak yaz: notlar giriş yapmadan da okunabiliyor.
+      - name: Hata özeti
+        if: failure()
+        run: |
+          grep -nE "error:|Error|rror \(|failed|Failed" build.log | tail -40 > ozet.txt || true
+          echo "::error title=hata satirlari::$(sed -e 's/%/%25/g' -e 's/\r//g' ozet.txt | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=kayit sonu::$(tail -60 build.log | sed -e 's/%/%25/g' -e 's/\r//g' | awk '{printf "%s%%0A", $0}')"
 
       - name: ipa paketle
         run: |
