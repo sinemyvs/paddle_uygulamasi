@@ -31,9 +31,17 @@ class _CanliSayfaState extends State<CanliSayfa> {
   /// çerçeveyi göremez; yalnız "ortayı okumak ne kadar hızlandırır" denemesi için.
   static const Rect cerceve = Rect.fromLTRB(0.06, 0.25, 0.94, 0.75);
 
-  String _boy = 'tiny';
-  int _limit = 640;
+  // Varsayılan small / 960 / 1080p: 720p + tiny ile içindekiler ve besin tablosu okunamadı (yazı çok küçük),
+  // süre ise 56 ms ile sınırın çok altındaydı (iPhone denemesi, 3 Aralık 2026).
+  String _boy = 'small';
+  int _limit = 960;
   String _saglayici = 'CPU';
+  String _cozunurluk = '1080p';
+  static const Map<String, ResolutionPreset> _cozunurlukler = {
+    '720p': ResolutionPreset.high,
+    '1080p': ResolutionPreset.veryHigh,
+    '4K': ResolutionPreset.ultraHigh,
+  };
   bool _cerceveAcik = false;
   bool _metinGoster = false;
 
@@ -64,18 +72,31 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _klasor = await getApplicationDocumentsDirectory();
       _log = File('${_klasor!.path}/canli_log.jsonl').openWrite(mode: FileMode.append);
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
-      final kameralar = await availableCameras();
-      final arka = kameralar.firstWhere((k) => k.lensDirection == CameraLensDirection.back,
-          orElse: () => kameralar.first);
-      final k = CameraController(arka, ResolutionPreset.high,
-          enableAudio: false, imageFormatGroup: ImageFormatGroup.bgra8888);
-      await k.initialize();
-      await k.startImageStream(_kareGeldi);
-      if (!mounted) return;
-      setState(() => _kamera = k);
+      await _kamerayiAc();
     } catch (e) {
       setState(() => _hata = 'Başlatılamadı: $e');
     }
+  }
+
+  Future<void> _kamerayiAc() async {
+    final eski = _kamera;
+    setState(() => _kamera = null);
+    if (eski != null) {
+      await eski.stopImageStream().catchError((_) {});
+      await eski.dispose();
+    }
+    final kameralar = await availableCameras();
+    final arka = kameralar.firstWhere((k) => k.lensDirection == CameraLensDirection.back,
+        orElse: () => kameralar.first);
+    final k = CameraController(arka, _cozunurlukler[_cozunurluk]!,
+        enableAudio: false, imageFormatGroup: ImageFormatGroup.bgra8888);
+    await k.initialize();
+    await k.startImageStream(_kareGeldi);
+    if (!mounted) return;
+    setState(() {
+      _kamera = k;
+      _sureler.clear();
+    });
   }
 
   Future<void> _modeliDegistir() async {
@@ -115,6 +136,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
         'model': 'PP-OCRv6_$_boy',
         'limit': _limit,
         'saglayici': _saglayici,
+        'kamera': _cozunurluk,
         'bolge': _cerceveAcik ? 'cerceve' : 'tam',
         'boyut': '${g.genislik}x${g.yukseklik}',
         'cihaz': 'iPhone 15',
@@ -161,7 +183,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _csv(kesinler),
       _tablo.kareSayisi,
       foto,
-      'PP-OCRv6_$_boy/$_limit/$_saglayici',
+      'PP-OCRv6_$_boy/$_limit/$_saglayici/$_cozunurluk',
     ].join(';'));
     await csv.writeAsString(b.toString(), mode: FileMode.append, encoding: utf8);
 
@@ -262,6 +284,16 @@ class _CanliSayfaState extends State<CanliSayfa> {
             _secim(_boy, {'tiny': 'tiny', 'small': 'small'}, (v) => _boy = v),
             _secim(_limit, {480: '480 px', 640: '640 px', 960: '960 px'}, (v) => _limit = v),
             _secim(_saglayici, {'CPU': 'CPU', 'CoreML': 'CoreML'}, (v) => _saglayici = v),
+            DropdownButton<String>(
+              value: _cozunurluk,
+              isDense: true,
+              items: [for (final c in _cozunurlukler.keys) DropdownMenuItem(value: c, child: Text(c))],
+              onChanged: (v) {
+                if (v == null || v == _cozunurluk) return;
+                setState(() => _cozunurluk = v);
+                _kamerayiAc();
+              },
+            ),
           ]),
         ),
         Expanded(

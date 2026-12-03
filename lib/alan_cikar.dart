@@ -159,8 +159,11 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
           ? double.parse(e[0]!.replaceAll('.', ''))
           : double.parse(e[0]!.replaceAll(',', '.'))
   ];
+  // Kural yalnız karede enerji başlığı varsa uygulanır: canlı kamerada rastgele iki sayının oranı
+  // 4,2 tutunca "kalori" sanılıyordu (iPhone denemesi, 3 Aralık 2026: "6").
+  final enerjiVar = kucuk.any((m) => RegExp(r'k\s?j|k\s?cal|enerj|energ|kalori').hasMatch(m));
   var cift = 0;
-  for (var i = 0; i + 1 < sayilar.length; i++) {
+  for (var i = 0; enerjiVar && i + 1 < sayilar.length; i++) {
     final a = sayilar[i], b = sayilar[i + 1];
     if (b > 5 && b <= 950 && a / b >= 4.0 && a / b <= 4.3) {
       ekle('kalori', _g(b), cift == 0 ? 3.0 : 0.5);
@@ -217,7 +220,12 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
           .replaceAll(RegExp(r"[^\p{L}\p{N}_' ]", unicode: true), ' ')
           .replaceAll(RegExp(r'\s+'), ' ')
           .trim();
-      if (p.length > 2 && p.length < 60) malzemeler.add(trKucuk(p));
+      // En az 3 harf: "35g6" gibi bozuk okumalar malzeme sayılmasın (iPhone denemesi).
+      if (p.length > 2 &&
+          p.length < 60 &&
+          p.replaceAll(RegExp(r'[^a-zA-ZçğıöşüÇĞİÖŞÜâîû]'), '').length >= 3) {
+        malzemeler.add(trKucuk(p));
+      }
       if (malzemeler.length == 5) break;
     }
     if (malzemeler.isNotEmpty) ekle('icindekiler_ilk5', malzemeler.join('; '), 1.0 + malzemeler.length / 5);
