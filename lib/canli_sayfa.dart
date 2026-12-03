@@ -51,6 +51,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
   String _hata = '';
   String _metin = '';
   int _sonMs = 0;
+  int _sonNetlik = 0;
   final List<int> _sureler = [];
   int _kareNo = 0;
 
@@ -86,10 +87,16 @@ class _CanliSayfaState extends State<CanliSayfa> {
       await eski.dispose();
     }
     final kameralar = await availableCameras();
-    final arka = kameralar.firstWhere((k) => k.lensDirection == CameraLensDirection.back,
-        orElse: () => kameralar.first);
-    final k = CameraController(arka, _cozunurlukler[_cozunurluk]!,
-        enableAudio: false, imageFormatGroup: ImageFormatGroup.bgra8888);
+    final arka = kameralar.firstWhere(
+      (k) => k.lensDirection == CameraLensDirection.back,
+      orElse: () => kameralar.first,
+    );
+    final k = CameraController(
+      arka,
+      _cozunurlukler[_cozunurluk]!,
+      enableAudio: false,
+      imageFormatGroup: ImageFormatGroup.bgra8888,
+    );
     await k.initialize();
     await k.startImageStream(_kareGeldi);
     if (!mounted) return;
@@ -119,30 +126,36 @@ class _CanliSayfaState extends State<CanliSayfa> {
     try {
       final sw = Stopwatch()..start();
       final g = kareyiCevir(kare, kamera.description.sensorOrientation, _cerceveAcik ? cerceve : null);
+      final net = netlik(g);
       final cevirme = sw.elapsedMilliseconds;
       final satirlar = await ocr.oku(g);
       final toplam = sw.elapsedMilliseconds;
       _tablo.ekle(satirlar);
       _kareNo++;
-      _log?.writeln(jsonEncode({
-        'zaman': DateTime.now().toIso8601String(),
-        'kare': _kareNo,
-        'toplam_ms': toplam,
-        'cevirme_ms': cevirme,
-        'det_ms': ocr.sonSure['det_ms'],
-        'rec_ms': ocr.sonSure['rec_ms'],
-        'kutu': ocr.sonSure['kutu_sayisi'],
-        'satir': satirlar.length,
-        'model': 'PP-OCRv6_$_boy',
-        'limit': _limit,
-        'saglayici': _saglayici,
-        'kamera': _cozunurluk,
-        'bolge': _cerceveAcik ? 'cerceve' : 'tam',
-        'boyut': '${g.genislik}x${g.yukseklik}',
-        'cihaz': 'iPhone 15',
-      }));
+      _log?.writeln(
+        jsonEncode({
+          'zaman': DateTime.now().toIso8601String(),
+          'kare': _kareNo,
+          'toplam_ms': toplam,
+          'cevirme_ms': cevirme,
+          'det_ms': ocr.sonSure['det_ms'],
+          'rec_ms': ocr.sonSure['rec_ms'],
+          'kutu': ocr.sonSure['kutu_sayisi'],
+          'satir': satirlar.length,
+          'model': 'PP-OCRv6_$_boy',
+          'limit': _limit,
+          'saglayici': _saglayici,
+          'kamera': _cozunurluk,
+          'bolge': _cerceveAcik ? 'cerceve' : 'tam',
+          'boyut': '${g.genislik}x${g.yukseklik}',
+          'ham_boyut': '${kare.width}x${kare.height}',
+          'netlik': net.round(),
+          'cihaz': 'iPhone 15',
+        }),
+      );
       if (!mounted) return;
       setState(() {
+        _sonNetlik = net.round();
         _sonMs = toplam;
         _sureler.add(toplam);
         _metin = satirlar.map((s) => s.metin).join('\n');
@@ -169,22 +182,27 @@ class _CanliSayfaState extends State<CanliSayfa> {
     final no = yeni ? 1 : csv.readAsLinesSync().where((l) => l.trim().isNotEmpty).length; // başlık dahil
     final foto = 'urun_${no.toString().padLeft(3, '0')}.jpg';
     final satir = _tablo.satir();
-    final kesinler = [for (final a in alanlar) if (satir[a]!.$2 && satir[a]!.$1.isNotEmpty) a].join(',');
+    final kesinler = [
+      for (final a in alanlar)
+        if (satir[a]!.$2 && satir[a]!.$1.isNotEmpty) a,
+    ].join(',');
     final alanlarCsv = [for (final a in alanlar) _csv(satir[a]!.$1)];
     final b = StringBuffer();
     if (yeni) {
       b.write('﻿'); // Excel'in Türkçe karakterleri doğru açması için
       b.writeln(['urun_no', 'zaman', ...alanlar, 'kesin_alanlar', 'kare_sayisi', 'foto', 'model'].join(';'));
     }
-    b.writeln([
-      no,
-      DateTime.now().toIso8601String().split('.').first,
-      ...alanlarCsv,
-      _csv(kesinler),
-      _tablo.kareSayisi,
-      foto,
-      'PP-OCRv6_$_boy/$_limit/$_saglayici/$_cozunurluk',
-    ].join(';'));
+    b.writeln(
+      [
+        no,
+        DateTime.now().toIso8601String().split('.').first,
+        ...alanlarCsv,
+        _csv(kesinler),
+        _tablo.kareSayisi,
+        foto,
+        'PP-OCRv6_$_boy/$_limit/$_saglayici/$_cozunurluk',
+      ].join(';'),
+    );
     await csv.writeAsString(b.toString(), mode: FileMode.append, encoding: utf8);
 
     final g = _sonGoruntu;
@@ -198,9 +216,12 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _satir = _tablo.satir();
     });
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
         duration: const Duration(seconds: 2),
-        content: Text('Ürün $no kaydedildi ($foto). Dosyalar > iPhone\'umda > paddle_ocr')));
+        content: Text('Ürün $no kaydedildi ($foto). Dosyalar > iPhone\'umda > paddle_ocr'),
+      ),
+    );
   }
 
   static String _csv(String s) =>
@@ -225,142 +246,176 @@ class _CanliSayfaState extends State<CanliSayfa> {
   }
 
   Widget _secim<T>(T deger, Map<T, String> secenekler, void Function(T) degisti) => DropdownButton<T>(
-        value: deger,
-        isDense: true,
-        items: [for (final e in secenekler.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-        onChanged: (v) {
-          setState(() => degisti(v as T));
-          _modeliDegistir();
-        },
-      );
+    value: deger,
+    isDense: true,
+    items: [for (final e in secenekler.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+    onChanged: (v) {
+      setState(() => degisti(v as T));
+      _modeliDegistir();
+    },
+  );
 
   Widget _tabloGorunumu() => ListView(
-        padding: const EdgeInsets.all(8),
-        children: [
-          Text('Ürün tablosu  (${_tablo.kareSayisi} kare)', style: const TextStyle(fontWeight: FontWeight.bold)),
-          for (final a in alanlar)
-            if (a != 'fiyat' || _satir[a]!.$1.isNotEmpty)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _satir[a]!.$1.isEmpty
-                      ? Colors.grey.shade200
-                      : (_satir[a]!.$2 ? Colors.green.shade100 : Colors.amber.shade50),
-                  borderRadius: BorderRadius.circular(6),
+    padding: const EdgeInsets.all(8),
+    children: [
+      Text('Ürün tablosu  (${_tablo.kareSayisi} kare)', style: const TextStyle(fontWeight: FontWeight.bold)),
+      for (final a in alanlar)
+        if (a != 'fiyat' || _satir[a]!.$1.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: BoxDecoration(
+              color: _satir[a]!.$1.isEmpty
+                  ? Colors.grey.shade200
+                  : (_satir[a]!.$2 ? Colors.green.shade100 : Colors.amber.shade50),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 120,
+                  child: Text(alanEtiketi[a]!, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(width: 120, child: Text(alanEtiketi[a]!, style: const TextStyle(fontWeight: FontWeight.w600))),
-                  Expanded(child: Text(_satir[a]!.$1.isEmpty ? '—' : _satir[a]!.$1)),
-                  if (_satir[a]!.$2 && _satir[a]!.$1.isNotEmpty) const Icon(Icons.check, size: 18, color: Colors.green),
-                ]),
-              ),
-        ],
-      );
+                Expanded(child: Text(_satir[a]!.$1.isEmpty ? '—' : _satir[a]!.$1)),
+                if (_satir[a]!.$2 && _satir[a]!.$1.isNotEmpty) const Icon(Icons.check, size: 18, color: Colors.green),
+              ],
+            ),
+          ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final k = _kamera;
     return Scaffold(
-      appBar: AppBar(title: const Text('Canlı'), actions: [
-        IconButton(
+      appBar: AppBar(
+        title: const Text('Canlı'),
+        actions: [
+          IconButton(
             tooltip: 'Tablo / okunan metin',
             icon: Icon(_metinGoster ? Icons.table_rows : Icons.notes),
-            onPressed: () => setState(() => _metinGoster = !_metinGoster)),
-        IconButton(
+            onPressed: () => setState(() => _metinGoster = !_metinGoster),
+          ),
+          IconButton(
             tooltip: 'Çerçeve (hız denemesi)',
             icon: Icon(_cerceveAcik ? Icons.crop_free : Icons.fullscreen),
             onPressed: () => setState(() {
-                  _cerceveAcik = !_cerceveAcik;
-                  _sureler.clear();
-                })),
-        IconButton(
-            tooltip: 'Süre özetini sıfırla', icon: const Icon(Icons.restart_alt), onPressed: () => setState(_sureler.clear)),
-      ]),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Wrap(spacing: 12, children: [
-            _secim(_boy, {'tiny': 'tiny', 'small': 'small'}, (v) => _boy = v),
-            _secim(_limit, {480: '480 px', 640: '640 px', 960: '960 px'}, (v) => _limit = v),
-            _secim(_saglayici, {'CPU': 'CPU', 'CoreML': 'CoreML'}, (v) => _saglayici = v),
-            DropdownButton<String>(
-              value: _cozunurluk,
-              isDense: true,
-              items: [for (final c in _cozunurlukler.keys) DropdownMenuItem(value: c, child: Text(c))],
-              onChanged: (v) {
-                if (v == null || v == _cozunurluk) return;
-                setState(() => _cozunurluk = v);
-                _kamerayiAc();
-              },
+              _cerceveAcik = !_cerceveAcik;
+              _sureler.clear();
+            }),
+          ),
+          IconButton(
+            tooltip: 'Süre özetini sıfırla',
+            icon: const Icon(Icons.restart_alt),
+            onPressed: () => setState(_sureler.clear),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Wrap(
+              spacing: 12,
+              children: [
+                _secim(_boy, {'tiny': 'tiny', 'small': 'small'}, (v) => _boy = v),
+                _secim(_limit, {480: '480 px', 640: '640 px', 960: '960 px'}, (v) => _limit = v),
+                _secim(_saglayici, {'CPU': 'CPU', 'CoreML': 'CoreML'}, (v) => _saglayici = v),
+                DropdownButton<String>(
+                  value: _cozunurluk,
+                  isDense: true,
+                  items: [for (final c in _cozunurlukler.keys) DropdownMenuItem(value: c, child: Text(c))],
+                  onChanged: (v) {
+                    if (v == null || v == _cozunurluk) return;
+                    setState(() => _cozunurluk = v);
+                    _kamerayiAc();
+                  },
+                ),
+              ],
             ),
-          ]),
-        ),
-        Expanded(
-          flex: 3,
-          // Ekrana çift dokunma = Kaydet / Yeni ürün (görme engelli kullanıcı için).
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onDoubleTap: _kaydet,
-            child: k == null
-                ? Center(child: _hata.isEmpty ? const CircularProgressIndicator() : Text(_hata))
-                : Center(
-                    child: CameraPreview(
-                      k,
-                      child: LayoutBuilder(
-                        builder: (context, alan) => Stack(children: [
-                          if (_cerceveAcik)
-                            Positioned(
-                              left: cerceve.left * alan.maxWidth,
-                              top: cerceve.top * alan.maxHeight,
-                              width: cerceve.width * alan.maxWidth,
-                              height: cerceve.height * alan.maxHeight,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.yellowAccent, width: 3),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
+          ),
+          Expanded(
+            flex: 3,
+            // Ekrana çift dokunma = Kaydet / Yeni ürün (görme engelli kullanıcı için).
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onDoubleTap: _kaydet,
+              child: k == null
+                  ? Center(child: _hata.isEmpty ? const CircularProgressIndicator() : Text(_hata))
+                  : Center(
+                      child: CameraPreview(
+                        k,
+                        child: LayoutBuilder(
+                          builder: (context, alan) => GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            // Tek dokunma: o noktaya odaklan ve pozlamayı ayarla. Çift dokunma: Kaydet.
+                            onTapUp: (d) {
+                              final p = Offset(d.localPosition.dx / alan.maxWidth, d.localPosition.dy / alan.maxHeight);
+                              k.setFocusPoint(p).catchError((_) {});
+                              k.setExposurePoint(p).catchError((_) {});
+                            },
+                            onDoubleTap: _kaydet,
+                            child: Stack(
+                              children: [
+                                if (_cerceveAcik)
+                                  Positioned(
+                                    left: cerceve.left * alan.maxWidth,
+                                    top: cerceve.top * alan.maxHeight,
+                                    width: cerceve.width * alan.maxWidth,
+                                    height: cerceve.height * alan.maxHeight,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: Colors.yellowAccent, width: 3),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ]),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
-        ),
-        Container(
-          width: double.infinity,
-          color: _sonMs > sinirMs ? Colors.red.shade100 : Colors.green.shade100,
-          padding: const EdgeInsets.all(6),
-          child: Text('Son kare: $_sonMs ms   |   ${_ozet()}${_hata.isEmpty ? '' : '\n$_hata'}',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        ),
-        Expanded(
-          flex: 3,
-          child: _metinGoster
-              ? SingleChildScrollView(
-                  padding: const EdgeInsets.all(8),
-                  child: Text(_metin.isEmpty ? '(metin yok)' : _metin, style: const TextStyle(fontSize: 15)),
-                )
-              : _tabloGorunumu(),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                icon: const Icon(Icons.save_alt, size: 28),
-                label: const Padding(
+          Container(
+            width: double.infinity,
+            color: _sonMs > sinirMs ? Colors.red.shade100 : Colors.green.shade100,
+            padding: const EdgeInsets.all(6),
+            child: Text(
+              'Son kare: $_sonMs ms, netlik $_sonNetlik   |   ${_ozet()}${_hata.isEmpty ? '' : '\n$_hata'}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: _metinGoster
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(8),
+                    child: Text(_metin.isEmpty ? '(metin yok)' : _metin, style: const TextStyle(fontSize: 15)),
+                  )
+                : _tabloGorunumu(),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.save_alt, size: 28),
+                  label: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text('Kaydet / Yeni ürün', style: TextStyle(fontSize: 20))),
-                onPressed: _kaydet,
+                    child: Text('Kaydet / Yeni ürün', style: TextStyle(fontSize: 20)),
+                  ),
+                  onPressed: _kaydet,
+                ),
               ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -371,6 +426,9 @@ RgbGoruntu kareyiCevir(CameraImage k, int donus, Rect? bolge) {
   final p = k.planes.first;
   final b = p.bytes, adim = p.bytesPerRow;
   final w = k.width, h = k.height;
+  // iOS kamera eklentisi kareyi zaten dik (portre) veriyor; sensör yönü yine 90° görünüyor.
+  // Dik kareyi bir daha döndürmek yazıyı yan yatırıyordu (iPhone denemesi: içindekiler okunamadı).
+  if (h > w) donus = 0;
   final dik = donus == 90 || donus == 270;
   final pw = dik ? h : w, ph = dik ? w : h;
   var x0 = 0, y0 = 0, x1 = pw, y1 = ph;
@@ -409,4 +467,30 @@ RgbGoruntu kareyiCevir(CameraImage k, int donus, Rect? bolge) {
     }
   }
   return RgbGoruntu(c, ow, oh);
+}
+
+/// Netlik puanı: gri görüntüde Laplace değerlerinin varyansı (seyrek örneklenmiş, birkaç ms).
+/// Bulanık karede düşük çıkar. Eşik henüz belirlenmedi; şimdilik yalnız gösterilip kaydediliyor.
+double netlik(RgbGoruntu g) {
+  final w = g.genislik, h = g.yukseklik, v = g.veri;
+  final adim = (w / 360).ceil().clamp(1, 1 << 20); // ~360 örnek genişlik
+  double gri(int x, int y) {
+    final i = (y * w + x) * 3;
+    return (v[i] + v[i + 1] + v[i + 2]) / 3.0;
+  }
+
+  var toplam = 0.0, kare = 0.0;
+  var n = 0;
+  for (var y = adim; y < h - adim; y += adim) {
+    for (var x = adim; x < w - adim; x += adim) {
+      // Komşular 1 piksel uzaklıkta: odak bulanıklığı ince ayrıntıyı (1-2 px) siler.
+      final l = 4 * gri(x, y) - gri(x - 1, y) - gri(x + 1, y) - gri(x, y - 1) - gri(x, y + 1);
+      toplam += l;
+      kare += l * l;
+      n++;
+    }
+  }
+  if (n == 0) return 0;
+  final ort = toplam / n;
+  return kare / n - ort * ort;
 }
