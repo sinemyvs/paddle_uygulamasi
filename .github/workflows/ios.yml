@@ -7,9 +7,14 @@ on:
   push:
   workflow_dispatch:
 
+# Yeni push gelince sırada bekleyen eski derleme iptal edilir.
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
 jobs:
   derle:
-    runs-on: macos-15
+    runs-on: macos-14   # macos-15 kuyruğu uzundu (3 Aralık 2026)
     steps:
       - uses: actions/checkout@v5
 
