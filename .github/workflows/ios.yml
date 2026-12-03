@@ -3,8 +3,9 @@
 # Yükleme: Windows'ta Sideloadly ile, kendi Apple ID'nle (imzayı Sideloadly atar).
 name: iOS ipa
 
+# Yalnız elle (Actions > iOS ipa > Run workflow). Asıl derleme Codemagic'te (codemagic.yaml);
+# 3 Aralık 2026'da GitHub Mac kuyruğu sunucu ayıramadı.
 on:
-  push:
   workflow_dispatch:
 
 # Yeni push gelince sırada bekleyen eski derleme iptal edilir.

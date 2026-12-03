@@ -1,0 +1,24 @@
+# Codemagic: iPhone için imzasız .ipa üretir (ücretsiz plan: ayda 500 dk Mac).
+# Başlatma: codemagic.io > uygulama > Start new build > "iOS imzasız ipa".
+# Çıktı: derleme sayfasında Artifacts > paddle_ocr.ipa. Yükleme: Windows'ta Sideloadly + kendi Apple ID'n.
+workflows:
+  ios-imzasiz:
+    name: iOS imzasız ipa
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: 3.41.9   # bilgisayardaki sürümle aynı
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Paketler
+        script: flutter pub get
+      - name: Derle (imzasız)
+        script: flutter build ios --release --no-codesign
+      - name: ipa paketle
+        script: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr paddle_ocr.ipa Payload
+    artifacts:
+      - paddle_ocr.ipa
