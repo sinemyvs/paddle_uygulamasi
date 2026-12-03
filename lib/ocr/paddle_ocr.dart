@@ -62,9 +62,17 @@ class PaddleOcr {
   PaddleOcr._(this._det, this._rec, this._karakterler, this.detEsik, this.kutuEsik, this.genisletme,
       this.boy, this.limit, this.recYigin);
 
-  static Future<PaddleOcr> yukle(String boy, {int limit = 640, int recYigin = 6}) async {
+  /// saglayici: 'CPU' ya da 'CoreML' (Apple'ın yapay zekâ altyapısı; desteklemediği katmanlar CPU'da çalışır).
+  /// kleidiKapali: ONNX Runtime'ın ARM hızlandırma kütüphanesini (KleidiAI) kapatır; iPhone'da tiny modelin
+  /// bozuk okuması bununla ilgili mi diye denemek için.
+  static Future<PaddleOcr> yukle(String boy,
+      {int limit = 640, int recYigin = 6, String saglayici = 'CPU', bool kleidiKapali = false}) async {
     final ort = OnnxRuntime();
-    final secenek = OrtSessionOptions(intraOpNumThreads: 4);
+    final secenek = OrtSessionOptions(
+      intraOpNumThreads: 4,
+      providers: saglayici == 'CoreML' ? [OrtProvider.CORE_ML, OrtProvider.CPU] : [OrtProvider.CPU],
+      sessionConfigs: kleidiKapali ? {'mlas.disable_kleidiai': '1'} : null,
+    );
     final det = await ort.createSessionFromAsset('assets/modeller/${boy}_det.onnx', options: secenek);
     final rec = await ort.createSessionFromAsset('assets/modeller/${boy}_rec.onnx', options: secenek);
     final sozluk = await rootBundle.loadString('assets/modeller/${boy}_sozluk.txt');
