@@ -34,7 +34,10 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  flutter_onnxruntime: 1.9.0
+  # 1.9.0'ın yerel kopyası: iOS'ta onnxruntime_extensions bağımlılığı çıkarıldı
+  # (indirildiği download.onnxruntime.ai'nin sertifikası bozuk). Ayrıntı: packages/flutter_onnxruntime/ios/
+  flutter_onnxruntime:
+    path: packages/flutter_onnxruntime
   camera: ^0.12.0+2
   image: ^4.13.1
   path_provider: ^2.1.6
