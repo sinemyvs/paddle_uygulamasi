@@ -1,0 +1,438 @@
+// PP-OCRv6 (ONNX) okuma motoru. paddleocr_vs/paddle_onnx.py içindeki "--duz" (telefon) yolunun
+// birebir Dart karşılığıdır; değişiklik yapılırsa ikisi birlikte değiştirilmeli ve
+// paddleocr_vs/dart_python_kiyas.py ile sonuçların aynı kaldığı kontrol edilmelidir.
+//
+// Adımlar:
+//   det   görsel uzun kenarı `limit` piksele küçültülür (32'nin katı), model yazı olasılık haritası verir
+//   kutu  harita eşiklenir, bağlı bileşenler bulunur, her bileşenin eğimi piksel momentlerinden
+//         hesaplanıp döndürülmüş kutu çıkarılır ve kenarlardan genişletilir
+//   kırp  her kutu bilineer örneklemeyle düz bir şeride çevrilir, dikey şerit 90° döndürülür
+//   rec   şeritler 48 piksel yüksekliğe getirilir; model her zaman adımı için en olası karakterin
+//         sırasını ve puanını verir (telefon_modeli_hazirla.py modele ArgMax ekledi), CTC çözülür
+
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
+
+/// Okunan bir satır. Kayıt biçimi Python tarafıyla aynıdır: {"metin", "guven", "kutu"}.
+class Satir {
+  final String metin;
+  final double guven;
+  final List<int> kutu; // [x0, y0, x1, y1]
+  Satir(this.metin, this.guven, this.kutu);
+
+  int get yukseklik => kutu[3] - kutu[1];
+
+  Map<String, dynamic> toJson() =>
+      {'metin': metin, 'guven': double.parse(guven.toStringAsFixed(4)), 'kutu': kutu};
+}
+
+/// RGB görüntü: satır satır, piksel başına 3 bayt (R, G, B).
+class RgbGoruntu {
+  final Uint8List veri;
+  final int genislik, yukseklik;
+  RgbGoruntu(this.veri, this.genislik, this.yukseklik);
+}
+
+class _Kutu {
+  final List<double> x, y; // 4 köşe: sol-üst, sağ-üst, sağ-alt, sol-alt
+  _Kutu(this.x, this.y);
+}
+
+class _Kesit {
+  final Uint8List veri; // RGB
+  final int w, h;
+  _Kesit(this.veri, this.w, this.h);
+}
+
+class PaddleOcr {
+  final OrtSession _det, _rec;
+  final List<String> _karakterler; // 0 = CTC boşluğu, sonra sözlük, en sonda boşluk karakteri
+  final double detEsik, kutuEsik, genisletme;
+  final String boy;
+  int limit;
+  final int recYigin;
+
+  /// Son okumanın süreleri (ms) ve kutu sayısı.
+  Map<String, int> sonSure = {};
+
+  PaddleOcr._(this._det, this._rec, this._karakterler, this.detEsik, this.kutuEsik, this.genisletme,
+      this.boy, this.limit, this.recYigin);
+
+  static Future<PaddleOcr> yukle(String boy, {int limit = 640, int recYigin = 6}) async {
+    final ort = OnnxRuntime();
+    final secenek = OrtSessionOptions(intraOpNumThreads: 4);
+    final det = await ort.createSessionFromAsset('assets/modeller/${boy}_det.onnx', options: secenek);
+    final rec = await ort.createSessionFromAsset('assets/modeller/${boy}_rec.onnx', options: secenek);
+    final sozluk = await rootBundle.loadString('assets/modeller/${boy}_sozluk.txt');
+    final ayar = jsonDecode(await rootBundle.loadString('assets/modeller/${boy}_ayar.json')) as Map<String, dynamic>;
+    final karakterler = ['<blank>', ...const LineSplitter().convert(sozluk), ' '];
+    return PaddleOcr._(det, rec, karakterler, (ayar['det_esik'] as num).toDouble(),
+        (ayar['kutu_esik'] as num).toDouble(), (ayar['genisletme'] as num).toDouble(), boy, limit, recYigin);
+  }
+
+  String get surum => 'PP-OCRv6_$boy ONNX (flutter_onnxruntime 1.9.0, onnxruntime 1.28)';
+
+  Future<void> kapat() async {
+    await _det.close();
+    await _rec.close();
+  }
+
+  // =============================================================== tümü
+  Future<List<Satir>> oku(RgbGoruntu im) async {
+    final sw = Stopwatch()..start();
+    final kutular = await _bul(im);
+    final detMs = sw.elapsedMilliseconds;
+
+    // Okuma sırası: yukarıdan aşağı, aynı satırda soldan sağa (Python ile aynı anahtar).
+    kutular.sort((a, b) {
+      final c = (a.y[0] ~/ 20).compareTo(b.y[0] ~/ 20);
+      return c != 0 ? c : a.x[0].compareTo(b.x[0]);
+    });
+    final kesitler = [for (final k in kutular) _kirp(im, k)];
+
+    // Benzer genişliktekiler aynı yığına (dolgu azalır).
+    final sira = List<int>.generate(kesitler.length, (i) => i)
+      ..sort((a, b) => (kesitler[a].w / kesitler[a].h).compareTo(kesitler[b].w / kesitler[b].h));
+    final okunan = List<(String, double)?>.filled(kesitler.length, null);
+    for (var i = 0; i < sira.length; i += recYigin) {
+      final parca = sira.sublist(i, math.min(i + recYigin, sira.length));
+      final sonuc = await _okuYigin([for (final j in parca) kesitler[j]]);
+      for (var k = 0; k < parca.length; k++) {
+        okunan[parca[k]] = sonuc[k];
+      }
+    }
+    sonSure = {'det_ms': detMs, 'rec_ms': sw.elapsedMilliseconds - detMs, 'kutu_sayisi': kutular.length};
+
+    final satirlar = <Satir>[];
+    for (var i = 0; i < kutular.length; i++) {
+      final (metin, guven) = okunan[i]!;
+      if (metin.trim().isEmpty) continue;
+      final k = kutular[i];
+      satirlar.add(Satir(metin, guven, [
+        k.x.reduce(math.min).toInt(),
+        k.y.reduce(math.min).toInt(),
+        k.x.reduce(math.max).toInt(),
+        k.y.reduce(math.max).toInt(),
+      ]));
+    }
+    return satirlar;
+  }
+
+  // =============================================================== det
+  Future<List<_Kutu>> _bul(RgbGoruntu im) async {
+    final h = im.yukseklik, w = im.genislik;
+    final oran = math.min(1.0, limit / math.max(h, w));
+    final yh = math.max(32, (h * oran / 32).round() * 32);
+    final yw = math.max(32, (w * oran / 32).round() * 32);
+    final kucuk = boyutlandir(im.veri, w, h, yw, yh);
+
+    // ImageNet ortalama/sapması, BGR kanal sırasıyla (PaddleOCR bu sırayı kullanır).
+    const ort = [0.485, 0.456, 0.406], sap = [0.229, 0.224, 0.225];
+    final n = yh * yw;
+    final x = Float32List(3 * n);
+    for (var i = 0; i < n; i++) {
+      final r = kucuk[i * 3], g = kucuk[i * 3 + 1], b = kucuk[i * 3 + 2];
+      x[i] = (b / 255.0 - ort[0]) / sap[0];
+      x[n + i] = (g / 255.0 - ort[1]) / sap[1];
+      x[2 * n + i] = (r / 255.0 - ort[2]) / sap[2];
+    }
+    final girdi = await OrtValue.fromList(x, [1, 3, yh, yw]);
+    final cikti = await _det.run({'x': girdi});
+    final deger = cikti['harita']!;
+    final hs = deger.shape; // [1, 1, H, W]
+    final mh = hs[2], mw = hs[3];
+    final liste = await deger.asFlattenedList();
+    final harita = Uint8List(liste.length);
+    for (var i = 0; i < liste.length; i++) {
+      harita[i] = liste[i] as int;
+    }
+    await girdi.dispose();
+    for (final v in cikti.values) {
+      await v.dispose();
+    }
+    return _kutular(harita, mw, mh, h / yh, w / yw);
+  }
+
+  /// Bağlı bileşenler (8 komşu) + moment tabanlı döndürülmüş kutu. Python: PaddleOnnx._kutular_duz
+  List<_Kutu> _kutular(Uint8List harita, int mw, int mh, double sy, double sx) {
+    // uint8 harita = round(olasılık * 255); olasılık > eşik  <=>  değer > eşik*255 (51)
+    final esik = (detEsik * 255).floor();
+    final etiket = Int32List(mw * mh);
+    final kuyruk = Int32List(mw * mh);
+    final kutular = <_Kutu>[];
+    var sonEtiket = 0;
+    for (var bas = 0; bas < mw * mh; bas++) {
+      if (harita[bas] <= esik || etiket[bas] != 0) continue;
+      if (sonEtiket >= 3000) break;
+      sonEtiket++;
+      // Genişlik öncelikli arama; bileşenin pikselleri kuyrukta [0, uzunluk) aralığında kalır.
+      var basK = 0, sonK = 0;
+      kuyruk[sonK++] = bas;
+      etiket[bas] = sonEtiket;
+      while (basK < sonK) {
+        final p = kuyruk[basK++];
+        final px = p % mw, py = p ~/ mw;
+        for (var dy = -1; dy <= 1; dy++) {
+          final ny = py + dy;
+          if (ny < 0 || ny >= mh) continue;
+          for (var dx = -1; dx <= 1; dx++) {
+            final nx = px + dx;
+            if (nx < 0 || nx >= mw) continue;
+            final q = ny * mw + nx;
+            if (harita[q] > esik && etiket[q] == 0) {
+              etiket[q] = sonEtiket;
+              kuyruk[sonK++] = q;
+            }
+          }
+        }
+      }
+      final k = _bilesenKutusu(harita, kuyruk, sonK, mw, sx, sy);
+      if (k != null) kutular.add(k);
+    }
+    return kutular;
+  }
+
+  /// Python: PaddleOnnx._kutular_duz + dissal_zarf + en_kucuk_dikdortgen
+  _Kutu? _bilesenKutusu(Uint8List harita, Int32List pik, int n, int mw, double sx, double sy) {
+    var minX = 1 << 30, maxX = -1, minY = 1 << 30, maxY = -1;
+    var toplam = 0.0;
+    final satirMin = <int, int>{}, satirMax = <int, int>{};
+    for (var i = 0; i < n; i++) {
+      final p = pik[i];
+      final x = p % mw, y = p ~/ mw;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      toplam += harita[p];
+      if (x < (satirMin[y] ?? 1 << 30)) satirMin[y] = x;
+      if (x > (satirMax[y] ?? -1)) satirMax[y] = x;
+    }
+    if (math.min(maxX - minX + 1, maxY - minY + 1) < 3) return null;
+    if (toplam / n / 255.0 < kutuEsik) return null;
+    final noktalar = <(int, int)>{
+      for (final y in satirMin.keys) ...[(satirMin[y]!, y), (satirMax[y]!, y)]
+    };
+    final dik = _enKucukDikdortgen(_dissalZarf(noktalar.toList()));
+    if (dik == null) return null;
+    final (cx, cy, ux, uy, w0, h0) = dik;
+    if (math.min(w0, h0) < 3) return null;
+    final d = w0 * h0 * genisletme / (2 * (w0 + h0));
+    final rw = w0 + 2 * d, rh = h0 + 2 * d;
+    if (math.min(rw, rh) < 5) return null;
+    final kose = [(-rw / 2, -rh / 2), (rw / 2, -rh / 2), (rw / 2, rh / 2), (-rw / 2, rh / 2)];
+    final xs = [for (final (a, b) in kose) (cx + a * ux - b * uy) * sx];
+    final ys = [for (final (a, b) in kose) (cy + a * uy + b * ux) * sy];
+    return _sirala(xs, ys);
+  }
+
+  /// Dışbükey zarf (Andrew'un monoton zinciri).
+  static List<(int, int)> _dissalZarf(List<(int, int)> noktalar) {
+    final p = [...noktalar]..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+    if (p.length <= 2) return p;
+    int capraz((int, int) o, (int, int) a, (int, int) b) =>
+        (a.$1 - o.$1) * (b.$2 - o.$2) - (a.$2 - o.$2) * (b.$1 - o.$1);
+    final alt = <(int, int)>[], ust = <(int, int)>[];
+    for (final q in p) {
+      while (alt.length >= 2 && capraz(alt[alt.length - 2], alt.last, q) <= 0) {
+        alt.removeLast();
+      }
+      alt.add(q);
+    }
+    for (final q in p.reversed) {
+      while (ust.length >= 2 && capraz(ust[ust.length - 2], ust.last, q) <= 0) {
+        ust.removeLast();
+      }
+      ust.add(q);
+    }
+    return [...alt.sublist(0, alt.length - 1), ...ust.sublist(0, ust.length - 1)];
+  }
+
+  /// Zarfın her kenarına hizalı kutuyu dener, en küçük alanlıyı döndürür: (cx, cy, ux, uy, genişlik, yükseklik)
+  static (double, double, double, double, double, double)? _enKucukDikdortgen(List<(int, int)> z) {
+    if (z.isEmpty) return null;
+    if (z.length == 1) return (z[0].$1.toDouble(), z[0].$2.toDouble(), 1.0, 0.0, 0.0, 0.0);
+    (double, double, double, double, double, double)? enIyi;
+    var enAlan = double.infinity;
+    for (var i = 0; i < z.length; i++) {
+      final (x0, y0) = z[i];
+      final (x1, y1) = z[(i + 1) % z.length];
+      final L = _uzunluk((x1 - x0).toDouble(), (y1 - y0).toDouble());
+      if (L == 0) continue;
+      final ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+      var u0 = double.infinity, u1 = -double.infinity, v0 = double.infinity, v1 = -double.infinity;
+      for (final (px, py) in z) {
+        final u = px * ux + py * uy, v = -px * uy + py * ux;
+        if (u < u0) u0 = u;
+        if (u > u1) u1 = u;
+        if (v < v0) v0 = v;
+        if (v > v1) v1 = v;
+      }
+      final alan = (u1 - u0) * (v1 - v0);
+      if (alan < enAlan - 1e-9) {
+        enAlan = alan;
+        final um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+        enIyi = (um * ux - vm * uy, um * uy + vm * ux, ux, uy, u1 - u0, v1 - v0);
+      }
+    }
+    return enIyi;
+  }
+
+  /// Dört köşeyi sol-üst, sağ-üst, sağ-alt, sol-alt sırasına koyar. Python: PaddleOnnx._sirala
+  static _Kutu _sirala(List<double> xs, List<double> ys) {
+    final idx = [0, 1, 2, 3]..sort((a, b) => xs[a].compareTo(xs[b]));
+    var sol = idx.sublist(0, 2), sag = idx.sublist(2);
+    sol.sort((a, b) => ys[a].compareTo(ys[b]));
+    sag.sort((a, b) => ys[a].compareTo(ys[b]));
+    final s = [sol[0], sag[0], sag[1], sol[1]];
+    return _Kutu([for (final i in s) xs[i]], [for (final i in s) ys[i]]);
+  }
+
+  // =============================================================== kırp
+  /// Python: PaddleOnnx._kirp_duz (cv2.warpAffine, INTER_LINEAR, BORDER_REPLICATE).
+  static _Kesit _kirp(RgbGoruntu im, _Kutu k) {
+    final w = math.max(1, _uzunluk(k.x[1] - k.x[0], k.y[1] - k.y[0]).round());
+    final h = math.max(1, _uzunluk(k.x[3] - k.x[0], k.y[3] - k.y[0]).round());
+    // Hedef (x, y) -> kaynak p0 + ex*x + ey*y
+    final exx = (k.x[1] - k.x[0]) / w, exy = (k.y[1] - k.y[0]) / w;
+    final eyx = (k.x[3] - k.x[0]) / h, eyy = (k.y[3] - k.y[0]) / h;
+    final cikti = Uint8List(w * h * 3);
+    final W = im.genislik, H = im.yukseklik, v = im.veri;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final sxk = k.x[0] + exx * x + eyx * y;
+        final syk = k.y[0] + exy * x + eyy * y;
+        final x0f = sxk.floorToDouble(), y0f = syk.floorToDouble();
+        final fx = sxk - x0f, fy = syk - y0f;
+        final x0 = _sinirla(x0f.toInt(), W), x1 = _sinirla(x0f.toInt() + 1, W);
+        final y0 = _sinirla(y0f.toInt(), H), y1 = _sinirla(y0f.toInt() + 1, H);
+        for (var c = 0; c < 3; c++) {
+          final a = v[(y0 * W + x0) * 3 + c], b = v[(y0 * W + x1) * 3 + c];
+          final cc = v[(y1 * W + x0) * 3 + c], dd = v[(y1 * W + x1) * 3 + c];
+          final deger = (a * (1 - fx) + b * fx) * (1 - fy) + (cc * (1 - fx) + dd * fx) * fy;
+          cikti[(y * w + x) * 3 + c] = deger.round().clamp(0, 255);
+        }
+      }
+    }
+    if (h / w >= 1.5) return _dondur90(_Kesit(cikti, w, h));
+    return _Kesit(cikti, w, h);
+  }
+
+  /// np.rot90 (saat yönünün tersine 90°): yeni[r][c] = eski[c][w-1-r]
+  static _Kesit _dondur90(_Kesit k) {
+    final yw = k.h, yh = k.w;
+    final c = Uint8List(k.veri.length);
+    for (var r = 0; r < yh; r++) {
+      for (var col = 0; col < yw; col++) {
+        final kaynak = (col * k.w + (k.w - 1 - r)) * 3;
+        final hedef = (r * yw + col) * 3;
+        c[hedef] = k.veri[kaynak];
+        c[hedef + 1] = k.veri[kaynak + 1];
+        c[hedef + 2] = k.veri[kaynak + 2];
+      }
+    }
+    return _Kesit(c, yw, yh);
+  }
+
+  static double _uzunluk(double dx, double dy) => math.sqrt(dx * dx + dy * dy);
+  static int _sinirla(int v, int n) => v < 0 ? 0 : (v >= n ? n - 1 : v);
+
+  // =============================================================== rec
+  Future<List<(String, double)>> _okuYigin(List<_Kesit> kesitler) async {
+    final oranlar = [for (final k in kesitler) k.w / k.h];
+    final gen = math.max(320, (48 * oranlar.reduce(math.max)).ceil());
+    final n = kesitler.length;
+    final x = Float32List(n * 3 * 48 * gen); // dolgu = 0
+    final kanal = 48 * gen;
+    for (var i = 0; i < n; i++) {
+      final yw = math.min(gen, (48 * oranlar[i]).ceil());
+      final r = boyutlandir(kesitler[i].veri, kesitler[i].w, kesitler[i].h, yw, 48);
+      final taban = i * 3 * kanal;
+      for (var yy = 0; yy < 48; yy++) {
+        for (var xx = 0; xx < yw; xx++) {
+          final p = (yy * yw + xx) * 3;
+          final o = yy * gen + xx;
+          // BGR sırası, (x/255 - 0.5) / 0.5
+          x[taban + o] = r[p + 2] / 127.5 - 1.0;
+          x[taban + kanal + o] = r[p + 1] / 127.5 - 1.0;
+          x[taban + 2 * kanal + o] = r[p] / 127.5 - 1.0;
+        }
+      }
+    }
+    final girdi = await OrtValue.fromList(x, [n, 3, 48, gen]);
+    final cikti = await _rec.run({'x': girdi});
+    final siraD = cikti['sira']!, puanD = cikti['puan']!;
+    final t = siraD.shape[1];
+    final siralar = await siraD.asFlattenedList();
+    final puanlar = await puanD.asFlattenedList();
+    await girdi.dispose();
+    for (final v in cikti.values) {
+      await v.dispose();
+    }
+    final sonuc = <(String, double)>[];
+    for (var i = 0; i < n; i++) {
+      final b = StringBuffer();
+      var toplam = 0.0, adet = 0, onceki = -1;
+      for (var j = 0; j < t; j++) {
+        final c = (siralar[i * t + j] as num).toInt();
+        if (c != 0 && c != onceki) {
+          b.write(c < _karakterler.length ? _karakterler[c] : '');
+          toplam += (puanlar[i * t + j] as num).toDouble();
+          adet++;
+        }
+        onceki = c;
+      }
+      sonuc.add((b.toString(), adet == 0 ? 0.0 : toplam / adet));
+    }
+    return sonuc;
+  }
+}
+
+/// cv2.resize(INTER_LINEAR) ile aynı: yarım piksel merkezli bilineer, kenarda kenar pikseli tekrarlanır.
+/// RGB (3 kanal) uint8 girdi ve çıktı.
+Uint8List boyutlandir(Uint8List v, int w, int h, int yw, int yh) {
+  if (w == yw && h == yh) return v;
+  final c = Uint8List(yw * yh * 3);
+  final ox = w / yw, oy = h / yh;
+  final x0s = Int32List(yw), x1s = Int32List(yw);
+  final fxs = Float64List(yw);
+  for (var x = 0; x < yw; x++) {
+    var s = (x + 0.5) * ox - 0.5;
+    if (s < 0) s = 0;
+    var x0 = s.floor();
+    if (x0 >= w - 1) {
+      x0 = w - 1;
+      s = x0.toDouble();
+    }
+    x0s[x] = x0;
+    x1s[x] = math.min(x0 + 1, w - 1);
+    fxs[x] = s - x0;
+  }
+  for (var y = 0; y < yh; y++) {
+    var s = (y + 0.5) * oy - 0.5;
+    if (s < 0) s = 0;
+    var y0 = s.floor();
+    if (y0 >= h - 1) {
+      y0 = h - 1;
+      s = y0.toDouble();
+    }
+    final y1 = math.min(y0 + 1, h - 1);
+    final fy = s - y0;
+    for (var x = 0; x < yw; x++) {
+      final a0 = (y0 * w + x0s[x]) * 3, a1 = (y0 * w + x1s[x]) * 3;
+      final b0 = (y1 * w + x0s[x]) * 3, b1 = (y1 * w + x1s[x]) * 3;
+      final fx = fxs[x];
+      final o = (y * yw + x) * 3;
+      for (var k = 0; k < 3; k++) {
+        final ust = v[a0 + k] * (1 - fx) + v[a1 + k] * fx;
+        final alt = v[b0 + k] * (1 - fx) + v[b1 + k] * fx;
+        c[o + k] = (ust * (1 - fy) + alt * fy).round().clamp(0, 255);
+      }
+    }
+  }
+  return c;
+}
