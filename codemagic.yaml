@@ -11,6 +11,10 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
+      # onnxruntime'ın CocoaPods paketi download.onnxruntime.ai'den iner; bu sitenin sertifikası
+      # bozuk (3 Aralık 2026). Swift Package Manager aynı kütüphaneyi GitHub'dan, SHA256 kontrollü indirir.
+      - name: Swift Package Manager'ı aç
+        script: flutter config --enable-swift-package-manager
       - name: Paketler
         script: flutter pub get
       - name: Derle (imzasız)

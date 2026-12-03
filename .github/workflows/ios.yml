@@ -3,9 +3,9 @@
 # Yükleme: Windows'ta Sideloadly ile, kendi Apple ID'nle (imzayı Sideloadly atar).
 name: iOS ipa
 
-# Yalnız elle (Actions > iOS ipa > Run workflow). Asıl derleme Codemagic'te (codemagic.yaml);
-# 3 Aralık 2026'da GitHub Mac kuyruğu sunucu ayıramadı.
+# Codemagic'te de aynı derleme var (codemagic.yaml); GitHub Mac kuyruğu bazen uzun.
 on:
+  push:
   workflow_dispatch:
 
 # Yeni push gelince sırada bekleyen eski derleme iptal edilir.
@@ -24,6 +24,10 @@ jobs:
           channel: stable
           flutter-version: 3.41.9   # bilgisayardaki sürümle aynı
           cache: true
+
+      # onnxruntime'ın CocoaPods paketi download.onnxruntime.ai'den iner; bu sitenin sertifikası
+      # bozuk (3 Aralık 2026). Swift Package Manager aynı kütüphaneyi GitHub'dan, SHA256 kontrollü indirir.
+      - run: flutter config --enable-swift-package-manager
 
       - run: flutter pub get
 
