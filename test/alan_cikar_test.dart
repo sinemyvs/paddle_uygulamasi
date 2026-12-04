@@ -9,8 +9,16 @@ import 'package:paddle_ocr/alan_cikar.dart';
 import 'package:paddle_ocr/ocr/paddle_ocr.dart';
 
 void main() {
-  test('Dart tablo = Python tablo', () {
-    final vakalar = jsonDecode(File('test/veri/alan_kiyas.json').readAsStringSync()) as List;
+  // alan_kiyas.json: ürünün fotoğrafları kare olarak; alan_kiyas_canli.json: ürün başına 8 kare,
+  // her karede satırların rastgele %70'i (canlı kamera benzetimi, malzeme oylamasını sınar).
+  for (final dosya in ['alan_kiyas.json', 'alan_kiyas_canli.json']) {
+    test('Dart tablo = Python tablo ($dosya)', () => _kiyasla('test/veri/$dosya'));
+  }
+}
+
+void _kiyasla(String yol) {
+  {
+    final vakalar = jsonDecode(File(yol).readAsStringSync()) as List;
     final farklar = <String>[];
     for (final v in vakalar) {
       final t = UrunTablosu();
@@ -33,5 +41,5 @@ void main() {
       print(f);
     }
     expect(farklar, isEmpty, reason: '${farklar.length} fark (${vakalar.length} ürün)');
-  });
+  }
 }

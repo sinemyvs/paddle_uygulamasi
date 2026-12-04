@@ -262,6 +262,9 @@ class UrunTablosu {
   final Map<String, Map<String, int>> _kare = {};
   final Map<String, String> _ornek = {};
   int kareSayisi = 0;
+  // İçindekiler malzeme malzeme oylanır: sade(malzeme) -> (kare sayısı, sıra toplamı, örnek yazım)
+  final Map<String, (int, int, String)> _malzeme = {};
+  int _listeKare = 0; // içindekiler listesi bulunan kare sayısı
 
   UrunTablosu({this.kesinKare = 2});
 
@@ -269,6 +272,8 @@ class UrunTablosu {
     _puan.clear();
     _kare.clear();
     _ornek.clear();
+    _malzeme.clear();
+    _listeKare = 0;
     kareSayisi = 0;
   }
 
@@ -287,7 +292,41 @@ class UrunTablosu {
           k[anahtar] = (k[anahtar] ?? 0) + 1;
         }
       }
+      if (alan == 'icindekiler_ilk5' && e.value.isNotEmpty) {
+        _listeKare++;
+        final gorulenM = <String>{};
+        for (final (deger, _) in e.value) {
+          final parcalar = deger.split('; ');
+          for (var sira = 0; sira < parcalar.length; sira++) {
+            final m = parcalar[sira];
+            final k = sade(m);
+            if (k.isEmpty || !gorulenM.add(k)) continue;
+            final eski = _malzeme[k];
+            _malzeme[k] = eski == null ? (1, sira, m) : (eski.$1 + 1, eski.$2 + sira, eski.$3);
+          }
+        }
+      }
     }
+  }
+
+  /// Uzun liste iki karede harfi harfine aynı okunmaz; bu yüzden her malzeme ayrı oylanır.
+  /// Yeterince karede görülen malzemeler (en az kesinKare ve en çok görülenin %30'u) ortalama
+  /// sıralarına göre dizilir, ilk 5'i alınır. Python: UrunTablosu._icindekiler
+  (String, bool)? _icindekiler() {
+    if (_malzeme.isEmpty) return null;
+    final enCok = _malzeme.values.map((v) => v.$1).reduce(math.max);
+    final esik = math.max(math.min(kesinKare, _listeKare), (0.3 * enCok).ceil());
+    final degerler = _malzeme.values.toList(); // ilk görülme sırasıyla
+    final secilen = [
+      for (var i = 0; i < degerler.length; i++)
+        if (degerler[i].$1 >= esik) (degerler[i].$2 / degerler[i].$1, degerler[i].$3, degerler[i].$1, i)
+    ];
+    if (secilen.isEmpty) return null;
+    // Dart'ın sort'u kararlı değil: eşitlikte ilk görülme sırası (Python'un kararlı sıralamasıyla aynı sonuç).
+    secilen.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$4.compareTo(b.$4));
+    final ilk5 = secilen.take(5).toList();
+    final kesin = _listeKare >= kesinKare && ilk5.every((s) => s.$3 >= kesinKare);
+    return (ilk5.map((s) => s.$2).join('; '), kesin);
   }
 
   /// Her alan için (değer, kesin_mi). Okunamayan alan boş kalır (uydurma yok).
@@ -298,6 +337,13 @@ class UrunTablosu {
       if (p == null || p.isEmpty) {
         sonuc[alan] = ('', false);
         continue;
+      }
+      if (alan == 'icindekiler_ilk5') {
+        final m = _icindekiler();
+        if (m != null) {
+          sonuc[alan] = m;
+          continue;
+        }
       }
       final anahtar = p.entries.reduce((a, b) => b.value > a.value ? b : a).key;
       final kesin = (_kare[alan]?[anahtar] ?? 0) >= math.min(kesinKare, kareSayisi);

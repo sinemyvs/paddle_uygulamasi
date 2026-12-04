@@ -33,8 +33,9 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   // Varsayılan small / 960 / 1080p: 720p + tiny ile içindekiler ve besin tablosu okunamadı (yazı çok küçük),
   // süre ise 56 ms ile sınırın çok altındaydı (iPhone denemesi, 3 Aralık 2026).
+  // 1280: 960'ta 1080p karedeki içindekiler satırları yazı bulmada ~5 piksele iniyor ve bulunamıyordu.
   String _boy = 'small';
-  int _limit = 960;
+  int _limit = 1280;
   String _saglayici = 'CPU';
   String _cozunurluk = '1080p';
   static const Map<String, ResolutionPreset> _cozunurlukler = {
@@ -320,7 +321,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
               spacing: 12,
               children: [
                 _secim(_boy, {'tiny': 'tiny', 'small': 'small'}, (v) => _boy = v),
-                _secim(_limit, {480: '480 px', 640: '640 px', 960: '960 px'}, (v) => _limit = v),
+                _secim(_limit, {640: '640 px', 960: '960 px', 1280: '1280 px', 1920: '1920 px'},
+                    (v) => _limit = v),
                 _secim(_saglayici, {'CPU': 'CPU', 'CoreML': 'CoreML'}, (v) => _saglayici = v),
                 DropdownButton<String>(
                   value: _cozunurluk,
