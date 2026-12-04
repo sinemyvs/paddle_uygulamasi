@@ -4,7 +4,10 @@
 //
 //   alanlariCikar(satirlar)  tek kare -> {alan: [(değer, ağırlık), ...]}
 //   UrunTablosu              kareleri biriktirir, her alan için oylama yapar -> tablo satırı
+import 'dart:convert';
 import 'dart:math' as math;
+
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'ocr/paddle_ocr.dart';
 
@@ -65,11 +68,104 @@ const List<String> markalar = [
   'Efes', 'Lezita', 'Namet', 'Pınar Süt', 'Söke', 'Sinangil', 'Değirmen', 'Ankara Makarna', "Nuh'un Ankara",
   'Piyale', 'Oba', 'Mutlu', 'Çizmeci', 'Kraft', 'Albeni', 'Biscolata', 'Eker', 'Gazi', 'Torku Banada',
 ];
-final List<(String, String)> _marka = () {
-  final l = {for (final m in markalar) (m, sade(m))}.toList();
-  l.sort((a, b) => b.$2.length.compareTo(a.$2.length));
-  return l;
-}();
+// Marka dizini: sade(marka) -> yazım; ve harf hatası toleransı için "bir harf silinmiş" dizini (6+ harf).
+// Asıl liste assets/marka_listesi.txt (Open Food Facts + elle yazılanlar; paddleocr_vs/marka_listesi_hazirla.py).
+// Yüklenmezse yukarıdaki elle yazılmış liste kullanılır. Python: _marka_dizini
+Map<String, String> _markaTam = {};
+Map<String, List<String>> _markaSilme = {};
+
+void markaListesiniAyarla(List<String> liste) {
+  final tam = <String, String>{}, silme = <String, List<String>>{};
+  for (final ham in liste) {
+    final ad = ham.trim();
+    if (ad.isEmpty) continue;
+    final k = sade(ad);
+    if (k.length < 3 || tam.containsKey(k)) continue;
+    tam[k] = ad;
+    if (k.length >= 6) {
+      for (final v in _silmeBicimleri(k)) {
+        (silme[v] ??= []).add(k);
+      }
+    }
+  }
+  _markaTam = tam;
+  _markaSilme = silme;
+}
+
+/// Uygulama açılırken çağrılır: assets/marka_listesi.txt (yüklenemezse elle yazılmış liste kalır).
+Future<void> markaListesiniYukle() async {
+  try {
+    markaListesiniAyarla(const LineSplitter().convert(await rootBundle.loadString('assets/marka_listesi.txt')));
+  } catch (_) {
+    markaListesiniAyarla(markalar);
+  }
+}
+
+void _markaDiziniHazirla() {
+  if (_markaTam.isEmpty) markaListesiniAyarla(markalar);
+}
+
+/// Kelimenin kendisi ve bir harfi silinmiş biçimleri, sabit sırayla. Python: _silme_bicimleri
+List<String> _silmeBicimleri(String k) {
+  final s = <String>{k};
+  for (var i = 0; i < k.length; i++) {
+    s.add(k.substring(0, i) + k.substring(i + 1));
+  }
+  return s.toList(); // LinkedHashSet: ekleme sırası korunur
+}
+
+/// Levenshtein uzaklığı en fazla 1 mi? Python: _bir_harf_fark
+bool _birHarfFark(String a, String b) {
+  if ((a.length - b.length).abs() > 1) return false;
+  if (a.length == b.length) {
+    var fark = 0;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) fark++;
+    }
+    return fark <= 1;
+  }
+  if (a.length > b.length) {
+    final t = a;
+    a = b;
+    b = t;
+  }
+  var i = 0;
+  while (i < a.length && a[i] == b[i]) {
+    i++;
+  }
+  return a.substring(i) == b.substring(i + 1);
+}
+
+/// Satırdaki 1-3 kelimelik gruplar listede aranır: önce tam, sonra (6+ harfte) 1 harf farkla.
+/// (marka, tam_mi) ya da null. Uzun gruplar önce denenir. Python: _marka_bul
+(String, bool)? _markaBul(String metin) {
+  _markaDiziniHazirla();
+  final kelimeler = [
+    for (final w in metin.split(RegExp(r'[\s,.;:/()\-]+')))
+      if (sade(w).isNotEmpty) sade(w)
+  ];
+  final gruplar = <String>[
+    for (final n in [3, 2, 1])
+      for (var i = 0; i + n <= kelimeler.length; i++) kelimeler.sublist(i, i + n).join()
+  ];
+  for (final g in gruplar) {
+    final ad = _markaTam[g];
+    if (ad != null) return (ad, true);
+  }
+  for (final g in gruplar) {
+    if (g.length < 6) continue;
+    for (final v in _silmeBicimleri(g)) {
+      for (final k in _markaSilme[v] ?? const <String>[]) {
+        if (_birHarfFark(g, k)) return (_markaTam[k]!, false);
+      }
+    }
+  }
+  return null;
+}
+
+// Üretici satırı: "Üretici: Eti Gıda San. ve Tic. A.Ş." -> "Eti". Python: _URETICI
+final _uretici = RegExp(r"(?:üretici|üreten|imalatçı|üretim\s*yeri|manufacturer|produced\s*by)[^:]{0,12}[:\s]\s*"
+    r"([a-zçğıöşü][a-zçğıöşü'&.\-]+(?:\s+[a-zçğıöşü][a-zçğıöşü'&.\-]+)?)\s+(?:gıda|gida|san\b|sanayi|tic\b|a\.?ş|ltd|food)");
 
 // ------------------------------------------------------------------ desenler
 final _tarih = RegExp(r'(?<!\d)(\d{1,2})[\s./:-]+(\d{1,2})[\s./:-]+(\d{2,4})');
@@ -199,16 +295,22 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
     }
   }
 
-  // Marka: bütün kelime olarak geçen bilinen marka. Kısa markalar (Eti, Sek, Tat) yalnız tek başına kelimeyse.
+  // Marka: satırdaki 1-3 kelimelik gruplar marka listesinde aranır (tam eşleşme; 6+ harfte 1 harf farkla
+  // düşük ağırlık). Bulunamazsa üretici satırındaki firma adı (daha düşük ağırlık).
   for (var i = 0; i < satirlar.length; i++) {
-    final m = metinler[i];
-    final kelimeler = {for (final w in m.split(RegExp(r'[\s,.;:/()-]+'))) if (w.isNotEmpty) sade(w)};
-    final birlesik = sade(m);
-    for (final (ad, sd) in _marka) {
-      if ((sd.length <= 4 && kelimeler.contains(sd)) || (sd.length > 4 && birlesik.contains(sd))) {
-        ekle('marka', ad, 1.0 + satirlar[i].yukseklik / 100);
-        break;
-      }
+    final bulunan = _markaBul(metinler[i]);
+    if (bulunan != null) {
+      ekle('marka', bulunan.$1, (1.0 + satirlar[i].yukseklik / 100) * (bulunan.$2 ? 1.0 : 0.6));
+    }
+  }
+  if (aday['marka'] == null) {
+    for (var i = 0; i < metinler.length; i++) {
+      final e = _uretici.firstMatch(kucuk[i]);
+      if (e == null) continue;
+      final bas = kucuk[i].indexOf(e[1]!);
+      final son = math.min(bas + e[1]!.length, metinler[i].length);
+      final ad = metinler[i].substring(bas, son).replaceAll(RegExp(r'^[ .\-]+|[ .\-]+$'), '');
+      if (sade(ad).length >= 3) ekle('marka', ad, 0.5);
     }
   }
 

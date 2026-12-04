@@ -9,6 +9,8 @@ import 'package:paddle_ocr/alan_cikar.dart';
 import 'package:paddle_ocr/ocr/paddle_ocr.dart';
 
 void main() {
+  // Uygulamadaki gibi asıl marka listesi (Python da paddleocr_vs/marka_listesi.txt'yi kullanıyor; ikisi aynı dosya).
+  setUpAll(() => markaListesiniAyarla(File('assets/marka_listesi.txt').readAsLinesSync()));
   // alan_kiyas.json: ürünün fotoğrafları kare olarak; alan_kiyas_canli.json: ürün başına 8 kare,
   // her karede satırların rastgele %70'i (canlı kamera benzetimi, malzeme oylamasını sınar).
   for (final dosya in ['alan_kiyas.json', 'alan_kiyas_canli.json']) {

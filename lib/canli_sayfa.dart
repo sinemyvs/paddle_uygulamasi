@@ -75,6 +75,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   Future<void> _baslat() async {
     try {
+      await markaListesiniYukle();
       _klasor = await getApplicationDocumentsDirectory();
       _log = File('${_klasor!.path}/canli_log.jsonl').openWrite(mode: FileMode.append);
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
