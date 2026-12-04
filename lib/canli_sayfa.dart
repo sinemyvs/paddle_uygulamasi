@@ -304,8 +304,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     padding: const EdgeInsets.all(8),
     children: [
       Text('Ürün tablosu  (${_tablo.kareSayisi} kare)', style: const TextStyle(fontWeight: FontWeight.bold)),
-      for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5'])
-        if (a != 'fiyat' || _satir[a]!.$1.isNotEmpty) _alanSatiri(a),
+      for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5']) _alanSatiri(a),
       const Padding(
         padding: EdgeInsets.only(top: 12),
         child: Text('Besin değerleri (100 g / 100 ml)', style: TextStyle(fontWeight: FontWeight.bold)),

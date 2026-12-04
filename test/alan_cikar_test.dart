@@ -16,6 +16,30 @@ void main() {
   for (final dosya in ['alan_kiyas.json', 'alan_kiyas_canli.json']) {
     test('Dart tablo = Python tablo ($dosya)', () => _kiyasla('test/veri/$dosya'));
   }
+
+  // Fotoğraf verisinde fiyat neredeyse yok; beklenen değerler Python alanlari_cikar'dan (4 Aralık 2026).
+  test('Fiyat yazılışları', () {
+    const beklenen = {
+      '24,95 TL': ('24,95', 1.2),
+      '₺24,95': ('24,95', 1.2),
+      'TL 24,95': ('24,95', 1.2),
+      '25 TL': ('25', 1.2),
+      'Birim fiyat 99,80 TL/kg': ('99,80', 0.36),
+      '24.95₺': ('24,95', 1.2),
+      'kutlu 12 kutu': null,
+      'Net 350 g': null,
+      'Enerji 1571 kJ': null,
+    };
+    beklenen.forEach((metin, b) {
+      final f = alanlariCikar([Satir(metin, 0.9, [0, 0, 100, 40])])['fiyat'];
+      if (b == null) {
+        expect(f, isNull, reason: metin);
+      } else {
+        expect(f!.single.$1, b.$1, reason: metin);
+        expect(f.single.$2, closeTo(b.$2, 1e-9), reason: metin);
+      }
+    });
+  });
 }
 
 void _kiyasla(String yol) {

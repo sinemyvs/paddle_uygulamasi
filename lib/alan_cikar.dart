@@ -176,7 +176,13 @@ final _uretimAnahtar = RegExp(r'ü\.?\s?t\b|üretim|prod|imal', caseSensitive: f
 final _miktar = RegExp(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|cl|lt|l|litre)\s*e?(?![a-zçğıöşü])',
     caseSensitive: false);
 final _kcal = RegExp(r'(\d+(?:[.,]\d+)?)\s*k\s?cal', caseSensitive: false);
-final _fiyat = RegExp(r'(\d{1,4}[.,]\d{2})\s*(?:tl|₺)|₺\s*(\d{1,4}[.,]\d{2})', caseSensitive: false);
+// Fiyat: "24,95 TL", "25 TL", "24.95₺", "₺24,95", "TL 24,95". "tl" başka bir kelimenin parçası olmamalı.
+final _fiyat = RegExp(
+    r'(?<![\d.,])(\d{1,4}(?:[.,]\d{2})?)\s*(?:tl|₺)(?![a-zçğıöşü])'
+    r'|(?:₺|(?<![a-zçğıöşü])tl)\s*(\d{1,4}(?:[.,]\d{2})?)(?![\d.,])',
+    caseSensitive: false);
+// Raf etiketindeki birim fiyat ("99,80 TL/kg", "kg fiyatı") asıl fiyat değildir.
+final _birimFiyat = RegExp(r'/\s*(?:kg|lt|l|gr|g|ml|adet)\b|birim|kg\s*fiyat|lt\s*fiyat', caseSensitive: false);
 // "İçindekiler" çok farklı bozuk okunuyor (Iindekiler, ndekiler, içiNDEKiLER): kelimenin çekirdeği aranır.
 final _icindekiler = RegExp(r'[a-zçğıöşü]{0,4}ndek[iı]ler\s*[:;.]?|bile[sş]enler\s*[:;.]?');
 // Malzeme listesinin bittiği yer: cümle sonu noktası ya da sonraki başlık.
@@ -288,10 +294,12 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
     }
   }
 
-  // Fiyat
-  for (final m in kucuk) {
+  // Fiyat (raf etiketi). Birim fiyat satırı düşük ağırlık alır; büyük yazılı fiyat öne çıkar.
+  for (var i = 0; i < satirlar.length; i++) {
+    final m = kucuk[i];
     for (final e in _fiyat.allMatches(m)) {
-      ekle('fiyat', (e[1] ?? e[2]!).replaceAll('.', ','), 1.0);
+      final agirlik = (_birimFiyat.hasMatch(m) ? 0.3 : 1.0) * (1.0 + satirlar[i].yukseklik / 200);
+      ekle('fiyat', (e[1] ?? e[2]!).replaceAll('.', ','), agirlik);
     }
   }
 
