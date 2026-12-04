@@ -43,6 +43,10 @@ class _CanliSayfaState extends State<CanliSayfa> {
     '1080p': ResolutionPreset.veryHigh,
     '4K': ResolutionPreset.ultraHigh,
   };
+  // Yakınlaştırma: iPhone 15 ana kamerası ~15-20 cm'den yakına odaklanamıyor (makro yok). Ürünü
+  // 25-30 cm'de tutup 2x yakınlaştırmak, yaklaşıp bulanık görüntü almaktan iyi (iPhone denemesi).
+  double _zoom = 2.0;
+  double _zoomMin = 1.0, _zoomMax = 1.0;
   bool _cerceveAcik = false;
   bool _metinGoster = false;
 
@@ -99,6 +103,11 @@ class _CanliSayfaState extends State<CanliSayfa> {
       imageFormatGroup: ImageFormatGroup.bgra8888,
     );
     await k.initialize();
+    try {
+      _zoomMin = await k.getMinZoomLevel();
+      _zoomMax = await k.getMaxZoomLevel();
+      await k.setZoomLevel(_zoom.clamp(_zoomMin, _zoomMax));
+    } catch (_) {}
     await k.startImageStream(_kareGeldi);
     if (!mounted) return;
     setState(() {
@@ -147,6 +156,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
           'limit': _limit,
           'saglayici': _saglayici,
           'kamera': _cozunurluk,
+        'zoom': _zoom,
           'bolge': _cerceveAcik ? 'cerceve' : 'tam',
           'boyut': '${g.genislik}x${g.yukseklik}',
           'ham_boyut': '${kare.width}x${kare.height}',
@@ -233,6 +243,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
       ),
     );
   }
+
+  static String _g1(double z) => z == z.roundToDouble() ? z.toInt().toString() : z.toString();
 
   static String _csv(String s) =>
       (s.contains(';') || s.contains('"') || s.contains('\n')) ? '"${s.replaceAll('"', '""')}"' : s;
@@ -349,6 +361,18 @@ class _CanliSayfaState extends State<CanliSayfa> {
                     _kamerayiAc();
                   },
                 ),
+                DropdownButton<double>(
+                  value: _zoom,
+                  isDense: true,
+                  items: [
+                    for (final z in [1.0, 1.5, 2.0, 3.0]) DropdownMenuItem(value: z, child: Text('${_g1(z)}x')),
+                  ],
+                  onChanged: (v) {
+                    if (v == null) return;
+                    setState(() => _zoom = v);
+                    _kamera?.setZoomLevel(v.clamp(_zoomMin, _zoomMax)).catchError((_) {});
+                  },
+                ),
               ],
             ),
           ),
@@ -369,6 +393,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
                             // Tek dokunma: o noktaya odaklan ve pozlamayı ayarla. Çift dokunma: Kaydet.
                             onTapUp: (d) {
                               final p = Offset(d.localPosition.dx / alan.maxWidth, d.localPosition.dy / alan.maxHeight);
+                              // Odak kilitli kalmasın: noktaya odaklandıktan sonra sürekli otomatik odak.
+                              k.setFocusMode(FocusMode.auto).catchError((_) {});
                               k.setFocusPoint(p).catchError((_) {});
                               k.setExposurePoint(p).catchError((_) {});
                             },
