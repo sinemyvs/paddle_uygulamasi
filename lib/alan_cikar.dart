@@ -8,16 +8,29 @@ import 'dart:math' as math;
 
 import 'ocr/paddle_ocr.dart';
 
-const List<String> alanlar = ['urun_adi', 'marka', 'gramaj', 'skt', 'kalori', 'fiyat', 'icindekiler_ilk5'];
+const List<String> alanlar = [
+  'urun_adi', 'marka', 'gramaj', 'skt', 'kalori', 'fiyat', 'icindekiler_ilk5',
+  'yag', 'doymus_yag', 'karbonhidrat', 'seker', 'lif', 'protein', 'tuz',
+];
+
+/// Besin değerleri tablosundaki alanlar (100 g/ml başına).
+const List<String> besinAlanlari = ['yag', 'doymus_yag', 'karbonhidrat', 'seker', 'lif', 'protein', 'tuz'];
 
 const Map<String, String> alanEtiketi = {
   'urun_adi': 'Ürün adı',
   'marka': 'Marka',
   'gramaj': 'Net miktar',
   'skt': 'Son kullanma tarihi',
-  'kalori': 'Kalori (100 g)',
+  'kalori': 'Enerji (kcal)',
   'fiyat': 'Fiyat',
   'icindekiler_ilk5': 'İçindekiler',
+  'yag': 'Yağ',
+  'doymus_yag': '  Doymuş yağ',
+  'karbonhidrat': 'Karbonhidrat',
+  'seker': '  Şekerler',
+  'lif': 'Lif',
+  'protein': 'Protein',
+  'tuz': 'Tuz',
 };
 
 // ------------------------------------------------------------------ normalizasyon
@@ -249,7 +262,75 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
     }
     ekle('urun_adi', ad.trim(), 1.0 + ilk.yukseklik / 100);
   }
+
+  _besinDegerleri(satirlar, kucuk, ekle);
   return aday;
+}
+
+// ------------------------------------------------------------------ besin değerleri tablosu
+// Başlık desenleri (Türkçe ve ambalajlardaki İngilizce karşılıklar). Sıra önemli: "doymuş yağ"
+// satırı önce doymuş yağa atanır, yağa atanmaz. Python: BESINLER
+final List<(String, RegExp)> _besinler = [
+  ('doymus_yag', RegExp(r'doymu[sş]|doyma|saturat')),
+  ('yag', RegExp(r'(?<![a-zçğıöşü])ya[gğ](?![a-zçğıöşü])|ya[gğ]\s*/|(?<![a-z])fat(?![a-z])')),
+  ('karbonhidrat', RegExp(r'karbonhidrat|carbohydrat')),
+  ('seker', RegExp(r'[sş]eker|sugar')),
+  ('lif', RegExp(r'(?<![a-zçğıöşü])lif(?![a-zçğıöşü])|lifi|fib(?:re|er)|posa')),
+  ('protein', RegExp(r'protein')),
+  ('tuz', RegExp(r'(?<![a-zçğıöşü])tuz(?![a-zçğıöşü])|(?<![a-z])salt(?![a-z])')),
+];
+final _sayiHucre = RegExp(r'^[<~≤\-–]?\s*(\d+(?:[.,]\d+)?)\s*(m?g|gr)?\s*$');
+final _sayiIcerde = RegExp(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(m?g|gr)?(?![\d])');
+
+/// Besin tablosu: başlık kutusunun (Yağ, Protein...) değeri ya aynı kutuda ("Yağ 12,5 g") ya da aynı
+/// hizada sağdaki ilk sayı kutusundadır; ilk sütun genellikle 100 g/ml başınadır. Yalnız kısa satırlara
+/// bakılır (içindekiler listesindeki "bitkisel yağ", "şeker" karışmasın). Değer 0-100 g olmalı.
+/// Python: _besin_degerleri
+void _besinDegerleri(List<Satir> satirlar, List<String> kucuk, void Function(String, String, double) ekle) {
+  for (var i = 0; i < satirlar.length; i++) {
+    final s = satirlar[i], m = kucuk[i];
+    if (m.length > 40) continue;
+    for (final (alan, desen) in _besinler) {
+      final e = desen.firstMatch(m);
+      if (e == null) continue;
+      if (alan == 'yag' && _besinler[0].$2.hasMatch(m)) break; // doymuş yağ satırı
+      (String, String?)? deger;
+      final ic = _sayiIcerde.allMatches(m, e.end).firstOrNull;
+      if (ic != null) {
+        deger = (ic[1]!, ic[2]);
+      } else {
+        // Tablo satırları sık ve başlık ile değer kutusu birkaç piksel kayık olabiliyor: önce dikeyde
+        // en yakın satırın sayıları, onların içinden en soldaki (100 g sütunu) alınır.
+        final x0 = s.kutu[0], y0 = s.kutu[1], y1 = s.kutu[3];
+        final h = math.max(y1 - y0, 1);
+        final cy0 = (y0 + y1) / 2;
+        final adaylar = <(double, int, String, String?)>[];
+        for (final t in satirlar) {
+          final k = t.kutu;
+          if (identical(t, s) || k[0] <= x0) continue;
+          final fark = ((k[1] + k[3]) / 2 - cy0).abs();
+          if (fark <= 0.6 * h) {
+            final hucre = _sayiHucre.firstMatch(trKucuk(t.metin).trim());
+            if (hucre != null) adaylar.add((fark, k[0], hucre[1]!, hucre[2]));
+          }
+        }
+        if (adaylar.isNotEmpty) {
+          final enYakin = adaylar.map((a) => a.$1).reduce(math.min);
+          (double, int, String, String?)? secilen;
+          for (final a in adaylar) {
+            if (a.$1 <= enYakin + 0.25 * h && (secilen == null || a.$2 < secilen.$2)) secilen = a;
+          }
+          deger = (secilen!.$3, secilen.$4);
+        }
+      }
+      if (deger != null) {
+        var v = double.parse(deger.$1.replaceAll(',', '.'));
+        if ((deger.$2 ?? '') == 'mg') v /= 1000;
+        if (v >= 0 && v <= 100) ekle(alan, '${_g(v)} g', 1.0);
+      }
+      break;
+    }
+  }
 }
 
 // ------------------------------------------------------------------ kareleri birleştirme

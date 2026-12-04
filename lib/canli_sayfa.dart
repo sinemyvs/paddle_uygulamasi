@@ -179,6 +179,15 @@ class _CanliSayfaState extends State<CanliSayfa> {
       return;
     }
     final csv = File('${klasor.path}/urun_tablosu.csv');
+    final baslik = ['urun_no', 'zaman', ...alanlar, 'kesin_alanlar', 'kare_sayisi', 'foto', 'model'].join(';');
+    // Sütunlar değiştiyse (ör. besin değerleri eklendi) eski dosya saklanır, yenisi açılır; satırlar kaymasın.
+    if (csv.existsSync()) {
+      final ilk = csv.readAsLinesSync().firstOrNull?.replaceAll('﻿', '') ?? '';
+      if (ilk != baslik) {
+        final zaman = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+        csv.renameSync('${klasor.path}/urun_tablosu_eski_$zaman.csv');
+      }
+    }
     final yeni = !csv.existsSync();
     final no = yeni ? 1 : csv.readAsLinesSync().where((l) => l.trim().isNotEmpty).length; // başlık dahil
     final foto = 'urun_${no.toString().padLeft(3, '0')}.jpg';
@@ -191,7 +200,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     final b = StringBuffer();
     if (yeni) {
       b.write('﻿'); // Excel'in Türkçe karakterleri doğru açması için
-      b.writeln(['urun_no', 'zaman', ...alanlar, 'kesin_alanlar', 'kare_sayisi', 'foto', 'model'].join(';'));
+      b.writeln(baslik);
     }
     b.writeln(
       [
@@ -256,33 +265,39 @@ class _CanliSayfaState extends State<CanliSayfa> {
     },
   );
 
+  Widget _alanSatiri(String a) => Container(
+    margin: const EdgeInsets.only(top: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+    decoration: BoxDecoration(
+      color: _satir[a]!.$1.isEmpty
+          ? Colors.grey.shade200
+          : (_satir[a]!.$2 ? Colors.green.shade100 : Colors.amber.shade50),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(alanEtiketi[a]!, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ),
+        Expanded(child: Text(_satir[a]!.$1.isEmpty ? '—' : _satir[a]!.$1)),
+        if (_satir[a]!.$2 && _satir[a]!.$1.isNotEmpty) const Icon(Icons.check, size: 18, color: Colors.green),
+      ],
+    ),
+  );
+
   Widget _tabloGorunumu() => ListView(
     padding: const EdgeInsets.all(8),
     children: [
       Text('Ürün tablosu  (${_tablo.kareSayisi} kare)', style: const TextStyle(fontWeight: FontWeight.bold)),
-      for (final a in alanlar)
-        if (a != 'fiyat' || _satir[a]!.$1.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              color: _satir[a]!.$1.isEmpty
-                  ? Colors.grey.shade200
-                  : (_satir[a]!.$2 ? Colors.green.shade100 : Colors.amber.shade50),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 120,
-                  child: Text(alanEtiketi[a]!, style: const TextStyle(fontWeight: FontWeight.w600)),
-                ),
-                Expanded(child: Text(_satir[a]!.$1.isEmpty ? '—' : _satir[a]!.$1)),
-                if (_satir[a]!.$2 && _satir[a]!.$1.isNotEmpty) const Icon(Icons.check, size: 18, color: Colors.green),
-              ],
-            ),
-          ),
+      for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5'])
+        if (a != 'fiyat' || _satir[a]!.$1.isNotEmpty) _alanSatiri(a),
+      const Padding(
+        padding: EdgeInsets.only(top: 12),
+        child: Text('Besin değerleri (100 g / 100 ml)', style: TextStyle(fontWeight: FontWeight.bold)),
+      ),
+      for (final a in ['kalori', ...besinAlanlari]) _alanSatiri(a),
     ],
   );
 
