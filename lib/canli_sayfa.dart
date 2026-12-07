@@ -5,7 +5,8 @@
 // Kayıt (Dosyalar > iPhone'umda > paddle_ocr):
 //   canli_log.jsonl    her okunan kare için bir satır, kendiliğinden (süre ölçümü: kare başına < 0,5 sn)
 //   urun_tablosu.csv   "Kaydet / Yeni ürün" (ya da ekrana çift dokunma) ile ürün başına bir satır
-//   urun_###.jpg       kayıt anındaki kare (doğruluğu sonra kontrol etmek için)
+//   urun_###_N_<alanlar>.jpg  kanıt kareleri: her alanın değerinin en son değiştiği kare (ürün başına
+//                      birkaç foto; tablodaki her değer sonra fotoğraftan kontrol edilebilsin)
 import 'dart:convert';
 import 'dart:io';
 
@@ -63,6 +64,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
   final UrunTablosu _tablo = UrunTablosu();
   Map<String, (String, bool)> _satir = {for (final a in alanlar) a: ('', false)};
   RgbGoruntu? _sonGoruntu;
+  /// Kanıt kareleri: alan -> o alanın değerinin en son değiştiği kare. Aynı kare birkaç alanın kanıtı olabilir.
+  final Map<String, RgbGoruntu> _kanit = {};
 
   Directory? _klasor;
   IOSink? _log;
@@ -142,6 +145,15 @@ class _CanliSayfaState extends State<CanliSayfa> {
       final satirlar = await ocr.oku(g);
       final toplam = sw.elapsedMilliseconds;
       _tablo.ekle(satirlar);
+      final yeniSatir = _tablo.satir();
+      for (final a in alanlar) {
+        final v = yeniSatir[a]!.$1;
+        if (v.isEmpty) {
+          _kanit.remove(a);
+        } else if (v != _satir[a]!.$1 || !_kanit.containsKey(a)) {
+          _kanit[a] = g;
+        }
+      }
       _kareNo++;
       _log?.writeln(
         jsonEncode({
@@ -171,7 +183,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
         _sonMs = toplam;
         _sureler.add(toplam);
         _metin = satirlar.map((s) => s.metin).join('\n');
-        _satir = _tablo.satir();
+        _satir = yeniSatir;
         _sonGoruntu = g;
       });
     } catch (e) {
@@ -181,7 +193,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     }
   }
 
-  /// Ürünün satırını urun_tablosu.csv'ye ekler, o anki kareyi JPG kaydeder, tabloyu sıfırlar.
+  /// Ürünün satırını urun_tablosu.csv'ye ekler, kanıt karelerini JPG kaydeder, tabloyu sıfırlar.
   Future<void> _kaydet() async {
     final klasor = _klasor;
     if (klasor == null) return;
@@ -201,7 +213,19 @@ class _CanliSayfaState extends State<CanliSayfa> {
     }
     final yeni = !csv.existsSync();
     final no = yeni ? 1 : csv.readAsLinesSync().where((l) => l.trim().isNotEmpty).length; // başlık dahil
-    final foto = 'urun_${no.toString().padLeft(3, '0')}.jpg';
+    // Kanıt kareleri: aynı kare birkaç alanın kanıtıysa tek dosya, adı o alanları taşır.
+    final on = 'urun_${no.toString().padLeft(3, '0')}';
+    final kareler = <RgbGoruntu, List<String>>{};
+    for (final a in alanlar) {
+      final k = _kanit[a];
+      if (k != null) kareler.putIfAbsent(k, () => []).add(a);
+    }
+    final son = _sonGoruntu;
+    if (kareler.isEmpty && son != null) kareler[son] = ['son'];
+    final fotolar = <String, RgbGoruntu>{};
+    var sira = 0;
+    kareler.forEach((k, a) => fotolar['${on}_${++sira}_${a.join('-')}.jpg'] = k);
+    final foto = fotolar.keys.join(',');
     final satir = _tablo.satir();
     final kesinler = [
       for (final a in alanlar)
@@ -226,13 +250,14 @@ class _CanliSayfaState extends State<CanliSayfa> {
     );
     await csv.writeAsString(b.toString(), mode: FileMode.append, encoding: utf8);
 
-    final g = _sonGoruntu;
-    if (g != null) {
+    for (final f in fotolar.entries) {
+      final g = f.value;
       final im = img.Image.fromBytes(width: g.genislik, height: g.yukseklik, bytes: g.veri.buffer, numChannels: 3);
-      await File('${klasor.path}/$foto').writeAsBytes(img.encodeJpg(im, quality: 85));
+      await File('${klasor.path}/${f.key}').writeAsBytes(img.encodeJpg(im, quality: 85));
     }
     HapticFeedback.mediumImpact();
     setState(() {
+      _kanit.clear();
       _tablo.sifirla();
       _satir = _tablo.satir();
     });
@@ -240,7 +265,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 2),
-        content: Text('Ürün $no kaydedildi ($foto). Dosyalar > iPhone\'umda > paddle_ocr'),
+        content: Text('Ürün $no kaydedildi (${fotolar.length} foto). Dosyalar > iPhone\'umda > paddle_ocr'),
       ),
     );
   }
