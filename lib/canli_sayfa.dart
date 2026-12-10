@@ -4,17 +4,22 @@
 //
 // Kayıt (Dosyalar > iPhone'umda > paddle_ocr):
 //   canli_log.jsonl    her okunan kare için bir satır, kendiliğinden (süre ölçümü: kare başına < 0,5 sn)
-//   urun_tablosu.csv   "Kaydet / Yeni ürün" (ya da ekrana çift dokunma) ile ürün başına bir satır
+//   urun_tablosu.csv   "Kaydet / Yeni ürün" (ya da ekrana çift dokunma) ile ürün başına bir satır; ürün
+//                      değişimi kendiliğinden anlaşılınca da (başka marka / başka fiyatlı raf etiketi,
+//                      UrunTakip) önceki ürün kaydedilir, telefon iki kez titrer; "otomatik" sütunu 1 olur
 //   urun_###_N_<alanlar>.jpg  kanıt kareleri: her alanın değerinin en son değiştiği kare (ürün başına
 //                      birkaç foto; tablodaki her değer sonra fotoğraftan kontrol edilebilsin)
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'alan_cikar.dart';
 import 'ocr/paddle_ocr.dart';
@@ -34,9 +39,11 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   // Varsayılan small / 960 / 1080p: 720p + tiny ile içindekiler ve besin tablosu okunamadı (yazı çok küçük),
   // süre ise 56 ms ile sınırın çok altındaydı (iPhone denemesi, 3 Aralık 2026).
-  // 1280: 960'ta 1080p karedeki içindekiler satırları yazı bulmada ~5 piksele iniyor ve bulunamıyordu.
+  // 960: 1280 telefonda medyan 722 ms (%81'i 500 ms üstü), 960 medyan 372 ms (%28). Market kanıt karelerinde
+  // 960 ile 1280 tablosu 112 değerin 6'sında ayrıldı, çoğu içindekiler (biri 960'ta daha iyi); kayıp 1 tuz
+  // değeri (10 Aralık 2026). 1280 ayarlardan seçilebilir.
   String _boy = 'small';
-  int _limit = 1280;
+  int _limit = 960;
   String _saglayici = 'CPU';
   String _cozunurluk = '1080p';
   static const Map<String, ResolutionPreset> _cozunurlukler = {
@@ -58,10 +65,19 @@ class _CanliSayfaState extends State<CanliSayfa> {
   String _metin = '';
   int _sonMs = 0;
   int _sonNetlik = 0;
+  Uint8List? _oncekiOrnek; // hareket ölçümü için önceki karenin seyrek gri örneği
+  final List<double> _sonHareketler = []; // son 30 karenin hareketi (atlama eşiği için)
+  /// Hareket bu değerden VE son karelerin ortancasının [hareketKat] katından büyükse kare okunmaz: rafta
+  /// yürürken / kamerayı hızla çevirirken gelen bulanık kareler (komşu ürünlerin yazısı tabloya karışmasın).
+  /// Başlangıç değeri; market denemesinin "hareket" kaydına göre ayarlanacak.
+  static const double hareketEsik = 25;
+  static const double hareketKat = 3;
+  bool _gonderiliyor = false;
   final List<int> _sureler = [];
   int _kareNo = 0;
 
-  final UrunTablosu _tablo = UrunTablosu();
+  final UrunTakip _takip = UrunTakip();
+  UrunTablosu get _tablo => _takip.tablo;
   Map<String, (String, bool)> _satir = {for (final a in alanlar) a: ('', false)};
   RgbGoruntu? _sonGoruntu;
   /// Kanıt kareleri: alan -> o alanın değerinin en son değiştiği kare. Aynı kare birkaç alanın kanıtı olabilir.
@@ -141,10 +157,46 @@ class _CanliSayfaState extends State<CanliSayfa> {
       final sw = Stopwatch()..start();
       final g = kareyiCevir(kare, kamera.description.sensorOrientation, _cerceveAcik ? cerceve : null);
       final net = netlik(g);
+      // Hareket: önceki kareye göre ortalama parlaklık farkı (0-255). Çok büyükse kare okunmaz
+      // ([hareketEsik]); her karenin değeri kaydedilir, eşik market verisiyle ayarlanacak.
+      final ornek = seyrekGri(g);
+      final onceki = _oncekiOrnek;
+      var hareket = -1.0;
+      if (onceki != null && onceki.length == ornek.length && ornek.isNotEmpty) {
+        var t = 0;
+        for (var i = 0; i < ornek.length; i++) {
+          t += (ornek[i] - onceki[i]).abs();
+        }
+        hareket = t / ornek.length;
+      }
+      _oncekiOrnek = ornek;
+      if (hareket >= 0) {
+        final sirali = [..._sonHareketler]..sort();
+        final ortanca = sirali.isEmpty ? 0.0 : sirali[sirali.length ~/ 2];
+        _sonHareketler.add(hareket);
+        if (_sonHareketler.length > 30) _sonHareketler.removeAt(0);
+        if (sirali.length >= 5 && hareket > hareketEsik && hareket > hareketKat * ortanca) {
+          _log?.writeln(jsonEncode({
+            'zaman': DateTime.now().toIso8601String(),
+            'atlandi': true,
+            'hareket': double.parse(hareket.toStringAsFixed(1)),
+            'hareket_ortanca': double.parse(ortanca.toStringAsFixed(1)),
+            'cihaz': 'iPhone 15',
+          }));
+          return;
+        }
+      }
       final cevirme = sw.elapsedMilliseconds;
       final satirlar = await ocr.oku(g);
       final toplam = sw.elapsedMilliseconds;
-      _tablo.ekle(satirlar);
+      final biten = _takip.ekle(satirlar);
+      if (biten != null) {
+        // Ürün değişti: önceki ürün kendi kanıt kareleriyle kaydedilir, yeni ürün bu kareden başlar.
+        final eskiKanit = Map.of(_kanit);
+        _kanit.clear();
+        _satir = {for (final a in alanlar) a: ('', false)};
+        await _tabloyuKaydet(biten, eskiKanit, otomatik: true);
+      }
       final yeniSatir = _tablo.satir();
       for (final a in alanlar) {
         final v = yeniSatir[a]!.$1;
@@ -174,6 +226,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
           'boyut': '${g.genislik}x${g.yukseklik}',
           'ham_boyut': '${kare.width}x${kare.height}',
           'netlik': net.round(),
+          'hareket': double.parse(hareket.toStringAsFixed(1)),
           'cihaz': 'iPhone 15',
         }),
       );
@@ -193,16 +246,29 @@ class _CanliSayfaState extends State<CanliSayfa> {
     }
   }
 
-  /// Ürünün satırını urun_tablosu.csv'ye ekler, kanıt karelerini JPG kaydeder, tabloyu sıfırlar.
+  /// Elle "Kaydet / Yeni ürün": mevcut ürün (bekleyen kareler dahil) kaydedilir, yeni ürün başlar.
   Future<void> _kaydet() async {
-    final klasor = _klasor;
-    if (klasor == null) return;
-    if (_tablo.kareSayisi == 0) {
+    if (_klasor == null) return;
+    if (_tablo.kareSayisi == 0 && _takip.bekleyen.isEmpty) {
       HapticFeedback.heavyImpact();
       return;
     }
+    final biten = _takip.bitir();
+    final kanit = Map.of(_kanit);
+    setState(() {
+      _kanit.clear();
+      _satir = _tablo.satir();
+    });
+    await _tabloyuKaydet(biten, kanit);
+  }
+
+  /// Ürünün satırını urun_tablosu.csv'ye ekler, kanıt karelerini JPG kaydeder.
+  Future<void> _tabloyuKaydet(UrunTablosu tablo, Map<String, RgbGoruntu> kanit, {bool otomatik = false}) async {
+    final klasor = _klasor;
+    if (klasor == null || tablo.kareSayisi == 0) return;
     final csv = File('${klasor.path}/urun_tablosu.csv');
-    final baslik = ['urun_no', 'zaman', ...alanlar, 'kesin_alanlar', 'kare_sayisi', 'foto', 'model'].join(';');
+    final baslik =
+        ['urun_no', 'zaman', ...alanlar, 'kesin_alanlar', 'kare_sayisi', 'foto', 'model', 'otomatik'].join(';');
     // Sütunlar değiştiyse (ör. besin değerleri eklendi) eski dosya saklanır, yenisi açılır; satırlar kaymasın.
     if (csv.existsSync()) {
       final ilk = csv.readAsLinesSync().firstOrNull?.replaceAll('﻿', '') ?? '';
@@ -217,7 +283,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     final on = 'urun_${no.toString().padLeft(3, '0')}';
     final kareler = <RgbGoruntu, List<String>>{};
     for (final a in alanlar) {
-      final k = _kanit[a];
+      final k = kanit[a];
       if (k != null) kareler.putIfAbsent(k, () => []).add(a);
     }
     final son = _sonGoruntu;
@@ -226,7 +292,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     var sira = 0;
     kareler.forEach((k, a) => fotolar['${on}_${++sira}_${a.join('-')}.jpg'] = k);
     final foto = fotolar.keys.join(',');
-    final satir = _tablo.satir();
+    final satir = tablo.satir();
     final kesinler = [
       for (final a in alanlar)
         if (satir[a]!.$2 && satir[a]!.$1.isNotEmpty) a,
@@ -243,9 +309,10 @@ class _CanliSayfaState extends State<CanliSayfa> {
         DateTime.now().toIso8601String().split('.').first,
         ...alanlarCsv,
         _csv(kesinler),
-        _tablo.kareSayisi,
+        tablo.kareSayisi,
         foto,
         'PP-OCRv6_$_boy/$_limit/$_saglayici/$_cozunurluk',
+        otomatik ? 1 : 0,
       ].join(';'),
     );
     await csv.writeAsString(b.toString(), mode: FileMode.append, encoding: utf8);
@@ -255,19 +322,57 @@ class _CanliSayfaState extends State<CanliSayfa> {
       final im = img.Image.fromBytes(width: g.genislik, height: g.yukseklik, bytes: g.veri.buffer, numChannels: 3);
       await File('${klasor.path}/${f.key}').writeAsBytes(img.encodeJpg(im, quality: 85));
     }
+    // Kendiliğinden kayıtta iki kez titrer: kullanıcı ekrana bakmadan ürünün değiştiğini anlasın.
     HapticFeedback.mediumImpact();
-    setState(() {
-      _kanit.clear();
-      _tablo.sifirla();
-      _satir = _tablo.satir();
-    });
+    if (otomatik) {
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      HapticFeedback.mediumImpact();
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 2),
-        content: Text('Ürün $no kaydedildi (${fotolar.length} foto). Dosyalar > iPhone\'umda > paddle_ocr'),
+        content: Text(otomatik
+            ? 'Yeni ürün algılandı, önceki ürün $no kaydedildi (${fotolar.length} foto).'
+            : 'Ürün $no kaydedildi (${fotolar.length} foto). Dosyalar > iPhone\'umda > paddle_ocr'),
       ),
     );
+  }
+
+  /// Kayıt klasöründeki bütün dosyaları (canli_log.jsonl, urun_tablosu.csv, fotoğraflar) tek zip yapıp
+  /// paylaşım ekranını açar (AirDrop, Dosyalar, e-posta, WhatsApp...). Bilgisayara kabloyla aktarma
+  /// uğraşını kaldırmak için (market denemesi, 7 Aralık 2026).
+  Future<void> _gonder() async {
+    final klasor = _klasor;
+    if (klasor == null || _gonderiliyor) return;
+    setState(() => _gonderiliyor = true);
+    final kutu = context.findRenderObject() as RenderBox?;
+    try {
+      await _log?.flush();
+      final arsiv = Archive();
+      for (final f in klasor.listSync().whereType<File>()) {
+        final ad = f.uri.pathSegments.last;
+        if (ad.endsWith('.zip')) continue;
+        arsiv.addFile(ArchiveFile.bytes(ad, await f.readAsBytes()));
+      }
+      if (arsiv.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gönderilecek dosya yok.')));
+        }
+        return;
+      }
+      final zaman = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
+      final zip = File('${(await getTemporaryDirectory()).path}/paddle_ocr_$zaman.zip');
+      await zip.writeAsBytes(ZipEncoder().encode(arsiv));
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(zip.path)],
+        sharePositionOrigin: kutu == null ? null : kutu.localToGlobal(Offset.zero) & const Size(1, 1),
+      ));
+    } catch (e) {
+      if (mounted) setState(() => _hata = 'Gönderilemedi: $e');
+    } finally {
+      if (mounted) setState(() => _gonderiliyor = false);
+    }
   }
 
   static String _g1(double z) => z == z.roundToDouble() ? z.toInt().toString() : z.toString();
@@ -345,6 +450,13 @@ class _CanliSayfaState extends State<CanliSayfa> {
       appBar: AppBar(
         title: const Text('Canlı'),
         actions: [
+          IconButton(
+            tooltip: 'Dosyaları gönder (zip)',
+            icon: _gonderiliyor
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.ios_share),
+            onPressed: _gonderiliyor ? null : _gonder,
+          ),
           IconButton(
             tooltip: 'Tablo / okunan metin',
             icon: Icon(_metinGoster ? Icons.table_rows : Icons.notes),
@@ -537,8 +649,24 @@ RgbGoruntu kareyiCevir(CameraImage k, int donus, Rect? bolge) {
   return RgbGoruntu(c, ow, oh);
 }
 
+/// Karenin seyrek gri örneği (yaklaşık 36 x 64 nokta); art arda iki karenin farkı hareketi verir.
+Uint8List seyrekGri(RgbGoruntu g) {
+  final w = g.genislik, h = g.yukseklik, v = g.veri;
+  final adim = (w / 36).ceil().clamp(1, 1 << 20);
+  final out = BytesBuilder(copy: false);
+  for (var y = adim ~/ 2; y < h; y += adim) {
+    for (var x = adim ~/ 2; x < w; x += adim) {
+      final i = (y * w + x) * 3;
+      out.addByte((v[i] + v[i + 1] + v[i + 2]) ~/ 3);
+    }
+  }
+  return out.takeBytes();
+}
+
 /// Netlik puanı: gri görüntüde Laplace değerlerinin varyansı (seyrek örneklenmiş, birkaç ms).
-/// Bulanık karede düşük çıkar. Eşik henüz belirlenmedi; şimdilik yalnız gösterilip kaydediliyor.
+/// Bulanık karede düşük çıkar, ama az yazılı düz yüzeyde de düşük çıkıyor: market denemesinde işe yarar
+/// karelerin (raf etiketi 18, ön yüz 4-9) puanı bulanık karelerle aynı aralıktaydı. Bu yüzden kare atlamak
+/// için kullanılmıyor; yalnız gösterilip kaydediliyor.
 double netlik(RgbGoruntu g) {
   final w = g.genislik, h = g.yukseklik, v = g.veri;
   final adim = (w / 360).ceil().clamp(1, 1 << 20); // ~360 örnek genişlik

@@ -43,6 +43,7 @@ dependencies:
   path_provider: ^2.1.6
   flutter_tts: ^4.2.5
   share_plus: ^13.3.1
+  archive: ^4.7.1
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +71,7 @@ flutter:
     - assets/modeller/
     - assets/ornek.jpg
     - assets/marka_listesi.txt
+    - assets/kelime_listesi.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

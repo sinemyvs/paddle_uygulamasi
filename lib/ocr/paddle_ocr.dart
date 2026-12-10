@@ -22,12 +22,20 @@ class Satir {
   final String metin;
   final double guven;
   final List<int> kutu; // [x0, y0, x1, y1]
-  Satir(this.metin, this.guven, this.kutu);
+  /// Satırın yataydan sapması (sağa doğru 1 pikselde kaç piksel aşağı); bilinmiyorsa null.
+  /// Eğik tutulan ambalajda besin tablosu satırlarını doğru eşlemek için (alan_cikar.dart).
+  final double? egim;
+  Satir(this.metin, this.guven, this.kutu, {this.egim});
 
-  int get yukseklik => kutu[3] - kutu[1];
+  /// Yazının harf yüksekliği. Dik yazıda (kutu eninden 1,5 kat uzun) harf yüksekliği kutunun enidir.
+  /// Python: _yukseklik
+  int get yukseklik {
+    final w = kutu[2] - kutu[0], h = kutu[3] - kutu[1];
+    return h >= 1.5 * w ? w : h;
+  }
 
   Map<String, dynamic> toJson() =>
-      {'metin': metin, 'guven': double.parse(guven.toStringAsFixed(4)), 'kutu': kutu};
+      {'metin': metin, 'guven': double.parse(guven.toStringAsFixed(4)), 'kutu': kutu, 'egim': egim};
 }
 
 /// RGB görüntü: satır satır, piksel başına 3 bayt (R, G, B).
@@ -120,12 +128,14 @@ class PaddleOcr {
       final (metin, guven) = okunan[i]!;
       if (metin.trim().isEmpty) continue;
       final k = kutular[i];
+      // Köşeler sol-üst, sağ-üst, sağ-alt, sol-alt: üst kenarın eğimi satırın eğimidir.
+      final dx = k.x[1] - k.x[0], dy = k.y[1] - k.y[0];
       satirlar.add(Satir(metin, guven, [
         k.x.reduce(math.min).toInt(),
         k.y.reduce(math.min).toInt(),
         k.x.reduce(math.max).toInt(),
         k.y.reduce(math.max).toInt(),
-      ]));
+      ], egim: dx.abs() > dy.abs() ? (dy / dx * 10000).round() / 10000 : null));
     }
     return satirlar;
   }
