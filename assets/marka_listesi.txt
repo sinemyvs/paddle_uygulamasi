@@ -1,176 +1,517 @@
-Eti
 Ülker
-Sütaş
-Dost
-Züber
+Eti
 Harras
-Coca-Cola
-İçim
+Torku
+Algida
 Pınar
 Nestlé
-Lay's
-Mis
-Heinz
-Lipton
 Migros
-Nescafé
-Torku
-Kellogg's
-Eker
-Dimes
-Sek
-Dr. Oetker
-Danone
-Altınkılıç
-Tadım
-Pepsi
-Cappy
-Activia
-Tarım Kredi
-Fellas
-Kızılay
-indomie
-Çokça
-Tat
-Algida
-Fuse Tea
-Fanta
-avşar
-Milka
-SuperFresh
-Birşah
-Şölen
-Becel
-Nilky
-Amigo
-Uludağ
-Calve
-Abant
-Fiskobirlik
-Bim
-Çaykur
-Barilla
-Simbat
-Monster
-McVities
-Dardanel
-Aknaz
-Peyman
-Doritos
-Beypazarı
-Eti Lifalif
-Erikli
-Abdurrahman Tatlıcı
-Bol Bol
-POLO
-Red Bull
-Jacobs
-Buzdağı
-Kelly's
-Avoya
-Tadelle
-Nesquik
-Capri-Sun
-Beysu
-Sayley
-Tukaş
-daphne
-Buono
-Kent Boringer
-Burch
-Sırma
-Hayat
-Glutensiz Fabrika
-Eti Burçak
-Calvé
-Bizim Vatan
-Centro
-Cheetos
-Dovido
+Sütaş
 Yayla
-bazar
-Binvezir
-Nesfit
-Didi
-Balparmak
-olips
-Tamek
-Sarıyer
-CEYSU
-UNO
-Çerezya
-Fitnut
-Kühne
-Perfetti Van Melle
-Fıçı
-Samba
-Nutella
+İçim
+SEK
 Knorr
-l-oreal
-l-oreal-consumer-products
-l-oreal-paris
-Marlboro
-Ruffles
-Nestle
+Dr. Oetker
+Lipton
+Eker
+Dardanel
+Züber
+Dimes
+tat
+Danone
 Nescafe
-Doğadan
-Filiz
-Yudum
-Komili
-Bizim
-Duru
-Reis
-Banvit
-Keskinoğlu
-Kent
+Superfresh
 Haribo
-Kinder
-Oreo
-Pringles
-Sarelle
-Ovomaltine
-Fitness
-Teksüt
-Muratbey
-Tikveşli
-Ekici
-Ak Gıda
-Saka
-Lavazza
-Kurukahveci Mehmet Efendi
-Ülker Çikolatalı Gofret
-Bingo
-Solo
-Selpak
-Felix
-Pril
-Omo
-Hellmann's
-Kemal Kükrer
-Penguen
-Burcu
-Öncü
-Melis
-Baktat
-Arifoğlu
-Bağdat
-Kıraathane
-Efes
+Fellas
+Proteinocn
+Uno
+Koska
+Nimet
+Sarıyer
+Coca-Cola
+Kahve Dünyası
+Tadım
+Cappy
+Keskinoğlu
+Dost
+Lay's
 Lezita
+Mis
+Tarım Kredi
+Tukaş
+Bahçıvan
+Polonez
+Doritos
+Tamek
+Beyoğlu
+Banvit
+Fanta
+Heinz
 Namet
-Pınar Süt
-Söke
-Sinangil
-Değirmen
-Ankara Makarna
-Nuh'un Ankara
-Piyale
-Oba
-Çizmeci
-Kraft
-Albeni
+Bağdat
+Nivea
+Burcu
+Cipso
+Juss
+Pepsi
+Altınkılıç
+Birşah
+Calve
+Kızılay
+Tada
+Uludağ
+Activia
+Çokça
+Saf
+Sırma
+Wefood
+Beşler
+Doğanay
+Doğuş
+Saf Nutrition
+Şölen
+Çaykur
+Fuse tea
+Gedik
+Metro Chef
+Obsesso
+Tadelle
+Yörükoğlu
+Kaanlar
+Kent
+Fide
+Kellogg's
+ÖZSÜT
+Patiswiss
+Starbucks
+Tahsildaroğlu
+Akmina
+ASPİLİÇ
+Carrefour
+Grizzone
+Hasata
+Peyman
+CİNO
+Maret
+Samba
+Supplementler
+İnci
+McVitie's
+Nut Master
+Pakmaya
+Barilla
 Biscolata
-Gazi
-Torku Banada
-Yurda
-Rençber
+BONUCCİ
+Indomie
+Kühne
+L'Oréal
+Marmarabirlik
+Milka
+Yörsan
+Yudum
+Aro
+Balparmak
+Çamlıca
+ÇEREZOS
+Kristal
+Muratbey
+Unilever
+Aknaz
+Apikoğlu
+Jacobs
+Magnum
+Muscle Station
+Pastavilla
+Red Bull
+Teksüt
+Untad
+Avoya
+Black Bruin
+Çerezya
+EVLİYA
+Feast
+Fropie
+JOX
+Olips
+Orkide
+PERFECT DELIGHTS
+President
+Sprite
+Yedigün
+Amigo
+Çerezza
+Duru
+Filiz
+Kent Boringer
+L'Oréal Paris
+Master Nut
+Monster
+Öncü
+Patos
+Ruffles
+SEKERCI MUSTAFA
+Uzman Kasap
+Bigjoy
+Burch
+Cafe Crown
+Carte d'Or
+Falım
+First
+HIQ
+Juuicy
+L'Oreal Consumer products
+Mlife
+Neutrogena
+OYLUM
+Pol's
+Sarelle
+Anadolu Mutfağı
+Avşar
+Bahçeden
+CEM
+Cheetos
+Clean Powders
+Corny
+Erpiliç
+Ferrero
+Fiskobirlik
+Hayat
+Kınık
+Lavi
+Mentos
+Nilky
+Ovadan
+Richland
+Simbat
+SODOBO
+Zühre Ana
+Abalı Çiftliği
+Aldiva
+Bahs
+Banetti
+Bebeto
+Becel
+Binvezir
+Bizim
+COQUET
+Didi
+Galle
+Golf
+Mutlu
+Nesquik
+OBA
+Peysan
+Piyale
+Reis
+Seyidoğlu
+Trio Move
+Xroll
+Yoremce
+Alpella
+Atatürk Orman Çiftliği
+Bee Beauty
+Beypazarı
+Big Babol
+Bol Bol
+BOOLY
+Cornetto
+Dankek
+Delly
+Erikli
+Exotic
+Godiva
+Gurmepack
+Luppo
+Ozmo
+Şahin
+Sera
+Suntat
+Unlüx
+Veggy
+Vince
+Vivident
+Waspco
+Alpro
+Arbella
+Arko
+Aytaç
+BALİN
+Bénédicta
+Berona
+Bim
+Bonfilet
+Buono
+CarrefourSA
+ÇİFTÇİ
+Ekici
+Glutensiz Fabrika
+Gürsoy
+Kenton
+Metro
+Miskets
+Miskos
+Nutella
+PONTİ
+Potamya
+Raya
+Sarıkız
+Seğmen
+THRAKİ
+TOYNERO
+Altintop
+Aly
+BALKÜPÜ
+Berrak
+Billur
+Chupa Chups
+Çizmeci Time
+Daphne
+Fomilk
+Fora
+GORILLA
+Güres
+Güzelpınar
+HIQ! Nutrition
+Hobby
+Irmak
+Isana
+Kebir
+Kekspır
+Kelly's Fitness Club
+Kingsize
+Komili
+Malatya Pazarı
+Maltana
+Master Farm
+mezzeMarin
+Mixmey
+Mondelez
+Mutfağım
+NAR
+Naturiga
+Nesfit
+NİSSİN
+Nutymax
+Oreo
+Papita
+PESOTTİ
+Predator
+Sana
+Sinangil
+Sinoz
+Söke
+SUSHİDA
+Taciroğlu
+Tayaş
+Teatone
+Teremyağ
+Ünal
+Üstad
+Yurdum
+Ahinur
+Ahir
+Akseker
+Altınbaşak
+ARA
+Ariste
+Atıştır
+Bağcı
+BANG
+Bee'o
+Bioderma
+Bite & More
+Bizim Vatan
+BONART
+BORŞEKER
+Burn
+Cardella
+Centro
+Chipsm
+Ciloglu
+Cire Aseptine
+Çokokrem
+COSBY
+Coskun
+Damla
+Danette
+DESNİ
+DIPPO
+Dove
+Doy Farm
+DRIPESSO
+DUBAİ FUSİON
+Efes
+Ekmecik
+Elseve
+Emotion
+Emsal
+Erşan
+Erüst
+FENOMEN
+Fıçı
+FitFit
+Fitnut
+Flowlite
+Folife
+FROLAND
+Hastavuk
+Hipp
+IFF’s
+İHE
+Itz Nutz
+Kardağ
+Kayın
+Lavache Quirit
+Lezzethane
+LOKMAN
+Master
+meySu
+Milkten
+Miyata
+Nazilli Gazozu
+NUSSPO
+Pantene
+Pek Food
+Pepsico
+Perfetti van Melle
+Peynes
+Pronot
+RİXY
+SAFYA
+ŞANAL
+Schogetten
+SEVEN STICK
+Sole
+Tchibo
+Tempo
+Tikveşli
+Toren
+Trakya çiftliği
+VANET
+Vaseline
+Yakamoz
+Yves Rocher
+Zen
+Abant
+Abdurrahman Tatlıcı
+Agarta
+Akpinar
+Aktürk
+ARTMAC
+Baktat
+Baştacı
+Bendo
+BİNBOĞA
+Bisto
+Bolçi
+BONFES
+Borojmi
+BULAK
+Cafex
+Ceysu
+Cityfarm
+COCOPOPS
+Dermokil
+Doğadan
+Dovido
+Dr.Pan
+EL GATO
+Elit
+Elmacık
+Emin
+Eriş
+ETTAT
+Farmasi
+Fersan
+FORUS
+FRUKO
+Fuska
+Gedik Piliç
+Granio
+GREENLİFE
+Gündoğdu
+Hellmann's
+HELLOBİO
+Henkel
+Hero Goodies
+Heynut
+HotLine
+Iyilik
+JANTEA
+Kappadokia
+Kardelen
+KARLIDAĞ
+Karmen
+Kechy
+Kinder
+Kir
+Kiri
+Kocaman
+Komagene
+Köy Sofrası
+Krispi
+Kumartaşlı
+Kurukahveci Mehmet Efendi
+KUZUCU
+Leroy
+Levent Börek
+Lilly Pops
+LOKUM AŞKI
+MAKAROMA
+Marmara
+Mars
+Maruderm
+MEHMET REİS
+MOOVA
+Muhler
+MUNCHİZ
+Naren
+NATURFOODS
+Newer Foods
+Nuh’un Ankara
+Nuh'un Ankara Makarnası
+Nutrade
+Nutrend
+Oddly
+OGAŞ
+ORIGINAL GOURMET
+Osmanoglu
+Özerhisar
+Özlem
+Patito
+Performans
+Pidemiss
+PİN
+Pol's Gurme
+Rexona
+Rioba
+ROSSO BİANCO
+Saban
+Sagra
+SALTİ
+SAM
+SAMBELLA
+ŞAMPİYON
+Sancak
+ŞİMŞEK
+Siveno
+Sleepy
+SNICKERS
+Star Krak
+Sultan
+Süsse
+Tariş
+Tazepan
+TEKİR
+Tibers
+TIGO
+Torpat
+Toybox
+Trabzon Tarım
+TÜRKŞEKER
+Twix
+Undotre
+Ustasindan
+Veronelli
+Yenigun
+Yoruksut

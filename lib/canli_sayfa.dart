@@ -4,13 +4,13 @@
 //
 // Kayıt (Dosyalar > iPhone'umda > paddle_ocr):
 //   canli_log.jsonl    her okunan kare için bir satır, kendiliğinden (süre ölçümü: kare başına < 0,5 sn)
-//   urun_tablosu.csv   "Kaydet / Yeni ürün" (ya da ekrana çift dokunma) ile ürün başına bir satır; ürün
-//                      değişimi kendiliğinden anlaşılınca da (başka marka / başka fiyatlı raf etiketi,
-//                      UrunTakip) önceki ürün kaydedilir, telefon iki kez titrer; "otomatik" sütunu 1 olur
+//   urun_tablosu.csv   "Kaydet / Yeni ürün" (ya da ekrana çift dokunma) ile ürün başına bir satır. Kendiliğinden kayıt
+//                      kapalı (UrunTakip.otomatik): 2. market denemesinde 10 otomatik kaydın 10'u yanlıştı
 //   urun_###_N_<alanlar>.jpg  kanıt kareleri: her alanın değerinin en son değiştiği kare (ürün başına
 //                      birkaç foto; tablodaki her değer sonra fotoğraftan kontrol edilebilsin)
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -228,6 +228,16 @@ class _CanliSayfaState extends State<CanliSayfa> {
           'netlik': net.round(),
           'hareket': double.parse(hareket.toStringAsFixed(1)),
           'cihaz': 'iPhone 15',
+          // Okunan yazı ve konumu: kurallar sonradan bütün karelerle yeniden denenebilsin.
+          'okunan': [
+            for (final s in satirlar)
+              {
+                'metin': s.metin,
+                'guven': double.parse(s.guven.toStringAsFixed(3)),
+                'kutu': s.kutu,
+                if (s.egim != null) 'egim': double.parse(s.egim!.toStringAsFixed(4)),
+              }
+          ],
         }),
       );
       if (!mounted) return;
@@ -278,7 +288,13 @@ class _CanliSayfaState extends State<CanliSayfa> {
       }
     }
     final yeni = !csv.existsSync();
-    final no = yeni ? 1 : csv.readAsLinesSync().where((l) => l.trim().isNotEmpty).length; // başlık dahil
+    // Numara, klasördeki en büyük fotoğraf numarasından devam eder: tablo yenilenince 1'den başlayıp eski
+    // denemenin fotoğraflarının üzerine yazıyordu (10 Aralık 2026).
+    var no = yeni ? 1 : csv.readAsLinesSync().where((l) => l.trim().isNotEmpty).length; // başlık dahil
+    for (final f in klasor.listSync()) {
+      final e = RegExp(r'urun_(\d{3,})[_.][^/\\]*$').firstMatch(f.path);
+      if (e != null) no = math.max(no, int.parse(e[1]!) + 1);
+    }
     // Kanıt kareleri: aynı kare birkaç alanın kanıtıysa tek dosya, adı o alanları taşır.
     final on = 'urun_${no.toString().padLeft(3, '0')}';
     final kareler = <RgbGoruntu, List<String>>{};
@@ -322,11 +338,11 @@ class _CanliSayfaState extends State<CanliSayfa> {
       final im = img.Image.fromBytes(width: g.genislik, height: g.yukseklik, bytes: g.veri.buffer, numChannels: 3);
       await File('${klasor.path}/${f.key}').writeAsBytes(img.encodeJpg(im, quality: 85));
     }
-    // Kendiliğinden kayıtta iki kez titrer: kullanıcı ekrana bakmadan ürünün değiştiğini anlasın.
-    HapticFeedback.mediumImpact();
+    // Güçlü titreşim: hafif dokunuş (mediumImpact) markette hissedilmedi.
+    HapticFeedback.vibrate();
     if (otomatik) {
-      await Future<void>.delayed(const Duration(milliseconds: 150));
-      HapticFeedback.mediumImpact();
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      HapticFeedback.vibrate();
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

@@ -31,7 +31,11 @@ class Satir {
   /// Python: _yukseklik
   int get yukseklik {
     final w = kutu[2] - kutu[0], h = kutu[3] - kutu[1];
-    return h >= 1.5 * w ? w : h;
+    if (h >= 1.5 * w) return w;
+    // Eğri/çapraz yazıda kutu harften çok yüksektir: harf yüksekliği yazının boyundan kestirilir.
+    final n = metin.trim().length;
+    final boy = ((w > h ? w : h) / (0.25 * (n < 1 ? 1 : n))).toInt();
+    return boy < h ? boy : h;
   }
 
   Map<String, dynamic> toJson() =>
@@ -57,6 +61,10 @@ class _Kesit {
 }
 
 class PaddleOcr {
+  /// Okuma şeridinin en az genişliği (dolguyla). 320 yerine 160: okuma süresi ~%25 azaldı, 41 ürünün
+  /// tablosunda kayıp olmadı (11 Aralık 2026). Python: EN_AZ_GENISLIK
+  static const enAzGenislik = 160;
+
   final OrtSession _det, _rec;
   final List<String> _karakterler; // 0 = CTC boşluğu, sonra sözlük, en sonda boşluk karakteri
   final double detEsik, kutuEsik, genisletme;
@@ -121,13 +129,23 @@ class PaddleOcr {
         okunan[parca[k]] = sonuc[k];
       }
     }
+    // Alt alta duran sayılar tek dik kutu bulunduysa satırlara bölünüp yeniden okunur.
+    final sonuc = <(String, double, _Kutu)>[];
+    for (var i = 0; i < kutular.length; i++) {
+      final k = kutular[i], kes = kesitler[i];
+      List<(String, double, _Kutu)>? parca;
+      if (okunan[i]!.$2 < 0.85 &&
+          kes.w >= 3 * kes.h &&
+          _uzunluk(k.x[3] - k.x[0], k.y[3] - k.y[0]) >= 1.5 * _uzunluk(k.x[1] - k.x[0], k.y[1] - k.y[0])) {
+        parca = await _sayiSutunu(kes, k);
+      }
+      sonuc.addAll(parca ?? [(okunan[i]!.$1, okunan[i]!.$2, k)]);
+    }
     sonSure = {'det_ms': detMs, 'rec_ms': sw.elapsedMilliseconds - detMs, 'kutu_sayisi': kutular.length};
 
     final satirlar = <Satir>[];
-    for (var i = 0; i < kutular.length; i++) {
-      final (metin, guven) = okunan[i]!;
+    for (final (metin, guven, k) in sonuc) {
       if (metin.trim().isEmpty) continue;
-      final k = kutular[i];
       // Köşeler sol-üst, sağ-üst, sağ-alt, sol-alt: üst kenarın eğimi satırın eğimidir.
       final dx = k.x[1] - k.x[0], dy = k.y[1] - k.y[0];
       satirlar.add(Satir(metin, guven, [
@@ -356,13 +374,103 @@ class PaddleOcr {
     return _Kesit(c, yw, yh);
   }
 
+  /// Dik kesitteki yazı satırlarının (başlangıç, bitiş) aralıkları: satır boyunca yatay parlaklık değişimi
+  /// olan yerler yazı, olmayan yerler boşluktur. Python: PaddleOnnx._satir_araliklari
+  static List<(int, int)> satirAraliklari(Uint8List v, int W, int H) {
+    final pay = W ~/ 10;
+    final enerji = Float64List(H);
+    int gri(int y, int x) {
+      final p = (y * W + x) * 3;
+      return (v[p] + v[p + 1] + v[p + 2]) ~/ 3;
+    }
+
+    for (var y = 0; y < H; y++) {
+      var t = 0;
+      for (var x = pay; x < math.min(W - pay, W - 1); x++) {
+        t += (gri(y, x + 1) - gri(y, x)).abs();
+      }
+      enerji[y] = t.toDouble();
+    }
+    final n = math.max(1, W ~/ 20);
+    final e = Float64List(H);
+    for (var y = 0; y < H; y++) {
+      var t = 0.0;
+      for (var j = math.max(0, y - n); j <= math.min(H - 1, y + n); j++) {
+        t += enerji[j];
+      }
+      e[y] = t / (2 * n + 1);
+    }
+    final esik = 0.30 * (Float64List.fromList(e)..sort())[(0.8 * (H - 1)).toInt()];
+    final out = <(int, int)>[];
+    for (var y = 0; y < H;) {
+      if (e[y] > esik) {
+        final b = y;
+        while (y < H && e[y] > esik) {
+          y++;
+        }
+        if (y - b >= 0.25 * W) out.add((b, y));
+      } else {
+        y++;
+      }
+    }
+    return out;
+  }
+
+  /// Besin tablosunda alt alta duran sayılar ("24 / 14 / 0 / 53") tek dik kutu bulunup yan çevrilince anlamsız
+  /// okunuyor. Kutu satırlara bölünüp yeniden okunur; parçaların hepsi net sayı değilse null.
+  /// Python: PaddleOnnx._sayi_sutunu
+  Future<List<(String, double, _Kutu)>?> _sayiSutunu(_Kesit yan, _Kutu k) async {
+    // _dondur90'ın tersi: dik[r][c] = yan[w-1-c][r]
+    final W = yan.h, H = yan.w;
+    final dik = Uint8List(yan.veri.length);
+    for (var r = 0; r < H; r++) {
+      for (var c = 0; c < W; c++) {
+        final kaynak = ((W - 1 - c) * yan.w + r) * 3, hedef = (r * W + c) * 3;
+        dik[hedef] = yan.veri[kaynak];
+        dik[hedef + 1] = yan.veri[kaynak + 1];
+        dik[hedef + 2] = yan.veri[kaynak + 2];
+      }
+    }
+    var ara = satirAraliklari(dik, W, H);
+    if (ara.length < 3 || ara.length > 12) return null;
+    final boy = [for (final (a, b) in ara) b - a]..sort();
+    ara = [
+      for (final (a, b) in ara)
+        if (b - a <= 1.5 * boy[boy.length ~/ 2]) (a, b)
+    ];
+    if (ara.length < 3) return null;
+    final pay = (0.12 * W).toInt();
+    ara = [for (final (a, b) in ara) (math.max(0, a - pay), math.min(H, b + pay))];
+    final okunan = <(String, double)>[];
+    for (var i = 0; i < ara.length; i += recYigin) {
+      okunan.addAll(await _okuYigin([
+        for (final (a, b) in ara.sublist(i, math.min(i + recYigin, ara.length)))
+          _Kesit(Uint8List.sublistView(dik, a * W * 3, b * W * 3), W, b - a)
+      ]));
+    }
+    final desen = RegExp(r'^[<~]?\s*\d{1,4}(?:[.,]\d{1,2})?\s*(?:g|gr|mg)?$');
+    if (!okunan.every((o) => o.$2 >= 0.85 && desen.hasMatch(o.$1.trim()))) return null;
+    final ux = (k.x[3] - k.x[0]) / H, uy = (k.y[3] - k.y[0]) / H;
+    return [
+      for (var i = 0; i < ara.length; i++)
+        (
+          okunan[i].$1,
+          okunan[i].$2,
+          _Kutu(
+            [k.x[0] + ux * ara[i].$1, k.x[1] + ux * ara[i].$1, k.x[1] + ux * ara[i].$2, k.x[0] + ux * ara[i].$2],
+            [k.y[0] + uy * ara[i].$1, k.y[1] + uy * ara[i].$1, k.y[1] + uy * ara[i].$2, k.y[0] + uy * ara[i].$2],
+          )
+        )
+    ];
+  }
+
   static double _uzunluk(double dx, double dy) => math.sqrt(dx * dx + dy * dy);
   static int _sinirla(int v, int n) => v < 0 ? 0 : (v >= n ? n - 1 : v);
 
   // =============================================================== rec
   Future<List<(String, double)>> _okuYigin(List<_Kesit> kesitler) async {
     final oranlar = [for (final k in kesitler) k.w / k.h];
-    final gen = math.max(320, (48 * oranlar.reduce(math.max)).ceil());
+    final gen = math.max(enAzGenislik, (48 * oranlar.reduce(math.max)).ceil());
     final n = kesitler.length;
     final x = Float32List(n * 3 * 48 * gen); // dolgu = 0
     final kanal = 48 * gen;

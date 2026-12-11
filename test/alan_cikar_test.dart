@@ -18,14 +18,22 @@ void main() {
   // her karede satırların rastgele %70'i (canlı kamera benzetimi, malzeme oylamasını sınar);
   // alan_kiyas_kanit.json: market denemesinin kanıt kareleri (raf etiketi, eğik besin tablosu).
   // alan_kiyas_sentetik.json: farklı yerleşimlerde sentetik raf etiketleri (sentetik_etiket.py).
-  for (final dosya in ['alan_kiyas.json', 'alan_kiyas_canli.json', 'alan_kiyas_kanit.json', 'alan_kiyas_sentetik.json']) {
+  for (final dosya in ['alan_kiyas.json', 'alan_kiyas_canli.json', 'alan_kiyas_kanit.json', 'alan_kiyas_kanit_2.json', 'alan_kiyas_sentetik.json']) {
     test('Dart tablo = Python tablo ($dosya)', () => _kiyasla('test/veri/$dosya'));
   }
+
+  // Alt alta sayıların satırlara bölünmesi (gerçek kesit: 2. market, Browni besin tablosu).
+  test('Dart satirAraliklari = Python _satir_araliklari', () {
+    for (final v in jsonDecode(File('test/veri/satir_araliklari.json').readAsStringSync()) as List) {
+      final a = PaddleOcr.satirAraliklari(base64Decode(v['rgb'] as String), v['w'] as int, v['h'] as int);
+      expect([for (final (x, y) in a) [x, y]], v['araliklar']);
+    }
+  });
 
   // Ürün değişimini anlama: Python'la aynı karelerde bölüp aynı tabloları vermeli.
   test('Dart UrunTakip = Python UrunTakip (takip_kiyas.json)', () {
     final v = jsonDecode(File('test/veri/takip_kiyas.json').readAsStringSync()) as Map;
-    final takip = UrunTakip();
+    final takip = UrunTakip(otomatik: true);
     final degisim = <int>[];
     final tablolar = <Map<String, (String, bool)>>[];
     final kareler = v['kareler'] as List;
@@ -50,6 +58,19 @@ void main() {
       }
     }
     expect(farklar, isEmpty, reason: farklar.join(' | '));
+  });
+
+  // Elle kayıt: kayıttan sonra aynı etikete bakılan kareler yeni ürüne karışmamalı, başka etiket karışmalı.
+  test('Kaydedilen etiketin kareleri yeni ürüne girmez', () {
+    Adaylar et(String f, String ad) => {'fiyat': [(f, 5.0)], 'urun_adi': [(ad, 30.0)]};
+    final t = UrunTakip();
+    t.ekleAdaylar(et('79,50', 'ICIM RAHAT LAKTOZSUZ SUT'));
+    expect(t.bitir().satir()['fiyat']!.$1, '79,50');
+    t.ekleAdaylar(et('79,50', 'ICIM RAHAT LAKTOZSUZ S UT'));
+    expect(t.tablo.kareSayisi, 0);
+    t.ekleAdaylar(et('79,50', 'KARMEN BITTER CIKOLATA'));
+    expect(t.tablo.satir()['fiyat']!.$1, '79,50');
+    expect(t.tablo.kareSayisi, 1);
   });
 
   // Fotoğraf verisinde fiyat neredeyse yok; beklenen değerler Python alanlari_cikar'dan (4 Aralık 2026).
