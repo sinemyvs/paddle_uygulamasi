@@ -30,6 +30,16 @@ void main() {
     }
   });
 
+  test('Dart keskinlik = Python keskinlik', () {
+    for (final v in jsonDecode(File('test/veri/keskinlik.json').readAsStringSync()) as List) {
+      final im = RgbGoruntu(base64Decode(v['rgb'] as String), v['w'] as int, v['h'] as int);
+      final k = PaddleOcr.keskinlik(im, [for (final x in v['kutu'] as List) x as int]);
+      final p = v['keskinlik'] as num?;
+      expect(k == null, p == null, reason: '${v['kutu']}');
+      if (k != null) expect((k - p!).abs(), lessThan(0.0011), reason: '${v['kutu']}');
+    }
+  });
+
   // Ürün değişimini anlama: Python'la aynı karelerde bölüp aynı tabloları vermeli.
   test('Dart UrunTakip = Python UrunTakip (takip_kiyas.json)', () {
     final v = jsonDecode(File('test/veri/takip_kiyas.json').readAsStringSync()) as Map;
@@ -126,5 +136,5 @@ List<Satir> _satirlar(List kare) => [
   for (final s in kare)
     Satir(s['metin'] as String, (s['guven'] as num).toDouble(),
         [for (final k in s['kutu'] as List) (k as num).toInt()],
-        egim: (s['egim'] as num?)?.toDouble())
+        egim: (s['egim'] as num?)?.toDouble(), keskinlik: (s['keskinlik'] as num?)?.toDouble())
 ];

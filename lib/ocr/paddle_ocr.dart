@@ -25,7 +25,9 @@ class Satir {
   /// Satırın yataydan sapması (sağa doğru 1 pikselde kaç piksel aşağı); bilinmiyorsa null.
   /// Eğik tutulan ambalajda besin tablosu satırlarını doğru eşlemek için (alan_cikar.dart).
   final double? egim;
-  Satir(this.metin, this.guven, this.kutu, {this.egim});
+  /// Satırın netliği (PaddleOcr.keskinlik); ölçülemediyse null. Odak dışı arka plan yazısını ayırmak için.
+  final double? keskinlik;
+  Satir(this.metin, this.guven, this.kutu, {this.egim, this.keskinlik});
 
   /// Yazının harf yüksekliği. Dik yazıda (kutu eninden 1,5 kat uzun) harf yüksekliği kutunun enidir.
   /// Python: _yukseklik
@@ -39,7 +41,7 @@ class Satir {
   }
 
   Map<String, dynamic> toJson() =>
-      {'metin': metin, 'guven': double.parse(guven.toStringAsFixed(4)), 'kutu': kutu, 'egim': egim};
+      {'metin': metin, 'guven': double.parse(guven.toStringAsFixed(4)), 'kutu': kutu, 'egim': egim, 'keskinlik': keskinlik};
 }
 
 /// RGB görüntü: satır satır, piksel başına 3 bayt (R, G, B).
@@ -148,12 +150,14 @@ class PaddleOcr {
       if (metin.trim().isEmpty) continue;
       // Köşeler sol-üst, sağ-üst, sağ-alt, sol-alt: üst kenarın eğimi satırın eğimidir.
       final dx = k.x[1] - k.x[0], dy = k.y[1] - k.y[0];
-      satirlar.add(Satir(metin, guven, [
+      final kutu = [
         k.x.reduce(math.min).toInt(),
         k.y.reduce(math.min).toInt(),
         k.x.reduce(math.max).toInt(),
         k.y.reduce(math.max).toInt(),
-      ], egim: dx.abs() > dy.abs() ? (dy / dx * 10000).round() / 10000 : null));
+      ];
+      satirlar.add(Satir(metin, guven, kutu,
+          egim: dx.abs() > dy.abs() ? (dy / dx * 10000).round() / 10000 : null, keskinlik: keskinlik(im, kutu)));
     }
     return satirlar;
   }
@@ -376,6 +380,53 @@ class PaddleOcr {
 
   /// Dik kesitteki yazı satırlarının (başlangıç, bitiş) aralıkları: satır boyunca yatay parlaklık değişimi
   /// olan yerler yazı, olmayan yerler boşluktur. Python: PaddleOnnx._satir_araliklari
+  /// Yazı satırının netliği: kenarlardaki en dik parlaklık geçişi / yazının karşıtlığı. Net yazıda 0,4-1,
+  /// bulanık (odak dışı) yazıda 0,1-0,3; harf boyundan bağımsız. Kamera elde tutulan ürüne odaklanınca arkadaki
+  /// raf bulanık çıkar; alan_cikar.dart onun yazılarını bununla ayırır. Ölçülemiyorsa null.
+  /// Python: keskinlik (paddle_onnx.py), birebir.
+  static double? keskinlik(RgbGoruntu im, List<int> kutu) {
+    final x0 = math.max(kutu[0], 0), y0 = math.max(kutu[1], 0);
+    final x1 = math.min(kutu[2], im.genislik), y1 = math.min(kutu[3], im.yukseklik);
+    if (x1 - x0 < 4 || y1 - y0 < 4) return null;
+    final w = x1 - x0, h = y1 - y0;
+    final g = Int32List(w * h), hg = Int32List(256);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final i = ((y0 + y) * im.genislik + x0 + x) * 3;
+        final v = (im.veri[i] + im.veri[i + 1] + im.veri[i + 2]) ~/ 3;
+        g[y * w + x] = v;
+        hg[v]++;
+      }
+    }
+    final karsit = _yuzdelik(hg, 0.95) - _yuzdelik(hg, 0.05);
+    if (karsit < 25) return null;
+    final hd = Int32List(256);
+    for (var y = 0; y < h - 1; y++) {
+      for (var x = 0; x < w - 1; x++) {
+        final v = g[y * w + x];
+        final a = (g[y * w + x + 1] - v).abs(), b = (g[(y + 1) * w + x] - v).abs();
+        hd[a > b ? a : b]++;
+      }
+    }
+    return (_yuzdelik(hd, 0.98) / karsit * 1000).round() / 1000;
+  }
+
+  /// 256 kutulu histogramda q oranındaki değer: toplamı en az q*n olan ilk kutu. Python: _yuzdelik
+  static int _yuzdelik(Int32List hist, double q) {
+    var n = 0;
+    for (final c in hist) {
+      n += c;
+    }
+    if (n == 0) return 0;
+    final hedef = q * n;
+    var t = 0;
+    for (var i = 0; i < 256; i++) {
+      t += hist[i];
+      if (t >= hedef) return i;
+    }
+    return 255;
+  }
+
   static List<(int, int)> satirAraliklari(Uint8List v, int W, int H) {
     final pay = W ~/ 10;
     final enerji = Float64List(H);

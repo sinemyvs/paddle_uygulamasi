@@ -60,6 +60,7 @@ String sade(String s) {
 // Python: _marka_dizini
 Map<String, String> _markaTam = {};
 Map<String, List<String>> _markaSilme = {};
+Map<int, List<String>> _markaBoy = {}; // uzunluğa göre markalar (Python: _MARKA_BOY)
 
 void markaListesiniAyarla(List<String> liste) {
   final tam = <String, String>{}, silme = <String, List<String>>{};
@@ -77,6 +78,10 @@ void markaListesiniAyarla(List<String> liste) {
   }
   _markaTam = tam;
   _markaSilme = silme;
+  _markaBoy = {};
+  for (final k in tam.keys) {
+    (_markaBoy[k.length] ??= []).add(k);
+  }
 }
 
 /// Uygulama açılırken çağrılır: assets/marka_listesi.txt (yüklenemezse marka listesiz çalışır).
@@ -165,6 +170,13 @@ final _uretimAnahtar = RegExp(r'ü\.?\s?t\b|üretim|prod|imal', caseSensitive: f
 // "TETT:10/06/2027 L3" içindeki "2027 L" gramaj değildir (market denemesi, 7 Aralık 2026).
 final _miktar = RegExp(r'(?<![\d.,/:\-])(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|cl|lt|l|litre)\s*e?(?![a-zçğıöşü\d])',
     caseSensitive: false);
+// "Net:24,3 g", "Net Miktar:500 g": iki noktadan sonraki miktar. Python: _NET_MIKTAR
+final _netMiktar = RegExp(
+    r'net\s*(?:miktar[ıi]?|a[gğ][ıi]rl[ıi][gğk][ıi]?|weight|wt\.?)?\s*[:.]?\s*(\d+(?:[.,]\d+)?)\s*'
+    r'(kg|gr|g|ml|cl|lt|l|litre)\s*e?(?![a-zçğıöşü\d])',
+    caseSensitive: false);
+// Hazırlama suyu ("(900 ml) soğuk su") ürünün miktarı değildir. Python: _HAZIRLAMA
+final _hazirlama = RegExp(r'\s*\)?\s*(?:so[gğ]uk|s[ıi]cak|[ıi]l[ıi]k|kaynar)?\s*(?:su|suyu|s[üu]t)(?![a-zçğıöşü])');
 final _porsiyon = RegExp(r'porsiyon|portion|serving|porsi');
 final _besinKelime = RegExp(
     r'ya[gğ]|protein|karbonhidrat|[sş]eker|(?<![a-zçğıöşü])lif|(?<![a-zçğıöşü])tuz|enerj|energ|fat\b|salt|sugar');
@@ -239,6 +251,18 @@ List<String> _tarihler(String metin) {
       final a = int.parse(m[1]!);
       if (a >= 1 && a <= 12) out.add('${_iki(a)}/${m[2]}');
     }
+  }
+  return out;
+}
+
+// Ayraçsız tarih ("21082027"), yalnız SKT anahtar kelimesi olan karede. Python: _BITISIK_TARIH
+final _bitisikTarih = RegExp(r'(?<!\d)(\d{2})(\d{2})(20\d{2})(?!\d)');
+
+List<String> _bitisikTarihler(String metin) {
+  final out = <String>[];
+  for (final m in _bitisikTarih.allMatches(metin)) {
+    final g = int.parse(m[1]!), a = int.parse(m[2]!), y = _yil(m[3]!);
+    if (y != null && g >= 1 && g <= 31 && a >= 1 && a <= 12) out.add('${_iki(g)}/${_iki(a)}/$y');
   }
   return out;
 }
@@ -471,6 +495,47 @@ int? _icindekilerBasligi(String m) {
   return null;
 }
 
+/// Büyük harfli kelimede I/İ ayrımı ("KIMYON" -> "KİMYON"): sözlükteki yazımın büyük harflisi.
+/// Python: _buyuk_harf_duzelt
+String _buyukHarfDuzelt(String w) {
+  final k = sade(w);
+  if (w != w.toUpperCase() || w == w.toLowerCase() || k.length < 3 || !_kelime.containsKey(k)) return w;
+  final dogru = _kelime[k]!.$1;
+  if (dogru.length != w.length) return w;
+  return dogru.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+}
+
+/// Kelime (en az 5 harf) bir markanın kendisi ya da (sözlükte yoksa) bir harf farklı okunuşu mu?
+/// Python: _marka_kelimesi
+bool _markaKelimesi(String w) {
+  final k = sade(w);
+  if (k.length < 5) return false;
+  if (_markaTam.containsKey(k)) return true;
+  if (_kelime.containsKey(k)) return false;
+  for (final n in [k.length - 1, k.length, k.length + 1]) {
+    for (final v in _markaBoy[n] ?? const <String>[]) {
+      if (_birHarfFark(k, v)) return true;
+    }
+  }
+  return false;
+}
+
+/// [i]. satırın hemen altındaki (3 satır boyu içinde, yatayda örtüşen) en yakın [kac] satır. Python: _alttakiler
+List<int> _alttakiler(List<Satir> satirlar, int i, [int kac = 2]) {
+  final a = satirlar[i].kutu;
+  final h = math.max(a[3] - a[1], 1);
+  final alt = <(int, int)>[
+    for (var j = 0; j < satirlar.length; j++)
+      if (j != i &&
+          satirlar[j].kutu[1] >= a[3] - 0.5 * h &&
+          satirlar[j].kutu[1] <= a[3] + 3 * h &&
+          satirlar[j].kutu[0] < a[2] &&
+          satirlar[j].kutu[2] > a[0])
+        (satirlar[j].kutu[1], j)
+  ]..sort((x, y) => x.$1 != y.$1 ? x.$1.compareTo(y.$1) : x.$2.compareTo(y.$2));
+  return [for (final x in alt.take(kac)) x.$2];
+}
+
 /// Parantez ve köşeli parantez içleri atılır; kapanışı okunamayanda atılan kısım ilk virgülde biter.
 /// Python: _parantezsiz
 String _parantezsiz(String m) => m
@@ -556,10 +621,24 @@ List<int> _blok(List<Satir> satirlar, int i) {
   return sonuc;
 }
 
+// Odak dışı (bulanık) satırlar: kamera elde tutulan ürüne odaklanınca arkadaki raf bulanık çıkar. Satırın
+// netliği karedeki net yazıların (%75'lik değer) odakOran katından azsa satır arka plandır, atılır. Karenin
+// tamamı bulanıksa (en netler bile odakEnAz altında: el titremesi) hiçbiri atılmaz. Python: ODAK_ORAN, ODAK_EN_AZ
+const odakOran = 0.4;
+const odakEnAz = 0.3;
+
+List<Satir> _odaktakiler(List<Satir> satirlar) {
+  final v = [for (final s in satirlar) if (s.keskinlik != null) s.keskinlik!]..sort();
+  if (v.length < 3) return satirlar;
+  final ref = v[(0.75 * (v.length - 1)).toInt()];
+  if (ref < odakEnAz) return satirlar;
+  return [for (final s in satirlar) if (s.keskinlik == null || s.keskinlik! >= odakOran * ref) s];
+}
+
 Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
   final aday = <String, List<(String, double)>>{};
   void ekle(String alan, String deger, double agirlik) => (aday[alan] ??= []).add((deger, agirlik));
-  satirlar = _duzelt(satirlar);
+  satirlar = _duzelt(_odaktakiler(satirlar));
   final metinler = [for (final s in satirlar) s.metin];
   final kucuk = [for (final m in metinler) trKucuk(m)];
   final raf = _rafGorunumu(satirlar);
@@ -568,28 +647,42 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
   // SKT: anahtar kelimeli satırdaki (ya da sonraki satırdaki) tarih; yoksa en ileri tarih (bu yıl ya da sonrası).
   // Raf etiketi karesinde anahtar kelimesiz tarihe bakılmaz: etiketin fiyat değişim tarihidir.
   final etiketKaresi = kucuk.any(_etiketKesin.hasMatch);
-  final anahtarli = <String>[], hepsi = <String>[];
+  final anahtarli = <String>[], hepsi = <String>[], bitisik = <String>[];
+  var anahtarVar = false;
   for (var i = 0; i < kucuk.length; i++) {
     final m = kucuk[i];
     if (_etiketTarih.hasMatch(m)) continue; // raf etiketindeki fiyat değişim tarihi
     final t = _tarihler(m);
     hepsi.addAll(t);
+    bitisik.addAll(_bitisikTarihler(m));
     if (_uretimAnahtar.hasMatch(m) && !_sktAnahtar.hasMatch(m)) continue;
     final e = _sktAnahtar.firstMatch(m);
     if (e != null) {
-      // Anahtar kelimeden sonraki tarih: aynı satırdaki üretim tarihi SKT sanılmasın.
+      anahtarVar = true;
+      // Anahtar kelimeden sonraki tarih: aynı satırdaki üretim tarihi SKT sanılmasın. Satırda tarih yoksa
+      // konumca altındaki iki satırın en ileri tarihi (üretim ve son tüketim alt alta olabilir).
       final sonra = _tarihler(m.substring(e.start));
+      final alt = <String>[
+        for (final j in _alttakiler(satirlar, i))
+          if (!_etiketTarih.hasMatch(kucuk[j]))
+            ...(_tarihler(kucuk[j]).isNotEmpty ? _tarihler(kucuk[j]) : _bitisikTarihler(kucuk[j]))
+      ];
       anahtarli.addAll(sonra.isNotEmpty
           ? sonra
           : t.isNotEmpty
               ? t
-              : (i + 1 < kucuk.length ? _tarihler(kucuk[i + 1]) : <String>[]));
+              : alt.isNotEmpty
+                  ? [alt.reduce((a, b) => _tarihAnahtari(b) > _tarihAnahtari(a) ? b : a)]
+                  : <String>[]);
     }
   }
+  // Anahtar kelime var ama yakınında tarih yok: ayraçsız basılmış tarih ("21082027") bu yıl ya da sonrasıysa.
+  if (anahtarli.isEmpty && anahtarVar) {
+    anahtarli.addAll(bitisik.where((x) => _tarihAnahtari(x) ~/ 10000 >= DateTime.now().year));
+  }
   if (anahtarli.isNotEmpty) {
-    for (final t in anahtarli) {
-      ekle('skt', t, 2.0);
-    }
+    // Karede birden çok anahtarlı tarih varsa en ileri olanı (son tüketim tarihi üretimden sonradır).
+    ekle('skt', anahtarli.reduce((a, b) => _tarihAnahtari(b) > _tarihAnahtari(a) ? b : a), 2.0);
   } else if (hepsi.isNotEmpty && !etiketKaresi) {
     final enIleri = hepsi.reduce((a, b) => _tarihAnahtari(b) > _tarihAnahtari(a) ? b : a);
     if (_tarihAnahtari(enIleri) ~/ 10000 >= DateTime.now().year) ekle('skt', enIleri, 1.0);
@@ -601,9 +694,18 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
     final m = kucuk[i];
     if (_porsiyon.hasMatch(m) || _besinKelime.hasMatch(m) || _etiket.hasMatch(m)) continue;
     final yalin = _yalinMiktar.hasMatch(m.trim());
+    // Net miktarı ("Net:24,3 g") ve porsiyon/hazırlama suyu olmayan miktarlar.
+    final bulunan = <(String, String)>[for (final e in _netMiktar.allMatches(m)) (e[1]!, e[2]!)];
     for (final e in _miktar.allMatches(m)) {
-      var deger = double.parse(e[1]!.replaceAll(',', '.'));
-      var birim = {'gr': 'g', 'lt': 'l', 'litre': 'l'}[e[2]!.toLowerCase()] ?? e[2]!.toLowerCase();
+      if ((m.substring(0, e.start).trimRight().endsWith('(') && !m.contains('net')) ||
+          _hazirlama.matchAsPrefix(m, e.end) != null) {
+        continue;
+      }
+      if (!bulunan.contains((e[1]!, e[2]!))) bulunan.add((e[1]!, e[2]!));
+    }
+    for (final (sayi, birimHam) in bulunan) {
+      var deger = double.parse(sayi.replaceAll(',', '.'));
+      var birim = {'gr': 'g', 'lt': 'l', 'litre': 'l'}[birimHam.toLowerCase()] ?? birimHam.toLowerCase();
       if (deger == 100 && (birim == 'g' || birim == 'ml')) continue;
       if (birim == 'cl') {
         deger *= 10;
@@ -628,13 +730,36 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
   // Kural yalnız karede enerji başlığı varsa uygulanır: canlı kamerada rastgele iki sayının oranı
   // 4,2 tutunca "kalori" sanılıyordu (iPhone denemesi, 3 Aralık 2026: "6").
   final enerjiVar = kucuk.any((m) => RegExp(r'k\s?j|k\s?cal|enerj|energ|kalori').hasMatch(m));
-  var cift = 0;
-  for (var i = 0; enerjiVar && i + 1 < sayilar.length; i++) {
-    final a = sayilar[i], b = sayilar[i + 1];
-    if (b > 5 && b <= 950 && a / b >= 4.0 && a / b <= 4.3) {
-      ekle('kalori', _g(b), cift == 0 ? 3.0 : 0.5);
-      cift++;
+  final ciftler = <double>[
+    for (var i = 0; enerjiVar && i + 1 < sayilar.length; i++)
+      if (sayilar[i + 1] > 5 && sayilar[i + 1] <= 950 && sayilar[i] / sayilar[i + 1] >= 4.0 &&
+          sayilar[i] / sayilar[i + 1] <= 4.3)
+        sayilar[i + 1]
+  ];
+  // Porsiyon ve 100 g sütunu birlikteyse 100 g olanı porsiyon miktarından anlaşılır: porsiyon 30 g ise
+  // porsiyon kalorisi / 100 g kalorisi = 0,30 ("608/145" ve "2026/483"). Yoksa ilk çift alınır.
+  final porsiyon = <double>[
+    for (final m in kucuk)
+      if (_porsiyon.hasMatch(m))
+        for (final e in _miktar.allMatches(m))
+          if (double.parse(e[1]!.replaceAll(',', '.')) >= 5 && double.parse(e[1]!.replaceAll(',', '.')) != 100)
+            double.parse(e[1]!.replaceAll(',', '.'))
+  ];
+  double? yuz;
+  ara:
+  for (final b in ciftler) {
+    for (final c in ciftler) {
+      for (final p in porsiyon) {
+        if (b != c && (c / b - p / 100).abs() <= 0.03 * p / 100) {
+          yuz = b;
+          break ara;
+        }
+      }
     }
+  }
+  for (var cift = 0; cift < ciftler.length; cift++) {
+    final b = ciftler[cift];
+    ekle('kalori', _g(b), b == yuz ? 4.0 : (cift == 0 && yuz == null ? 3.0 : 0.5));
   }
   for (final m in kucuk) {
     var j = 0;
@@ -745,7 +870,16 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
       for (var j = 0; j < buyuk.length && j < 3; j++)
         if (buyuk[j].$1.yukseklik >= 0.5 * ilk.yukseklik) (buyuk[j].$1, j)
     ]..sort((a, b) => a.$1.kutu[1] != b.$1.kutu[1] ? a.$1.kutu[1].compareTo(b.$1.kutu[1]) : a.$2.compareTo(b.$2));
-    ekle('urun_adi', secilen.map((x) => x.$1.metin.trim()).join(' ').trim(), 1.0 + ilk.yukseklik / 100);
+    // Bozuk okunmuş marka adı ("Rnorr KIMYON") baştan/sondan atılır; büyük harfte I/İ düzeltilir.
+    var ad = secilen.map((x) => x.$1.metin.trim()).join(' ').trim().split(RegExp(r'\s+'))
+      ..removeWhere((w) => w.isEmpty);
+    while (ad.length > 1 && _markaKelimesi(ad.first)) {
+      ad = ad.sublist(1);
+    }
+    while (ad.length > 1 && _markaKelimesi(ad.last)) {
+      ad = ad.sublist(0, ad.length - 1);
+    }
+    ekle('urun_adi', ad.map(_buyukHarfDuzelt).join(' '), 1.0 + ilk.yukseklik / 100);
   }
 
   // Yatay tablo, "Enerji" başlığı bozuk okunsa da denenir: kendi enerji hesabı kontrolü var.
