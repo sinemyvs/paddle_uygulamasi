@@ -44,6 +44,8 @@ dependencies:
   flutter_tts: ^4.2.5
   share_plus: ^13.3.1
   archive: ^4.7.1
+  # Seslendirilen özeti çalmak için (WAV dosyası; iOS AVPlayer). Ayrı ses paketi indirmemek için.
+  video_player: ^2.10.1
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +74,7 @@ flutter:
     - assets/ornek.jpg
     - assets/marka_listesi.txt
     - assets/kelime_listesi.txt
+    - assets/ses/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

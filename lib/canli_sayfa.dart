@@ -20,9 +20,13 @@ import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:video_player/video_player.dart';
 
 import 'alan_cikar.dart';
 import 'ocr/paddle_ocr.dart';
+import 'ses/antalia_ses.dart';
+import 'ses/ozet_cumlesi.dart';
+import 'ses/ses_hesap.dart';
 
 class CanliSayfa extends StatefulWidget {
   const CanliSayfa({super.key});
@@ -86,6 +90,13 @@ class _CanliSayfaState extends State<CanliSayfa> {
   Directory? _klasor;
   IOSink? _log;
 
+  // Seslendirme (Antalia-2 Mini, telefonda): kaydedilen ürünün özeti kayıttan sonra okunur, düğmeyle tekrarlanır.
+  Future<AntaliaSes>? _ses;
+  VideoPlayerController? _calar;
+  String _sonOzet = '';
+  bool _seslendiriliyor = false; // bu sırada kamera kareleri okunmaz (işlemci seslendirmeye kalsın)
+  int _sesNo = 0;
+
   @override
   void initState() {
     super.initState();
@@ -99,8 +110,39 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _log = File('${_klasor!.path}/canli_log.jsonl').openWrite(mode: FileMode.append);
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
       await _kamerayiAc();
+      _ses = AntaliaSes.yukle(); // arka planda; ilk okumada hazır olsun
     } catch (e) {
       setState(() => _hata = 'Başlatılamadı: $e');
+    }
+  }
+
+  /// Metni seslendirip çalar. Hesap süresi canli_log.jsonl'a yazılır (telefon hız ölçümü).
+  Future<void> _oku(String metin) async {
+    if (metin.isEmpty || _seslendiriliyor) return;
+    setState(() => _seslendiriliyor = true);
+    try {
+      final ses = await (_ses ??= AntaliaSes.yukle());
+      final s = await ses.seslendir(metin);
+      final dosya = File('${(await getTemporaryDirectory()).path}/ozet_${_sesNo++}.wav');
+      await dosya.writeAsBytes(wavBaytlari(s.ses));
+      _log?.writeln(jsonEncode({
+        'zaman': DateTime.now().toIso8601String(),
+        'seslendirme': metin,
+        'model_metni': s.modelMetni,
+        'hesap_ms': s.sureMs,
+        'ses_sn': double.parse(s.saniye.toStringAsFixed(2)),
+        'cihaz': 'iPhone 15',
+      }));
+      final eski = _calar;
+      final c = VideoPlayerController.file(dosya);
+      await c.initialize();
+      _calar = c;
+      await eski?.dispose();
+      await c.play();
+    } catch (e) {
+      if (mounted) setState(() => _hata = 'Seslendirilemedi: $e');
+    } finally {
+      if (mounted) setState(() => _seslendiriliyor = false);
     }
   }
 
@@ -151,7 +193,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   Future<void> _kareGeldi(CameraImage kare) async {
     final ocr = _ocr, kamera = _kamera;
-    if (_mesgul || ocr == null || kamera == null) return;
+    if (_mesgul || _seslendiriliyor || ocr == null || kamera == null) return;
     _mesgul = true;
     try {
       final sw = Stopwatch()..start();
@@ -268,8 +310,10 @@ class _CanliSayfaState extends State<CanliSayfa> {
     setState(() {
       _kanit.clear();
       _satir = _tablo.satir();
+      _sonOzet = ozetCumlesi(biten.satir());
     });
     await _tabloyuKaydet(biten, kanit);
+    await _oku(_sonOzet);
   }
 
   /// Ürünün satırını urun_tablosu.csv'ye ekler, kanıt karelerini JPG kaydeder.
@@ -401,6 +445,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
     _kamera?.stopImageStream().catchError((_) {});
     _kamera?.dispose();
     _ocr?.kapat();
+    _calar?.dispose();
+    _ses?.then((s) => s.kapat()).catchError((_) {});
     _log?.close();
     super.dispose();
   }
@@ -597,16 +643,32 @@ class _CanliSayfaState extends State<CanliSayfa> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.save_alt, size: 28),
-                  label: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text('Kaydet / Yeni ürün', style: TextStyle(fontSize: 20)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.save_alt, size: 28),
+                      label: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        child: Text('Kaydet / Yeni ürün', style: TextStyle(fontSize: 20)),
+                      ),
+                      onPressed: _kaydet,
+                    ),
                   ),
-                  onPressed: _kaydet,
-                ),
+                  const SizedBox(width: 8),
+                  // Son kaydedilen ürünün özetini yeniden okur.
+                  Semantics(
+                    label: 'Son ürünü sesli oku',
+                    button: true,
+                    child: FilledButton.tonal(
+                      style: FilledButton.styleFrom(padding: const EdgeInsets.all(14)),
+                      onPressed: _sonOzet.isEmpty || _seslendiriliyor ? null : () => _oku(_sonOzet),
+                      child: _seslendiriliyor
+                          ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3))
+                          : const Icon(Icons.volume_up, size: 28),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

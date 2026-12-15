@@ -18,7 +18,7 @@ void main() {
   // her karede satırların rastgele %70'i (canlı kamera benzetimi, malzeme oylamasını sınar);
   // alan_kiyas_kanit.json: market denemesinin kanıt kareleri (raf etiketi, eğik besin tablosu).
   // alan_kiyas_sentetik.json: farklı yerleşimlerde sentetik raf etiketleri (sentetik_etiket.py).
-  for (final dosya in ['alan_kiyas.json', 'alan_kiyas_canli.json', 'alan_kiyas_kanit.json', 'alan_kiyas_kanit_2.json', 'alan_kiyas_sentetik.json']) {
+  for (final dosya in ['alan_kiyas.json', 'alan_kiyas_canli.json', 'alan_kiyas_kanit.json', 'alan_kiyas_kanit_2.json', 'alan_kiyas_kanit_3.json', 'alan_kiyas_sentetik.json']) {
     test('Dart tablo = Python tablo ($dosya)', () => _kiyasla('test/veri/$dosya'));
   }
 

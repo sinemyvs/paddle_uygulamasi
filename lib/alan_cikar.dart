@@ -69,7 +69,8 @@ void markaListesiniAyarla(List<String> liste) {
     if (ad.isEmpty) continue;
     final k = sade(ad);
     if (k.length < 3 || tam.containsKey(k)) continue;
-    tam[k] = ad;
+    // Listede küçük harfle yazılmış marka ("tat") baş harfi büyük gösterilir.
+    tam[k] = (ad == ad.toLowerCase() && ad != ad.toUpperCase()) ? _baslik(ad) : ad;
     if (k.length >= 6) {
       for (final v in _silmeBicimleri(k)) {
         (silme[v] ??= []).add(k);
@@ -367,10 +368,13 @@ void kelimeListesiniAyarla(List<String> satirlar) {
 }
 
 /// Bitişik okunmuş 2-3 sözlük kelimesinin bölme noktaları; bölünemezse null. Python: _bol
+/// Az parçalı bölme önce denenir ("domatessalçası" -> domates + salçası, "dom + ateş + salçası" değil).
 List<int>? _bol(String k) {
   for (var i = 3; i < k.length - 2; i++) {
+    if (_kelime.containsKey(k.substring(0, i)) && _kelime.containsKey(k.substring(i))) return [i];
+  }
+  for (var i = 3; i < k.length - 2; i++) {
     if (_kelime.containsKey(k.substring(0, i))) {
-      if (_kelime.containsKey(k.substring(i))) return [i];
       for (var j = i + 3; j < k.length - 2; j++) {
         if (_kelime.containsKey(k.substring(i, j)) && _kelime.containsKey(k.substring(j))) return [i, j];
       }
@@ -446,6 +450,36 @@ String _adBol(String tanim) {
     }
   }
   return out.join(' ');
+}
+
+/// Sözlükte kaç üründe görüldüğü (yoksa 0). Python: _guven
+int _sozlukGuveni(String k) => _kelime[k]?.$2 ?? 0;
+
+/// OCR'ın böldüğü kelimeyi birleştirir ("DOM ATES" -> "DOMATES"): iki komşu parça birlikte yaygın bir sözlük
+/// kelimesiyse ve parçalardan biri yaygın bir kelime değilse. Python: _bolunmus_birlestir
+List<String> _bolunmusBirlestir(List<String> kelimeler) {
+  final out = <String>[];
+  for (final w in kelimeler) {
+    if (out.isNotEmpty) {
+      final k = sade(out.last + w);
+      if (_sozlukGuveni(k) >= hedefGuven &&
+          (_sozlukGuveni(sade(out.last)) < hedefGuven || _sozlukGuveni(sade(w)) < hedefGuven)) {
+        out[out.length - 1] = out.last + w;
+        continue;
+      }
+    }
+    out.add(w);
+  }
+  return out;
+}
+
+/// Miktarı okunur birime çevirir: cl -> ml; 1'den küçük kg/l -> g/ml ("0,060 KG" -> 60 g). Python: _birim
+(double, String) _birim(double deger, String birim) {
+  if (birim == 'cl') return ((deger * 10 * 1000).round() / 1000, 'ml');
+  if ((birim == 'kg' || birim == 'l') && deger < 1) {
+    return ((deger * 1000 * 1000).round() / 1000, birim == 'kg' ? 'g' : 'ml');
+  }
+  return (deger, birim);
 }
 
 /// "RENÇBER" -> "Rençber". Python: _baslik
@@ -701,16 +735,30 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
           _hazirlama.matchAsPrefix(m, e.end) != null) {
         continue;
       }
+      final basta = m.substring(0, e.start).trim().isEmpty;
+      // Karenin sol kenarına değen satırın başındaki miktarın ilk rakamları kesik olabilir ("55ge" <- 155 g℮).
+      if (satirlar[i].kutu[0] <= 0 && basta) continue;
+      // Satır başındaki miktarın ardından küçük harfle kelime geliyorsa malzeme/tarif miktarıdır ("25 g tereyağı").
+      final ham = metinler[i];
+      if (!m.contains('net') &&
+          basta &&
+          e.end <= ham.length &&
+          RegExp(r'^\s*[a-zçğıöşü]{2,}').hasMatch(ham.substring(e.end))) {
+        continue;
+      }
+      // Cümle içindeki miktar (arkasından en az 3 kelime, en az 6 kelimelik satır) tarif/açıklamadır.
+      if (!m.contains('net') &&
+          m.trim().split(RegExp(r'\s+')).where((x) => x.isNotEmpty).length >= 6 &&
+          RegExp(r'[a-zçğıöşü]{2,}').allMatches(m.substring(e.end)).length >= 3) {
+        continue;
+      }
       if (!bulunan.contains((e[1]!, e[2]!))) bulunan.add((e[1]!, e[2]!));
     }
     for (final (sayi, birimHam) in bulunan) {
       var deger = double.parse(sayi.replaceAll(',', '.'));
       var birim = {'gr': 'g', 'lt': 'l', 'litre': 'l'}[birimHam.toLowerCase()] ?? birimHam.toLowerCase();
       if (deger == 100 && (birim == 'g' || birim == 'ml')) continue;
-      if (birim == 'cl') {
-        deger *= 10;
-        birim = 'ml';
-      }
+      (deger, birim) = _birim(deger, birim);
       if ((birim == 'g' || birim == 'ml') && deger < 5) continue;
       final net = _net.hasMatch(m);
       if (besinKaresi && yalin && deger <= 100 && !net) continue;
@@ -871,15 +919,20 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
         if (buyuk[j].$1.yukseklik >= 0.5 * ilk.yukseklik) (buyuk[j].$1, j)
     ]..sort((a, b) => a.$1.kutu[1] != b.$1.kutu[1] ? a.$1.kutu[1].compareTo(b.$1.kutu[1]) : a.$2.compareTo(b.$2));
     // Bozuk okunmuş marka adı ("Rnorr KIMYON") baştan/sondan atılır; büyük harfte I/İ düzeltilir.
-    var ad = secilen.map((x) => x.$1.metin.trim()).join(' ').trim().split(RegExp(r'\s+'))
-      ..removeWhere((w) => w.isEmpty);
+    // Karenin sol kenarına değen satırın ilk kelimesi kesiktir ("MET Füme" <- NAMET): atılır.
+    var ad = <String>[];
+    for (final (s, _) in secilen) {
+      final w = s.metin.trim().split(RegExp(r'\s+')).where((x) => x.isNotEmpty).toList();
+      ad.addAll(s.kutu[0] <= 0 ? w.skip(1) : w);
+    }
+    ad = _bolunmusBirlestir(ad);
     while (ad.length > 1 && _markaKelimesi(ad.first)) {
       ad = ad.sublist(1);
     }
     while (ad.length > 1 && _markaKelimesi(ad.last)) {
       ad = ad.sublist(0, ad.length - 1);
     }
-    ekle('urun_adi', ad.map(_buyukHarfDuzelt).join(' '), 1.0 + ilk.yukseklik / 100);
+    if (ad.isNotEmpty) ekle('urun_adi', ad.map(_buyukHarfDuzelt).join(' '), 1.0 + ilk.yukseklik / 100);
   }
 
   // Yatay tablo, "Enerji" başlığı bozuk okunsa da denenir: kendi enerji hesabı kontrolü var.
@@ -1027,12 +1080,18 @@ bool _rafEtiketi(List<Satir> satirlar, List<String> kucuk, void Function(String,
   }
   if (ust.length > 4) ust = ust.sublist(ust.length - 4);
   if (ust.isEmpty) return true;
+  // Ad satırları karenin sol kenarına değiyor: ilk harfler kesik ("ÜME 60 GR"), ad/marka alınmaz.
+  if (ust.any((x) => x.$1.kutu[0] <= 0)) return true;
   final ilk = ust[0].$1.metin;
-  // Marka satırı tek ve kısa bir kelimedir; boşlukları yutulmuş uzun tanım değil.
+  // Marka satırı tek ve kısa bir kelimedir; boşlukları yutulmuş uzun tanım değil. Sözlük kelimesi (ya da bitişik
+  // yazılmış sözlük kelimeleri: "DOMATESSALÇASI") marka değil ürün tanımıdır.
+  final k0 = sade(ilk);
+  final sozluk = _kelime.containsKey(k0) || _bol(k0) != null;
   if (ust.length >= 2 &&
       ilk.trim().split(RegExp(r'\s+')).length == 1 &&
       !RegExp(r'\d').hasMatch(ilk) &&
-      ilk.trim().length <= 14) {
+      ilk.trim().length <= 14 &&
+      (_markaBul(ilk) != null || !sozluk)) {
     ust.removeAt(0);
     final bulunan = _markaBul(ilk.trim());
     ekle('marka', bulunan != null ? bulunan.$1 : _baslik(ilk.trim()), 15.0);
@@ -1044,12 +1103,8 @@ bool _rafEtiketi(List<Satir> satirlar, List<String> kucuk, void Function(String,
   final e = RegExp(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(KG|GR|ML|CL|LT|G|L)(?=\s|$|[A-ZÇĞİÖŞÜ]{3})', caseSensitive: false)
       .firstMatch(tanim);
   if (e != null) {
-    var deger = double.parse(e[1]!.replaceAll(',', '.'));
-    var birim = {'gr': 'g', 'lt': 'l'}[e[2]!.toLowerCase()] ?? e[2]!.toLowerCase();
-    if (birim == 'cl') {
-      deger *= 10;
-      birim = 'ml';
-    }
+    final (deger, birim) = _birim(double.parse(e[1]!.replaceAll(',', '.')),
+        {'gr': 'g', 'lt': 'l'}[e[2]!.toLowerCase()] ?? e[2]!.toLowerCase());
     ekle('gramaj', '${_g(deger)} $birim', 10.0);
     tanim = '${tanim.substring(0, e.start)} ${tanim.substring(e.end)}'.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
