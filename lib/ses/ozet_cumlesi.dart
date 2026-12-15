@@ -1,27 +1,61 @@
-// Kaydedilen ürün satırından sesli okunacak özet cümlesi.
-// tts_dene/seslendir.py'deki cevap kalıbının aynısı (dinleme denemesinde kullanılan cümleler):
-//   "Uno, 450 g. Fiyatı 101,50 TL. Son kullanma tarihi 22/12/2026. Yüz gramında 239 kilokalori var."
-// Okunamayan alan söylenmez; son kullanma tarihi okunamadıysa bu açıkça söylenir.
+// Kaydedilen ürün satırından sesli okunacak cümleler.
+//   ozetCumlesi    : marka, miktar, fiyat, son kullanma tarihi; okunamayanlar açıkça söylenir.
+//   ayrintiCumlesi : içindekiler ve besin değerleri (istenince okunur; hepsini baştan okumak çok uzun).
+// Değer hazırlığı tts_dene/seslendir.py'deki dinleme denemesiyle aynı.
 import 'metin_duzelt.dart';
 
 const _aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim',
   'Kasım', 'Aralık'];
 
-/// satir: UrunTablosu.satir() (alan -> (değer, kesin mi)).
+const _besinAdi = {
+  'yag': 'yağ', 'doymus_yag': 'doymuş yağ', 'karbonhidrat': 'karbonhidrat', 'seker': 'şeker', 'lif': 'lif',
+  'protein': 'protein', 'tuz': 'tuz',
+};
+
+/// satir: alan -> (değer, kesin mi), UrunTablosu.satir() ya da UrunKaydi.satir.
 String ozetCumlesi(Map<String, (String, bool)> satir) {
   String d(String alan) => (satir[alan]?.$1 ?? '').trim();
   final parca = <String>[];
-  final marka = d('marka'), gramaj = d('gramaj');
-  // Büyük harfli kısa kelimeler kısaltma gibi harf harf okunuyor ("SÜT" -> "se ü te"): küçültülür.
-  final m = marka.length > 1 && marka == marka.toUpperCase() && marka != turkishLower(marka) ? turkishLower(marka) : marka;
-  final g = _okunurGramaj(gramaj);
-  if (m.isNotEmpty || g.isNotEmpty) parca.add('${[m, g].where((s) => s.isNotEmpty).join(', ')}.');
-  if (d('fiyat').isNotEmpty) parca.add('Fiyatı ${d('fiyat')} TL.');
-  final skt = d('skt');
-  parca.add(skt.isNotEmpty ? 'Son kullanma tarihi ${_okunurTarih(skt)}.' : 'Son kullanma tarihini okuyamadım.');
-  if (d('kalori').isNotEmpty) parca.add('Yüz gramında ${d('kalori').replaceAll('.', ',')} kilokalori var.');
+  final eksik = <String>[];
+  final marka = _kucukse(d('marka')), g = _okunurGramaj(d('gramaj'));
+  if (marka.isNotEmpty || g.isNotEmpty) parca.add('${[marka, g].where((s) => s.isNotEmpty).join(', ')}.');
+  if (marka.isEmpty) eksik.add('markayı');
+  if (g.isEmpty) eksik.add('miktarı');
+  if (d('fiyat').isNotEmpty) {
+    parca.add('Fiyatı ${d('fiyat')} TL.');
+  } else {
+    eksik.add('fiyatı');
+  }
+  if (d('skt').isNotEmpty) {
+    parca.add('Son kullanma tarihi ${_okunurTarih(d('skt'))}.');
+  } else {
+    eksik.add('son kullanma tarihini');
+  }
+  if (eksik.isNotEmpty) parca.add('${_birlestir(eksik)} okuyamadım.'.replaceFirstMapped(RegExp('^.'), (m) => m[0]!.toUpperCase()));
   return parca.join(' ');
 }
+
+String ayrintiCumlesi(Map<String, (String, bool)> satir) {
+  String d(String alan) => (satir[alan]?.$1 ?? '').trim();
+  final parca = <String>[];
+  final maddeler = [for (final m in d('icindekiler_ilk5').split(';')) if (m.trim().isNotEmpty) _kucukse(m.trim())];
+  parca.add(maddeler.isEmpty ? 'İçindekileri okuyamadım.' : 'İçindekiler: ${maddeler.join(', ')}.');
+  final besin = [
+    if (d('kalori').isNotEmpty) '${_virgul(d('kalori'))} kilokalori',
+    for (final e in _besinAdi.entries)
+      if (d(e.key).isNotEmpty) '${e.value} ${_okunurGramaj(d(e.key))}',
+  ];
+  parca.add(besin.isEmpty ? 'Besin değerlerini okuyamadım.' : 'Yüz gramında ${besin.join(', ')}.');
+  return parca.join(' ');
+}
+
+/// "markayı, fiyatı ve son kullanma tarihini"
+String _birlestir(List<String> l) => l.length == 1 ? l.first : '${l.sublist(0, l.length - 1).join(', ')} ve ${l.last}';
+
+/// Tamamı büyük harf kelimeler kısaltma gibi harf harf okunuyor ("SÜT" -> "se ü te"): küçültülür.
+String _kucukse(String s) => s.length > 1 && s == s.toUpperCase() && s != turkishLower(s) ? turkishLower(s) : s;
+
+String _virgul(String s) => s.replaceAll('.', ',');
 
 /// "0.06 kg" -> "60 g" (uygulamanın birim kuralı), "1 l" -> "1 L" (küçük l harf olarak okunuyor), "1.5" -> "1,5".
 String _okunurGramaj(String g) {
@@ -39,7 +73,7 @@ String _okunurGramaj(String g) {
   }
   final yuvarlak = (deger * 1000).round() / 1000;
   final sayi = yuvarlak == yuvarlak.roundToDouble() ? yuvarlak.toInt().toString() : yuvarlak.toString();
-  return '${sayi.replaceAll('.', ',')} ${birim == 'l' ? 'L' : birim}';
+  return '${_virgul(sayi)} ${birim == 'l' ? 'L' : birim}';
 }
 
 /// "03/2027" -> "Mart 2027" ("sıfır üç bölü..." diye okunmasın); gün/ay/yıl olduğu gibi kalır.
