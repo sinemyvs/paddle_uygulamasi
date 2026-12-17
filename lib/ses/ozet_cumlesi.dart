@@ -82,3 +82,9 @@ String _okunurTarih(String t) {
   final ay = p.length == 2 ? int.tryParse(p[0]) : null;
   return ay != null && ay >= 1 && ay <= 12 ? '${_aylar[ay - 1]} ${p[1]}' : t;
 }
+
+// Sesli soru cevapları da aynı okunuşu kullanır (soru/soru_cevap.dart).
+String okunurGramaj(String g) => _okunurGramaj(g);
+String okunurTarih(String t) => _okunurTarih(t);
+String kucukse(String s) => _kucukse(s);
+String virgullu(String s) => _virgul(s);

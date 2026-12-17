@@ -1,16 +1,19 @@
 // "Soru sor" düğmesi: bir kez dokun -> dinler (telefon kısa titrer); susunca kendisi durur
 // (konuşma bekçisi, Silero VAD), istenirse bir kez daha dokunarak da bitirilir. VoiceOver'da basılı
-// tutmak zor olduğu için basılı tutma yok. Anlaşılan soru ekranda yazılır ve
-// sesli tekrarlanır (cevaplama sonraki adım; şimdilik konuşma tanımayı telefonda denemek için).
+// tutmak zor olduğu için basılı tutma yok. Anlaşılan soru ürünün kaydından cevaplanır
+// (soru/soru_cevap.dart); cevap sesli okunur, soru ve cevap ekranda yazılır.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../ses/ses_servisi.dart';
+import '../soru/soru_cevap.dart';
 import 'konusma_bekcisi.dart';
 import 'soru_servisi.dart';
 
 class SoruDugmesi extends StatefulWidget {
-  const SoruDugmesi({super.key});
+  /// Ürünün satırı: alan -> (değer, kesin mi) (UrunKaydi.satir).
+  final Map<String, (String, bool)> satir;
+  const SoruDugmesi({super.key, required this.satir});
 
   @override
   State<SoruDugmesi> createState() => _SoruDugmesiState();
@@ -20,6 +23,7 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
   final _soru = SoruServisi.ornek;
   bool _anliyor = false;
   String? _hata;
+  String? _cevap;
 
   @override
   void initState() {
@@ -38,7 +42,7 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
 
   Future<void> _dokun() async {
     if (_anliyor) return;
-    if (mounted) setState(() => _hata = null);
+    if (mounted) setState(() => _hata = _cevap = null);
     try {
       if (!_soru.dinliyor.value) {
         final izin = await _soru.baslat(kendiBitti: _dokun);
@@ -49,9 +53,11 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
       if (mounted) setState(() => _anliyor = true);
       final metin = await _soru.bitir();
       HapticFeedback.lightImpact();
-      await SesServisi.ornek.oku(_soru.sonDurum == BekciDurumu.sessiz
+      final cevap = _soru.sonDurum == BekciDurumu.sessiz
           ? 'Sizi duyamadım, lütfen tekrar sorun.'
-          : (metin.isEmpty ? 'Anlayamadım, lütfen tekrar sorun.' : 'Sorunuz: $metin'));
+          : (metin.isEmpty ? 'Anlayamadım, lütfen tekrar sorun.' : cevapla(metin, widget.satir).metin);
+      if (mounted) setState(() => _cevap = cevap);
+      await SesServisi.ornek.oku(cevap);
     } catch (e) {
       if (mounted) setState(() => _hata = 'Dinleme hatası: $e');
     } finally {
@@ -78,11 +84,11 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
           ),
           ValueListenableBuilder<String>(
             valueListenable: _soru.canliMetin,
-            builder: (context, metin, _) => metin.isEmpty && _hata == null
+            builder: (context, metin, _) => metin.isEmpty && _hata == null && _cevap == null
                 ? const SizedBox.shrink()
                 : Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(_hata ?? 'Anlaşılan: $metin',
+                    child: Text(_hata ?? 'Anlaşılan: $metin${_cevap == null ? '' : '\n$_cevap'}',
                         style: TextStyle(fontSize: 16, color: _hata != null ? Colors.red.shade700 : null)),
                   ),
           ),

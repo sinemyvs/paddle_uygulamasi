@@ -209,7 +209,7 @@ class UrunAyrintiSayfasi extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const SoruDugmesi(),
+          SoruDugmesi(satir: kayit.satir),
           const SizedBox(height: 8),
           for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5']) _alan(a),
           const Padding(

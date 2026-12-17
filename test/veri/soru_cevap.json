@@ -1,0 +1,3932 @@
+[
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "bu üründe glüten var mı",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe gluten var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe gluten var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "bu üründe gürüten var mı",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe glüten var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe gürülten var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "bu üründe glutam var mı",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe bir insan var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe bunu tam var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "bu üründe blueten var mı zaman",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe Bluetooth var mı zaman?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe Bluetooth var mı zaman?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "bu üründe glüten var mı",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe gluten var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe glüten var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "son kullanma tarihi ne zaman",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "son kullanma tarihi ne zaman",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "son kullanma tarihi ne zaman",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Kol kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Kol kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "son kullanma tarihi ne zaman",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "son kullanma tarihi ne zaman",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "Fiyatı ne kadar?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "Fiyatı ne kadar?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "Fiyatı ne kadar?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "Fiyatı ne kadar?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde süt var mı?",
+"yazi": "içinde süt var mı",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde süt var mı?",
+"yazi": "içinde süt var mı",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde süt var mı?",
+"yazi": "içinde suç var mı",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde süt var mı?",
+"yazi": "içinde suç var mı",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde süt var mı?",
+"yazi": "içinde suç var mı",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde süt var mı?",
+"yazi": "içinde süt var mı açık",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde süt var mı?",
+"yazi": "içinde süt var mı",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç kalori?",
+"yazi": "kaç kalori",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç kalori?",
+"yazi": "kaç kalori",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç kalori?",
+"yazi": "kaç tane",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç kalori?",
+"yazi": "kaç tavır",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç kalori?",
+"yazi": "kaç tavır",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç kalori?",
+"yazi": "kaç kalori",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç kalori?",
+"yazi": "kaç kalori",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Markası ne?",
+"yazi": "markası ne",
+"beklenen": "marka"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Markası ne?",
+"yazi": "markası ne",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Markası ne?",
+"yazi": "mars atı ne",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Markası ne?",
+"yazi": "Markasi ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Markası ne?",
+"yazi": "Markasi ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Markası ne?",
+"yazi": "markası ne",
+"beklenen": "marka"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Markası ne?",
+"yazi": "markası ne",
+"beklenen": "marka"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç gram?",
+"yazi": "kaç gram",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç gram?",
+"yazi": "Kaç gram?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç gram?",
+"yazi": "Kaç gram?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç gram?",
+"yazi": "kaç gram",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç gram?",
+"yazi": "Kaç bir an?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç gram?",
+"yazi": "Kaç bir an?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç gram?",
+"yazi": "kaç gram",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç gram?",
+"yazi": "kaç biran",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç gram?",
+"yazi": "Haç bir an.",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç gram?",
+"yazi": "kancı gravriyor mu",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç gram?",
+"yazi": "",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç gram?",
+"yazi": "",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Kaç gram?",
+"yazi": "kaç gram",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Kaç gram?",
+"yazi": "Kaç gram?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Kaç gram?",
+"yazi": "Kaç gram?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "fındık içeriyor mu",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "hındık içeriyor mu",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "içeriyor mu",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "sındık içeriyor mu",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "sındık içeriyor mu",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "fındık içeriyor mu kadar",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor.",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "fındık içeriyor mu",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "şeker oranı ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "şeker oranı ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "tekrar oranı ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "şeker oranı ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "şeker oranı ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "şeker oranı ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "şeker oranı ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçindekileri oku.",
+"yazi": "içindekileri oku",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekileri oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekileri oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçindekileri oku.",
+"yazi": "içindekileri okul",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekileri oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekileri oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçindekileri oku.",
+"yazi": "içindekiler olsun",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekiler o.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekiler o.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçindekileri oku.",
+"yazi": "içindekileri oku",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekiler onlu.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekiler onklu.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçindekileri oku.",
+"yazi": "içindekileri oku",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekileri oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekileri oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "bu ürün vegan mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün ve ganma.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün ve ganma.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "bu ürün vegan mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün vegan mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün vegan mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "bu ürün veganlık",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün vegan mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün vegan mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "bu ürün vegan",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "ürün vegan yap",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "ürün vegan",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "bu ürün veganlı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün veganla.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün vegan mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "yağ oranı yüksek mi",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Yağ oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Yağ oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "yağ oranı yüksek mi",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Yağ oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Yağ oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "yağ olamı yüksek miyiz",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Ya oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Ya oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "yağ oranı yüksek mühri",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Ya oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Ya oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "yağ oranı yüksek mi",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Ya oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Ya oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "bunun son kullanma tarihi geçmiş mi",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi?",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "bunu son kullanma tarihi geçmiş mi",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "bunu son kullanma tarihi geçmiş mi",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mevcut.",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunu son kullanma tarihi geçmiş mevcut.",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "bunun son kullanma tarihi geçmiş",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmişe kadar",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi kadar?",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "bunun son kullanma tarihi geçmiş mi",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi?",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi?",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "ne zamana kadar yenebilir",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "ne zamana kadar yenebilir",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "ne zamana kadar yenebilir",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "ne zamana kadar yenebilir",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "ne zamana kadar yenebilir",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "bu ürün kaç lira",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "bu ürün kaç lira",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "bu ürün kaç lira",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "bu ürün kaç liradır",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira kadar?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira kadar?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "bu ürün kaç lira",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "paketin ağırlığı ne kadar",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "paketin ağırlığı ne kadar",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "paketin ağırlığı ne kadar",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Fakir ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Fakir ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "paketin ağırlığı ne kadar ha",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "paketin ağırlığı ne kadar",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu hangi marka?",
+"yazi": "bu hangi marka",
+"beklenen": "marka"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu hangi marka?",
+"yazi": "bu hangi marka",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu hangi marka?",
+"yazi": "bu hangi martta",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu hangi marka?",
+"yazi": "bu hangi marka",
+"beklenen": "marka"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu hangi marka?",
+"yazi": "bu hangi marka",
+"beklenen": "marka"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün adı ne?",
+"yazi": "Ürünün adı ne?",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün adı ne?",
+"yazi": "Ürünün adı ne?",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün adı ne?",
+"yazi": "adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne haç katı",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün adı ne?",
+"yazi": "Ürünün adı ne kaç?",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün adı ne?",
+"yazi": "Ürünün adı ne kaç?",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün adı ne?",
+"yazi": "ürünün adı ne",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün adı ne?",
+"yazi": "Ürünün adı ne?",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün adı ne?",
+"yazi": "Ürünün adı ne?",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalörü var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüz gramında kaç kalori var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "Yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "Yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değeri ne kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değeri ne kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değeri ne kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değeri ne kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "Protein değeri ne kadar?",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "Protein değeri ne kadar?",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "değeri ne kadarmış",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değerine kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değerine kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değeri ne kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değeri ne kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "Protein değeri ne kadar?",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "protein değeri ne kadar",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "Protein değeri ne kadar?",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Protein değeri ne kadar?",
+"yazi": "Protein değeri ne kadar?",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "karbonidrat oranı nedir",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "karbonedrat oranı nedir",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "karbonhidrat oranı nedir",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "karbonidrat oranı nedir",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "karbonhidrat oranı nedir",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "tuz miktarı yüksek mi",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "tuz miktarı yüksek mi",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "yüksek mi",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Bu miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Bu miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "tuz miktarı yüksek mi iç",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "tuz miktarı yüksek mi",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "içinde yumurta var mı",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "içinde yumurta var mı",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "içinde yumurta var mı",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "içinde yumurta var mı",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "içinde yumurta var mı",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "laktoz içeriyor mu",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "platfon içeriyor mu",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "platfor içeriyormuş",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "laktoz içeriyor mu var mı",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "laptop içeriyor",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "laktoz içeriyor var mı",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "laktoz içeri mi",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "bu üründe susan var mı",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe susam var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe susam var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "bu üründe tutan var mı",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe tutan var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe tutan var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "bu üründe stan var mı",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe tutan var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe tutan var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "bu üründe uzan var mı terci",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe susam var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "bu üründe susam var mı",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "bu üründe susam var mı",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe susan var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe susan var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Glutensiz mi?",
+"yazi": "lütensiz mi",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Glutensiz mi?",
+"yazi": "Gürtensiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Glutensiz mi?",
+"yazi": "Bürütensiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Glutensiz mi?",
+"yazi": "bürütlensiz mi",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Glutensiz mi?",
+"yazi": "Bürütensiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Glutensiz mi?",
+"yazi": "Üritensiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Glutensiz mi?",
+"yazi": "",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Glutensiz mi?",
+"yazi": "Yetersiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Glutensiz mi?",
+"yazi": "Yetersiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Glutensiz mi?",
+"yazi": "lüttensiz mi",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Glutensiz mi?",
+"yazi": "",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Glutensiz mi?",
+"yazi": "yöntemsiz mi",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Glutensiz mi?",
+"yazi": "lütensiz mi",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Glutensiz mi?",
+"yazi": "Glutensiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Glutensiz mi?",
+"yazi": "Glutensiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "yer fıstığı içeriyor mu",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer fıstığı içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer fıstığı içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "yargıstığı içeriyor mu",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer fıstığı içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer fıstığı içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "diğer türüyor mu",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer sporu içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer tutuyor içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "yerde su içeriyor mu içer",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "yerde suyu içeriyor mu",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "yerde suyu içeriyor mu",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "yer fıstığı içeriyor mu",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer fıstığı içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer fıstığı içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde soya var mı?",
+"yazi": "İçinde soya var mı?",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde soya var mı?",
+"yazi": "İçinde soya var mı?",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde koya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde soya var mı?",
+"yazi": "İçinde soya var mı?",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde soya var mı?",
+"yazi": "İçinde soya var mı?",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "İçinde soya var mı?",
+"yazi": "içinde soya var mı",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "İçinde soya var mı?",
+"yazi": "İçinde soya var mı?",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "İçinde soya var mı?",
+"yazi": "İçinde soya var mı?",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "koruyucu madde var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "koruyucu madde var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "koruyucu madde var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "koruyucu madde var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "koruyucu madde var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "koruyucu madde var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "koruyucu madde var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "domuz eti içeriyor mu",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "domuz eti içeriyor mu",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "bomu vesi içeriyormuş",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz eki içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz eki içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "domuz eti içeriyor mu",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Nomuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Omuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "domuz eti içeriyor mu",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz etiği içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Helal mi?",
+"yazi": "helal mi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Helal mi?",
+"yazi": "Helal mi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Helal mi?",
+"yazi": "Helal mi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Helal mi?",
+"yazi": "helal mi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Helal mi?",
+"yazi": "tel mi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Helal mi?",
+"yazi": "helal mi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Helal mi?",
+"yazi": "felam yok",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Helal mi?",
+"yazi": "telem yok",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Helal mi?",
+"yazi": "",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Helal mi?",
+"yazi": "helal mela",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Helal mi?",
+"yazi": "helal mela",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Helal mi?",
+"yazi": "helal mela",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Helal mi?",
+"yazi": "helal mi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Helal mi?",
+"yazi": "Helal mi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Helal mi?",
+"yazi": "Helal mi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "şeker ilavesi var mı",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker ilavesi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker ilavesi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "çeker ilavesi var mı",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker idaresi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker idaresi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "seker ilaç var mı",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "şeker ilavesi var mı",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "şeker ilavesi var mı",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "şeker ilavesi var mı dolayı",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker ilavesi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker ilavesi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "şeker ilavesi var mı",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker ilavesi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker ilavesi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "doymuş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş ya ne kadar?",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş ya ne kadar?",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "doymuş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş yağ ne kadar?",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş ya ne kadar?",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "dönmüş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Görmüş bir ana kadar.",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Görmüş bir ana kadar.",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "doymuş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş ya ne kadar?",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş ya ne kadar?",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "doymuş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "lif miktarı ne kadar",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lif miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lif miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "lif miktarı ne kadar",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lip miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lip miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "büyük tari ne kadar",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "miktarına kadar",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Libtarine kadar",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "lif miktarı ne kadar",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lif miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lif miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "lif miktarı ne kadar",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lif miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lif miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu süt kaç litre?",
+"yazi": "bu süt kaç litre",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu süt kaç litre?",
+"yazi": "bu süt kaç litre",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu süt kaç litre?",
+"yazi": "bu süt kaç bite",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu süt kaç litre?",
+"yazi": "bu süt kaç litre",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu süt kaç litre?",
+"yazi": "bu süt kaç litre",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "makarnanın pişirme süresi ne kadar",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnanın pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnanın pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "makarnanın pişirme süresi ne kadar",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnanın pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnanın pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "makarlığının şimdi süresi ne kadar",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "makarnanın çilme süresine kadar",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "makarnanın çilme süresine kadar",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "makarnanın pima süresi ne kadar",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnalı pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnalı pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "makarnanın pişirme süresi ne kadar",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnanın pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnanın pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "ürünün içeriğini baştan oku",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Ürünün içeriğini baştan oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Ürünün içeriğini baştan oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "ürünün içeriğini baştan oku",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Ürünün içeriğini baştan okur.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Ürünün içeriğini baştan okur.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "içeriğini başkanıtıyor",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Gülünün içeriğini baştan oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Gülünün içeriğini baştan oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "ürünün içeriğini baştan ürünü kaybet",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "ürünün içeriğini baştan o ürünü kay",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "ürünün içeriğini baştan o ürünü kay",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "ürünün içeriğini baştan oku",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Ürünün içeriğini baştan oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Ürünün içeriğini baştan oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "bu ürünü kaydet",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydet.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydet.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "bu ürünü kaydet",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydet.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydet.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "bu ürünü kaybetti",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaybetmiş.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaybetmiş.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "bu ürünü kayde",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydetti.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydetti.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "bu ürünü kaydet",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydet.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydet.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "bir önceki ürün neydi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "bir önceki ürün neydi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "bir önceki ürün neydi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "bir önceki ürün neydi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "bir önceki ürün neydi",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tekrar söyler misin?",
+"yazi": "tekrar söyler misin",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 8)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "temiz | ufakzeka-kulak (kazanç 1)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tekrar söyler misin?",
+"yazi": "tekrar söyler misin",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 10 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tekrar söyler misin?",
+"yazi": "tekrar söyler misiniz",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 8)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misiniz?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "gürültü 0 dB | ufakzeka-kulak (kazanç 1)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misiniz?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tekrar söyler misin?",
+"yazi": "tekrar söyler misin var mı",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 8)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "arkada konuşan (-10 dB) | ufakzeka-kulak (kazanç 1)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | seda-v0.2-tiny (uygulamadaki)",
+"soru": "Tekrar söyler misin?",
+"yazi": "tekrar söyler misin",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 8)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "dış ses + VAD | ufakzeka-kulak (kazanç 1)",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bu üründe gluten var mı?",
+"yazi": "Bu üründe gluten var mı?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "yazılı",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "Son kullanma tarihi ne zaman?",
+"beklenen": "skt"
+},
+{
+"kaynak": "yazılı",
+"soru": "Fiyatı ne kadar?",
+"yazi": "Fiyatı ne kadar?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "yazılı",
+"soru": "İçinde süt var mı?",
+"yazi": "İçinde süt var mı?",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "yazılı",
+"soru": "Kaç kalori?",
+"yazi": "Kaç kalori?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "yazılı",
+"soru": "Markası ne?",
+"yazi": "Markası ne?",
+"beklenen": "marka"
+},
+{
+"kaynak": "yazılı",
+"soru": "Kaç gram?",
+"yazi": "Kaç gram?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "yazılı",
+"soru": "Fındık içeriyor mu?",
+"yazi": "Fındık içeriyor mu?",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "yazılı",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "Şeker oranı ne kadar?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "yazılı",
+"soru": "İçindekileri oku.",
+"yazi": "İçindekileri oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bu ürün vegan mı?",
+"yazi": "Bu ürün vegan mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Yağ oranı yüksek mi?",
+"yazi": "Yağ oranı yüksek mi?",
+"beklenen": "besin:yağ"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bunun son kullanma tarihi geçmiş mi?",
+"yazi": "Bunun son kullanma tarihi geçmiş mi?",
+"beklenen": "skt"
+},
+{
+"kaynak": "yazılı",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "Ne zamana kadar yenebilir?",
+"beklenen": "skt"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bu ürün kaç lira?",
+"yazi": "Bu ürün kaç lira?",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "yazılı",
+"soru": "Paketin ağırlığı ne kadar?",
+"yazi": "Paketin ağırlığı ne kadar?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bu hangi marka?",
+"yazi": "Bu hangi marka?",
+"beklenen": "marka"
+},
+{
+"kaynak": "yazılı",
+"soru": "Ürünün adı ne?",
+"yazi": "Ürünün adı ne?",
+"beklenen": "urun_adi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "Yüz gramında kaç kalori var?",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "yazılı",
+"soru": "Protein değeri ne kadar?",
+"yazi": "Protein değeri ne kadar?",
+"beklenen": "besin:protein"
+},
+{
+"kaynak": "yazılı",
+"soru": "Karbonhidrat oranı nedir?",
+"yazi": "Karbonhidrat oranı nedir?",
+"beklenen": "besin:karbonhidrat"
+},
+{
+"kaynak": "yazılı",
+"soru": "Tuz miktarı yüksek mi?",
+"yazi": "Tuz miktarı yüksek mi?",
+"beklenen": "besin:tuz"
+},
+{
+"kaynak": "yazılı",
+"soru": "İçinde yumurta var mı?",
+"yazi": "İçinde yumurta var mı?",
+"beklenen": "alerjen:yumurta"
+},
+{
+"kaynak": "yazılı",
+"soru": "Laktoz içeriyor mu?",
+"yazi": "Laktoz içeriyor mu?",
+"beklenen": "alerjen:laktoz"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bu üründe susam var mı?",
+"yazi": "Bu üründe susam var mı?",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "yazılı",
+"soru": "Glutensiz mi?",
+"yazi": "Glutensiz mi?",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "yazılı",
+"soru": "Yer fıstığı içeriyor mu?",
+"yazi": "Yer fıstığı içeriyor mu?",
+"beklenen": "alerjen:yer fıstığı"
+},
+{
+"kaynak": "yazılı",
+"soru": "İçinde soya var mı?",
+"yazi": "İçinde soya var mı?",
+"beklenen": "alerjen:soya"
+},
+{
+"kaynak": "yazılı",
+"soru": "Koruyucu madde var mı?",
+"yazi": "Koruyucu madde var mı?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Domuz eti içeriyor mu?",
+"yazi": "Domuz eti içeriyor mu?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Helal mi?",
+"yazi": "Helal mi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Şeker ilavesi var mı?",
+"yazi": "Şeker ilavesi var mı?",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "yazılı",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "Doymuş yağ ne kadar?",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "yazılı",
+"soru": "Lif miktarı ne kadar?",
+"yazi": "Lif miktarı ne kadar?",
+"beklenen": "besin:lif"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bu süt kaç litre?",
+"yazi": "Bu süt kaç litre?",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "yazılı",
+"soru": "Makarnanın pişirme süresi ne kadar?",
+"yazi": "Makarnanın pişirme süresi ne kadar?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Ürünün içeriğini baştan oku.",
+"yazi": "Ürünün içeriğini baştan oku.",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bu ürünü kaydet.",
+"yazi": "Bu ürünü kaydet.",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Bir önceki ürün neydi?",
+"yazi": "Bir önceki ürün neydi?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "yazılı",
+"soru": "Tekrar söyler misin?",
+"yazi": "Tekrar söyler misin?",
+"beklenen": "anlasilmadi"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Son kullanma tarihi ne zaman?",
+"yazi": "son kullanma tarihi ne zaman böyle",
+"beklenen": "skt"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Fiyatı ne kadar?",
+"yazi": "arkadaşlar fiyatı ne kadar",
+"beklenen": "fiyat"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Kaç gram?",
+"yazi": "kaç kaç gram",
+"beklenen": "gramaj"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Markası ne?",
+"yazi": "dediğimiz markası ne",
+"beklenen": "marka"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "İçinde gluten var mı?",
+"yazi": "içinde politen var mı",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Süt içeriyor mu?",
+"yazi": "içeri",
+"beklenen": "alerjen:süt"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Fındık var mı?",
+"yazi": "sandık var mı o",
+"beklenen": "alerjen:fındık"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Yüz gramında kaç kalori var?",
+"yazi": "yüzlükler aranızda kaç alevi var",
+"beklenen": "besin:kalori"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Şeker oranı ne kadar?",
+"yazi": "oranın ne kadar",
+"beklenen": "besin:şeker"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Doymuş yağ ne kadar?",
+"yazi": "doymuş ya ne kadar",
+"beklenen": "besin:doymuş yağ"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "İçindekileri oku.",
+"yazi": "içindekileri oku",
+"beklenen": "icindekiler"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Bu ürün glutensiz mi?",
+"yazi": "bu ürün gönsiz mi",
+"beklenen": "alerjen:gluten"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Susam var mı?",
+"yazi": "susam var mı cami",
+"beklenen": "alerjen:susam"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Ne zamana kadar yenebilir?",
+"yazi": "ne zamana kadar yenebilir",
+"beklenen": "skt"
+},
+{
+"kaynak": "kafe (telefon, VAD'sız)",
+"soru": "Bu ürün vegan mı?",
+"yazi": "bu ürün vegan mı",
+"beklenen": "anlasilmadi"
+}
+]
