@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Ürün üzerindeki yazıları okumak için kamera kullanılır.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ürün hakkındaki sesli soruları anlamak için mikrofon kullanılır.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

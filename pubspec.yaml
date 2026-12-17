@@ -1,4 +1,4 @@
-name: paddle_ocr
+﻿name: paddle_ocr
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -46,6 +46,8 @@ dependencies:
   archive: ^4.7.1
   # Seslendirilen özeti çalmak için (WAV dosyası; iOS AVPlayer). Ayrı ses paketi indirmemek için.
   video_player: ^2.10.1
+  # Sesli soru için mikrofondan 16 kHz PCM akışı (seda-v0.2-tiny konuşma tanıma).
+  record: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -75,6 +77,7 @@ flutter:
     - assets/marka_listesi.txt
     - assets/kelime_listesi.txt
     - assets/ses/
+    - assets/stt/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
