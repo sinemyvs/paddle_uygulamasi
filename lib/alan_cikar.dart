@@ -13,8 +13,14 @@ import 'ocr/paddle_ocr.dart';
 
 const List<String> alanlar = [
   'urun_adi', 'marka', 'gramaj', 'skt', 'kalori', 'fiyat', 'icindekiler_ilk5',
-  'yag', 'doymus_yag', 'karbonhidrat', 'seker', 'lif', 'protein', 'tuz',
+  'yag', 'doymus_yag', 'karbonhidrat', 'seker', 'lif', 'protein', 'tuz', 'icindekiler',
 ];
+
+/// Malzeme malzeme oylanan alanlar: ilk 5 (ekranda, özette) ve listenin tamamı (sesli soru).
+const List<String> listeAlanlari = ['icindekiler_ilk5', 'icindekiler'];
+
+/// Bir karede en çok bu kadar malzeme (bozuk uzun okumalara sınır).
+const icindekilerEnCok = 40;
 
 /// Besin değerleri tablosundaki alanlar (100 g/ml başına).
 const List<String> besinAlanlari = ['yag', 'doymus_yag', 'karbonhidrat', 'seker', 'lif', 'protein', 'tuz'];
@@ -27,6 +33,7 @@ const Map<String, String> alanEtiketi = {
   'kalori': 'Enerji (kcal)',
   'fiyat': 'Fiyat',
   'icindekiler_ilk5': 'İçindekiler',
+  'icindekiler': 'İçindekiler (tamamı)',
   'yag': 'Yağ',
   'doymus_yag': '  Doymuş yağ',
   'karbonhidrat': 'Karbonhidrat',
@@ -890,9 +897,14 @@ Map<String, List<(String, double)>> alanlariCikar(List<Satir> satirlar) {
               p.replaceAll(RegExp(r'[^a-zA-ZçğıöşüÇĞİÖŞÜâîû]'), '').length >= 3)) {
         malzemeler.add(p);
       }
-      if (malzemeler.length == 5) break;
+      if (malzemeler.length == icindekilerEnCok) break;
     }
-    if (malzemeler.isNotEmpty) ekle('icindekiler_ilk5', malzemeler.join('; '), 1.0 + malzemeler.length / 5);
+    if (malzemeler.isNotEmpty) {
+      final ilk5 = malzemeler.take(5).toList();
+      ekle('icindekiler_ilk5', ilk5.join('; '), 1.0 + ilk5.length / 5);
+      // Listenin tamamı (sesli soru "fındık var mı?" bütün listeye bakar).
+      ekle('icindekiler', malzemeler.join('; '), 1.0);
+    }
   }
 
   // Ürün adı: markayı dışarıda bırakarak en büyük yazı ve onun en az yarısı kadar büyük olanlar (en çok 3
@@ -1442,8 +1454,8 @@ class UrunTablosu {
   final Map<String, String> _ornek = {};
   int kareSayisi = 0;
   // İçindekiler malzeme malzeme oylanır: sade(malzeme) -> (kare sayısı, sıra toplamı, örnek yazım)
-  final Map<String, (int, int, String)> _malzeme = {};
-  int _listeKare = 0; // içindekiler listesi bulunan kare sayısı
+  final Map<String, Map<String, (int, int, String)>> _malzeme = {for (final a in listeAlanlari) a: {}};
+  final Map<String, int> _listeKare = {for (final a in listeAlanlari) a: 0}; // liste bulunan kare sayısı
   (String, String)? etiket; // son okunan raf etiketi: (fiyat, sade ad)
 
   UrunTablosu({this.kesinKare = 2});
@@ -1452,8 +1464,10 @@ class UrunTablosu {
     _puan.clear();
     _kare.clear();
     _ornek.clear();
-    _malzeme.clear();
-    _listeKare = 0;
+    for (final a in listeAlanlari) {
+      _malzeme[a]!.clear();
+      _listeKare[a] = 0;
+    }
     etiket = null;
     kareSayisi = 0;
   }
@@ -1469,7 +1483,7 @@ class UrunTablosu {
       final alan = e.key;
       final gorulen = <String>{};
       for (final (deger, agirlik) in e.value) {
-        final anahtar = (alan == 'urun_adi' || alan == 'icindekiler_ilk5') ? sade(deger) : deger;
+        final anahtar = (alan == 'urun_adi' || listeAlanlari.contains(alan)) ? sade(deger) : deger;
         final p = _puan[alan] ??= {};
         p[anahtar] = (p[anahtar] ?? 0) + agirlik;
         _ornek.putIfAbsent('$alan|$anahtar', () => deger);
@@ -1478,8 +1492,9 @@ class UrunTablosu {
           k[anahtar] = (k[anahtar] ?? 0) + 1;
         }
       }
-      if (alan == 'icindekiler_ilk5' && e.value.isNotEmpty) {
-        _listeKare++;
+      if (listeAlanlari.contains(alan) && e.value.isNotEmpty) {
+        _listeKare[alan] = _listeKare[alan]! + 1;
+        final malzeme = _malzeme[alan]!;
         final gorulenM = <String>{};
         for (final (deger, _) in e.value) {
           final parcalar = deger.split('; ');
@@ -1487,8 +1502,8 @@ class UrunTablosu {
             final m = parcalar[sira];
             final k = sade(m);
             if (k.isEmpty || !gorulenM.add(k)) continue;
-            final eski = _malzeme[k];
-            _malzeme[k] = eski == null ? (1, sira, m) : (eski.$1 + 1, eski.$2 + sira, eski.$3);
+            final eski = malzeme[k];
+            malzeme[k] = eski == null ? (1, sira, m) : (eski.$1 + 1, eski.$2 + sira, eski.$3);
           }
         }
       }
@@ -1497,12 +1512,14 @@ class UrunTablosu {
 
   /// Uzun liste iki karede harfi harfine aynı okunmaz; bu yüzden her malzeme ayrı oylanır.
   /// Yeterince karede görülen malzemeler (en az kesinKare ve en çok görülenin %30'u) ortalama
-  /// sıralarına göre dizilir, ilk 5'i alınır. Python: UrunTablosu._icindekiler
-  (String, bool)? _icindekiler() {
-    if (_malzeme.isEmpty) return null;
+  /// sıralarına göre dizilir; icindekiler_ilk5 için ilk 5'i, icindekiler için hepsi alınır.
+  /// Python: UrunTablosu._icindekiler
+  (String, bool)? _icindekiler(String alan) {
+    final malzeme = _malzeme[alan]!, listeKare = _listeKare[alan]!;
+    if (malzeme.isEmpty) return null;
     // Aynı malzemenin bozuk okunmuş biçimleri ("modifye nişasta" / "modifiye nişasta") tek malzemedir:
     // çok görülenden aza doğru gidilir, öncekine benzeyen ona katılır.
-    final sirali = _malzeme.entries.toList();
+    final sirali = malzeme.entries.toList();
     final sira = [for (var i = 0; i < sirali.length; i++) i]
       ..sort((a, b) => sirali[a].value.$1 != sirali[b].value.$1
           ? sirali[b].value.$1.compareTo(sirali[a].value.$1)
@@ -1522,7 +1539,7 @@ class UrunTablosu {
       if (!katildi) kume.add([k, v.$1, v.$2, v.$3]);
     }
     final enCok = kume.map((c) => c[1] as int).reduce(math.max);
-    final esik = math.max(math.min(kesinKare, _listeKare), (0.3 * enCok).ceil());
+    final esik = math.max(math.min(kesinKare, listeKare), (0.3 * enCok).ceil());
     final secilen = [
       for (var i = 0; i < kume.length; i++)
         if ((kume[i][1] as int) >= esik)
@@ -1531,9 +1548,9 @@ class UrunTablosu {
     if (secilen.isEmpty) return null;
     // Dart'ın sort'u kararlı değil: eşitlikte ilk görülme sırası (Python'un kararlı sıralamasıyla aynı sonuç).
     secilen.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$4.compareTo(b.$4));
-    final ilk5 = secilen.take(5).toList();
-    final kesin = _listeKare >= kesinKare && ilk5.every((s) => s.$3 >= kesinKare);
-    return (ilk5.map((s) => s.$2).join('; '), kesin);
+    final alinan = alan == 'icindekiler_ilk5' ? secilen.take(5).toList() : secilen;
+    final kesin = listeKare >= kesinKare && alinan.every((s) => s.$3 >= kesinKare);
+    return (alinan.map((s) => s.$2).join('; '), kesin);
   }
 
   /// Her alan için (değer, kesin_mi). Okunamayan alan boş kalır (uydurma yok).
@@ -1545,8 +1562,8 @@ class UrunTablosu {
         sonuc[alan] = ('', false);
         continue;
       }
-      if (alan == 'icindekiler_ilk5') {
-        final m = _icindekiler();
+      if (listeAlanlari.contains(alan)) {
+        final m = _icindekiler(alan);
         if (m != null) {
           sonuc[alan] = m;
           continue;

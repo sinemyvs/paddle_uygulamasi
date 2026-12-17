@@ -25,6 +25,7 @@ import 'alan_cikar.dart';
 import 'ocr/paddle_ocr.dart';
 import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
+import 'urun_kayitlari.dart' show csvCoz;
 import 'urunler_sayfasi.dart';
 
 class CanliSayfa extends StatefulWidget {
@@ -219,6 +220,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
       }
       final yeniSatir = _tablo.satir();
       for (final a in alanlar) {
+        if (a == 'icindekiler') continue; // tam listenin ayrı kanıt karesi yok (ilk 5'inki yeter, bellek)
         final v = yeniSatir[a]!.$1;
         if (v.isEmpty) {
           _kanit.remove(a);
@@ -304,7 +306,18 @@ class _CanliSayfaState extends State<CanliSayfa> {
     // Sütunlar değiştiyse (ör. besin değerleri eklendi) eski dosya saklanır, yenisi açılır; satırlar kaymasın.
     if (csv.existsSync()) {
       final ilk = csv.readAsLinesSync().firstOrNull?.replaceAll('﻿', '') ?? '';
-      if (ilk != baslik) {
+      final eskiSutun = ilk.split(';');
+      final yeniSutun = baslik.split(';');
+      if (ilk != baslik && eskiSutun.every(yeniSutun.contains)) {
+        // Yalnız sütun eklendiyse (ör. icindekiler) eski satırlar yeni başlığa taşınır, Ürünlerim boşalmasın.
+        final eski = csvCoz(csv.readAsStringSync());
+        final b = StringBuffer('﻿$baslik\n');
+        for (final r in eski.skip(1)) {
+          final m = {for (var i = 0; i < eskiSutun.length && i < r.length; i++) eskiSutun[i]: r[i]};
+          b.writeln([for (final s in yeniSutun) _csv(m[s] ?? '')].join(';'));
+        }
+        csv.writeAsStringSync(b.toString());
+      } else if (ilk != baslik) {
         final zaman = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
         csv.renameSync('${klasor.path}/urun_tablosu_eski_$zaman.csv');
       }
