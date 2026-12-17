@@ -1,6 +1,7 @@
-// Sesli soru: mikrofon (16 kHz PCM) -> seda-v0.2-tiny -> yazı. Uygulamanın tek dinleme servisi.
-// Her soru, sonradan karşılaştırma yapabilmek için kayıt klasörüne WAV olarak, sonucu da
-// soru_log.jsonl'a yazılır (bunlar "Dosyaları gönder (zip)" ile birlikte gelir).
+// Sesli soru: mikrofon (16 kHz PCM) -> konuşma bekçisi (Silero VAD) -> seda-v0.2-tiny -> yazı.
+// Uygulamanın tek dinleme servisi. Bekçi konuşmadan önceki ve sonraki dış sesi tanımaya vermez ve
+// kullanıcı susunca dinlemeyi kendisi bitirir. Her soru, sonradan karşılaştırma yapabilmek için kayıt
+// klasörüne WAV olarak (mikrofonun tamamı), sonucu da soru_log.jsonl'a yazılır (zip ile birlikte gelir).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -11,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../ses/ses_servisi.dart';
+import 'konusma_bekcisi.dart';
 import 'seda_hesap.dart';
 import 'seda_tanima.dart';
 
@@ -18,11 +20,15 @@ class SoruServisi {
   SoruServisi._();
   static final ornek = SoruServisi._();
 
-  static const enUzunSn = 10; // unutulursa dinleme kendiliğinden biter
-
-  Future<SedaTanima>? _model;
+  Future<(SedaTanima, Vad)>? _model;
   final _kayitci = AudioRecorder();
   SedaAkis? _akis;
+  VadAkis? _vad;
+  KonusmaBekcisi? _bekci;
+  final List<Float32List> _kareler = []; // 32 ms'lik mikrofon kareleri (bekçi numaralarıyla)
+  final List<double> _vadTampon = [];
+  Future<void> _sira = Future.value();
+  VoidCallback? _kendiBitti;
   StreamSubscription<Uint8List>? _abone;
   Completer<void>? _akisBitti;
   final _ham = BytesBuilder(copy: false);
@@ -36,21 +42,36 @@ class SoruServisi {
   /// Dinlerken o ana kadar anlaşılan yazı.
   final canliMetin = ValueNotifier<String>('');
 
-  /// Modeli önceden yükler (sayfa açılınca çağrılabilir).
+  /// Son dinlemenin nasıl bittiği (sessiz: hiç konuşma duyulmadı).
+  BekciDurumu sonDurum = BekciDurumu.devam;
+
+  /// Modelleri önceden yükler (sayfa açılınca çağrılabilir).
   Future<void> hazirla() async {
-    await (_model ??= SedaTanima.yukle());
+    await _modeller();
   }
 
-  /// Dinlemeye başlar. Mikrofon izni yoksa false döner.
-  Future<bool> baslat({VoidCallback? sureDoldu}) async {
+  Future<(SedaTanima, Vad)> _modeller() => _model ??= _yukle();
+
+  static Future<(SedaTanima, Vad)> _yukle() async => (await SedaTanima.yukle(), await Vad.yukle());
+
+  /// Dinlemeye başlar. Mikrofon izni yoksa false döner. Kullanıcı susunca (ya da 5 sn hiç konuşmazsa,
+  /// ya da 10 sn dolunca) [kendiBitti] çağrılır; o zaman [bitir] çağrılmalı.
+  Future<bool> baslat({VoidCallback? kendiBitti}) async {
     if (dinliyor.value) return true;
     if (!await _kayitci.hasPermission()) return false;
     await SesServisi.ornek.durdur();
-    final model = await (_model ??= SedaTanima.yukle());
-    _akis = model.akis();
+    final (seda, vad) = await _modeller();
+    _akis = seda.akis();
+    _vad = vad.akis();
+    _bekci = KonusmaBekcisi();
+    _kareler.clear();
+    _vadTampon.clear();
+    _sira = Future.value();
+    _kendiBitti = kendiBitti;
     _ham.clear();
     _artik = null;
     canliMetin.value = '';
+    sonDurum = BekciDurumu.devam;
     _akisBitti = Completer<void>();
     final akim = await _kayitci.startStream(
         const RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: ornekleme, numChannels: 1));
@@ -59,8 +80,15 @@ class SoruServisi {
       ..start();
     dinliyor.value = true;
     _abone = akim.listen(_geldi, onDone: () => _akisBitti?.complete(), onError: (_) => _akisBitti?.complete());
-    _zamanlayici = Timer(const Duration(seconds: enUzunSn), () => sureDoldu?.call());
+    // bekçi 10 sn'de durdurur; mikrofon hiç ses vermezse diye yedek
+    _zamanlayici = Timer(const Duration(seconds: 11), _bitti);
     return true;
+  }
+
+  void _bitti() {
+    final c = _kendiBitti;
+    _kendiBitti = null;
+    c?.call();
   }
 
   void _geldi(Uint8List b) {
@@ -74,37 +102,64 @@ class SoruServisi {
       parca = Uint8List.sublistView(parca, 0, parca.length - 1);
     }
     _ham.add(parca);
-    final a = _akis;
-    if (a == null) return;
-    a.ekle(pcm16(parca)).then((_) {
-      if (identical(a, _akis)) canliMetin.value = a.metin;
-    });
+    _vadTampon.addAll(pcm16(parca));
+    while (_vadTampon.length >= vadKare) {
+      final kare = Float32List.fromList(_vadTampon.sublist(0, vadKare));
+      _vadTampon.removeRange(0, vadKare);
+      _kareler.add(kare);
+      _sira = _sira.then((_) => _kareIsle(kare));
+    }
   }
 
-  /// Dinlemeyi bitirir, anlaşılan yazıyı döner (boş olabilir).
+  Future<void> _kareIsle(Float32List kare) async {
+    final vad = _vad, bekci = _bekci, akis = _akis;
+    if (vad == null || bekci == null || akis == null || bekci.durum != BekciDurumu.devam) return;
+    final p = await vad.olasilik(kare);
+    await _ver(akis, bekci.kare(p));
+    if (bekci.durum != BekciDurumu.devam) _bitti();
+  }
+
+  Future<void> _ver(SedaAkis akis, List<int> no) async {
+    if (no.isEmpty) return;
+    final ses = Float32List(no.length * vadKare);
+    for (var i = 0; i < no.length; i++) {
+      ses.setAll(i * vadKare, _kareler[no[i]]);
+    }
+    await akis.ekle(ses);
+    if (identical(akis, _akis)) canliMetin.value = akis.metin;
+  }
+
+  /// Dinlemeyi bitirir, anlaşılan yazıyı döner (boş olabilir; [sonDurum] sessiz ise hiç konuşma duyulmadı).
   Future<String> bitir() async {
     if (!dinliyor.value) return '';
     _zamanlayici?.cancel();
+    _kendiBitti = null;
     await _kayitci.stop();
     await _akisBitti?.future.timeout(const Duration(seconds: 1), onTimeout: () {});
     await _abone?.cancel();
     _sure.stop();
     final konusma = _sure.elapsedMilliseconds;
-    final a = _akis!;
+    final a = _akis!, bekci = _bekci!;
     final bekleme = Stopwatch()..start();
     String metin;
     try {
-      metin = await a.bitir();
+      await _sira;
+      if (bekci.durum == BekciDurumu.devam) await _ver(a, bekci.bitir());
+      sonDurum = bekci.basladi ? bekci.durum : BekciDurumu.sessiz;
+      metin = bekci.basladi ? await a.bitir() : '';
     } finally {
+      await a.kapat();
+      await _vad?.kapat();
       _akis = null;
+      _vad = null;
       dinliyor.value = false;
     }
     canliMetin.value = metin;
-    await _kaydet(metin, konusma, bekleme.elapsedMilliseconds, a);
+    await _kaydet(metin, konusma, bekleme.elapsedMilliseconds, a, bekci);
     return metin;
   }
 
-  Future<void> _kaydet(String metin, int konusmaMs, int beklemeMs, SedaAkis a) async {
+  Future<void> _kaydet(String metin, int konusmaMs, int beklemeMs, SedaAkis a, KonusmaBekcisi b) async {
     try {
       final klasor = await getApplicationDocumentsDirectory();
       final z = DateTime.now();
@@ -118,11 +173,13 @@ class SoruServisi {
             'dosya': ad,
             'anlasilan': metin,
             'ses_sn': double.parse((pcm.length / 2 / ornekleme).toStringAsFixed(2)),
-            'basili_ms': konusmaMs,
-            'bitis_bekleme_ms': beklemeMs, // bıraktıktan sonra yazının gelmesi
+            'dinleme_ms': konusmaMs,
+            'bitis': sonDurum.name, // bitti: sustu, sessiz: konuşma yok, sure: 10 sn
+            'tanimaya_giden_sn': double.parse((b.verilenKare * vadKare / ornekleme).toStringAsFixed(2)),
+            'bitis_bekleme_ms': beklemeMs, // dinleme bitince yazının gelmesi
             'hesap_ms': a.hesapMs, // toplam model süresi
             'parca': a.parcaSayisi,
-            'model': 'seda-v0.2-tiny c32 greedy',
+            'model': 'seda-v0.2-tiny c32 greedy + silero vad v6',
             'cihaz': 'iPhone 15',
           })}\n',
           mode: FileMode.append);

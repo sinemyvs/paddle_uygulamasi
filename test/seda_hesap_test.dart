@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paddle_ocr/stt/konusma_bekcisi.dart';
 import 'package:paddle_ocr/stt/seda_hesap.dart';
 
 Uint8List _b(String s) => base64Decode(s);
@@ -93,5 +94,59 @@ void main() {
       }
       expect(toplu.jetonlar, tek);
     }
+  });
+
+  test('konuşma bekçisi Python ile aynı karar (gürültülü 24 soru)', () {
+    for (final o in (veri['bekci'] as List).cast<Map<String, dynamic>>()) {
+      final b = KonusmaBekcisi();
+      final verilen = <int>[];
+      for (final p in (o['olasilik'] as List).cast<num>()) {
+        verilen.addAll(b.kare(p.toDouble()));
+      }
+      if (b.durum == BekciDurumu.devam) {
+        expect(o['durum'], 'devam');
+        verilen.addAll(b.bitir());
+      } else {
+        expect(b.durum.name, o['durum']);
+      }
+      expect(verilen, (o['kareler'] as List).cast<int>());
+      expect(b.verilenKare, verilen.length);
+    }
+  });
+
+  test('konuşma bekçisi: sessizlik, süre, dışarıdan bitirme', () {
+    final s = KonusmaBekcisi();
+    for (var i = 0; i < 200; i++) {
+      expect(s.kare(0.1), isEmpty);
+    }
+    expect(s.durum, BekciDurumu.sessiz);
+    expect(s.basladi, isFalse);
+
+    final u = KonusmaBekcisi();
+    final v = <int>[];
+    for (var i = 0; i < 400; i++) {
+      v.addAll(u.kare(0.9));
+    }
+    expect(u.durum, BekciDurumu.sure);
+    expect(v.first, 0);
+    expect(v.last, enUzunKare - 2); // son kare sayılmadan durdu
+
+    // 1 sn sessizlik, 0.5 sn konuşma, 0.3 sn sessizlik, dokunarak bitirme
+    final d = KonusmaBekcisi();
+    final w = <int>[];
+    for (var i = 0; i < 31; i++) {
+      w.addAll(d.kare(0.0));
+    }
+    for (var i = 0; i < 16; i++) {
+      w.addAll(d.kare(0.95));
+    }
+    for (var i = 0; i < 10; i++) {
+      w.addAll(d.kare(0.0));
+    }
+    w.addAll(d.bitir());
+    expect(d.durum, BekciDurumu.bitti);
+    // başlangıç: konuşmanın 8. karesinde (38), önceki 24 kare verilir (15..38); sonra 39..46; son pay 10 kare
+    expect(w, [for (var i = 15; i <= 56; i++) i]);
+    expect(vadGirdisi(Float32List(64)..[63] = 1, Float32List(512)..[0] = 2).sublist(63, 65), [1, 2]);
   });
 }

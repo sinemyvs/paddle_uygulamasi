@@ -1,9 +1,12 @@
-// "Soru sor" düğmesi: bir kez dokun -> dinler, bir kez daha dokun (ya da 10 sn) -> anlar.
-// VoiceOver'da basılı tutmak zor olduğu için aç/kapa düğmesi. Anlaşılan soru ekranda yazılır ve
+// "Soru sor" düğmesi: bir kez dokun -> dinler (telefon kısa titrer); susunca kendisi durur
+// (konuşma bekçisi, Silero VAD), istenirse bir kez daha dokunarak da bitirilir. VoiceOver'da basılı
+// tutmak zor olduğu için basılı tutma yok. Anlaşılan soru ekranda yazılır ve
 // sesli tekrarlanır (cevaplama sonraki adım; şimdilik konuşma tanımayı telefonda denemek için).
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../ses/ses_servisi.dart';
+import 'konusma_bekcisi.dart';
 import 'soru_servisi.dart';
 
 class SoruDugmesi extends StatefulWidget {
@@ -35,16 +38,20 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
 
   Future<void> _dokun() async {
     if (_anliyor) return;
-    setState(() => _hata = null);
+    if (mounted) setState(() => _hata = null);
     try {
       if (!_soru.dinliyor.value) {
-        final izin = await _soru.baslat(sureDoldu: _dokun);
+        final izin = await _soru.baslat(kendiBitti: _dokun);
         if (!izin && mounted) setState(() => _hata = 'Mikrofon izni yok. Ayarlar > Gizlilik > Mikrofon.');
+        if (izin) HapticFeedback.mediumImpact();
         return;
       }
-      setState(() => _anliyor = true);
+      if (mounted) setState(() => _anliyor = true);
       final metin = await _soru.bitir();
-      await SesServisi.ornek.oku(metin.isEmpty ? 'Anlayamadım, lütfen tekrar sorun.' : 'Sorunuz: $metin');
+      HapticFeedback.lightImpact();
+      await SesServisi.ornek.oku(_soru.sonDurum == BekciDurumu.sessiz
+          ? 'Sizi duyamadım, lütfen tekrar sorun.'
+          : (metin.isEmpty ? 'Anlayamadım, lütfen tekrar sorun.' : 'Sorunuz: $metin'));
     } catch (e) {
       if (mounted) setState(() => _hata = 'Dinleme hatası: $e');
     } finally {
@@ -64,7 +71,7 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
             icon: Icon(dinliyor ? Icons.stop : Icons.mic),
             label: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text(_anliyor ? 'Anlıyorum…' : (dinliyor ? 'Dinliyorum, bitince dokunun' : 'Soru sor'),
+              child: Text(_anliyor ? 'Anlıyorum…' : (dinliyor ? 'Dinliyorum, sorunuzu söyleyin' : 'Soru sor'),
                   style: const TextStyle(fontSize: 18)),
             ),
             onPressed: _anliyor ? null : _dokun,
