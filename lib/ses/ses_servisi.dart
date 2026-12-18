@@ -20,36 +20,47 @@ class SesServisi {
   int _istek = 0; // en son okuma isteği; yenisi gelince ya da durdurulunca eskisi çalınmaz
   Future<void> _sira = Future.value();
 
+  /// Hazır ses dosyaları: yönlendirme sözleri hep aynı, her seferinde yeniden hesaplanmasın.
+  final Map<String, File> _onbellek = {};
+
+  /// Şu an ses çalıyor mu?
+  bool get caliyor => _calar?.value.isPlaying ?? false;
+
   /// Ses hazırlanırken true (canlı ekran bu sırada kamera karelerini okumaz).
   final hazirlaniyor = ValueNotifier<bool>(false);
 
   /// Metni seslendirip çalar. [log] verilirse hesap süresi oraya yazılır (telefon hız ölçümü).
   /// Ses hazırlanırken yeni istek gelirse sıraya girer ve yalnız en yenisi çalınır (sorunun cevabı kaybolmasın).
-  Future<void> oku(String metin, {IOSink? log}) {
+  /// [sakla]: kısa, tekrarlanan sözler için ses dosyası saklanır.
+  Future<void> oku(String metin, {IOSink? log, bool sakla = false}) {
     if (metin.isEmpty) return Future.value();
     final istek = ++_istek;
-    final is_ = _sira.then((_) => _oku(metin, istek, log));
+    final is_ = _sira.then((_) => _oku(metin, istek, log, sakla));
     _sira = is_.catchError((_) {});
     return is_;
   }
 
-  Future<void> _oku(String metin, int istek, IOSink? log) async {
+  Future<void> _oku(String metin, int istek, IOSink? log, bool sakla) async {
     if (istek != _istek) return;
     hazirlaniyor.value = true;
     try {
       await _calar?.pause();
-      final model = await (_model ??= AntaliaSes.yukle());
-      final s = await model.seslendir(metin);
-      final dosya = File('${(await getTemporaryDirectory()).path}/ses_${_no++}.wav');
-      await dosya.writeAsBytes(wavBaytlari(s.ses));
-      log?.writeln(jsonEncode({
-        'zaman': DateTime.now().toIso8601String(),
-        'seslendirme': metin,
-        'model_metni': s.modelMetni,
-        'hesap_ms': s.sureMs,
-        'ses_sn': double.parse(s.saniye.toStringAsFixed(2)),
-        'cihaz': 'iPhone 15',
-      }));
+      var dosya = _onbellek[metin];
+      if (dosya == null || !dosya.existsSync()) {
+        final model = await (_model ??= AntaliaSes.yukle());
+        final s = await model.seslendir(metin);
+        dosya = File('${(await getTemporaryDirectory()).path}/ses_${_no++}.wav');
+        await dosya.writeAsBytes(wavBaytlari(s.ses));
+        if (sakla) _onbellek[metin] = dosya;
+        log?.writeln(jsonEncode({
+          'zaman': DateTime.now().toIso8601String(),
+          'seslendirme': metin,
+          'model_metni': s.modelMetni,
+          'hesap_ms': s.sureMs,
+          'ses_sn': double.parse(s.saniye.toStringAsFixed(2)),
+          'cihaz': 'iPhone 15',
+        }));
+      }
       final eski = _calar;
       final c = VideoPlayerController.file(dosya);
       await c.initialize();

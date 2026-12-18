@@ -30,6 +30,7 @@ import 'stt/soru_dugmesi.dart';
 import 'stt/soru_servisi.dart';
 import 'urun_kayitlari.dart' show csvCoz;
 import 'urunler_sayfasi.dart';
+import 'yonlendirme/yonlendirme.dart';
 
 class CanliSayfa extends StatefulWidget {
   const CanliSayfa({super.key});
@@ -99,6 +100,11 @@ class _CanliSayfaState extends State<CanliSayfa> {
   String _sonOzet = '';
   Map<String, (String, bool)>? _sonKayit; // son kaydedilen ürün (kayıttan hemen sonra sorulan soru için)
 
+  // Okurken sesli yönlendirme (yonlendirme.dart). Kapatılınca dosyayla hatırlanır.
+  final Yonlendirme _yon = Yonlendirme();
+  bool _yonAcik = true;
+  File get _yonKapaliDosyasi => File('${_klasor!.path}/yonlendirme_kapali.txt');
+
   /// Geliştirici görünümü: model/çözünürlük seçimi ve kare süresi çubuğu (ölçüm için). Varsayılan kapalı.
   bool _gelistirici = false;
 
@@ -112,12 +118,42 @@ class _CanliSayfaState extends State<CanliSayfa> {
     try {
       await markaListesiniYukle();
       _klasor = await getApplicationDocumentsDirectory();
+      _yonAcik = !_yonKapaliDosyasi.existsSync();
       _log = File('${_klasor!.path}/canli_log.jsonl').openWrite(mode: FileMode.append);
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
       await _kamerayiAc();
     } catch (e) {
       setState(() => _hata = 'Başlatılamadı: $e');
     }
+  }
+
+  void _yonlendir(List<Satir> satirlar, int genislik) {
+    if (!mounted || !_yonAcik || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final musait = !SoruServisi.ornek.dinliyor.value && !_ses.hazirlaniyor.value && !_ses.caliyor;
+    final r = _yon.kare(DateTime.now().millisecondsSinceEpoch, KareOzeti.satirlardan(satirlar, genislik), _satir,
+        konusabilir: musait);
+    if (r.titre && musait) HapticFeedback.selectionClick();
+    final soz = r.soz;
+    if (soz == null) return;
+    _log?.writeln(jsonEncode({
+      'zaman': DateTime.now().toIso8601String(),
+      'yonlendirme': soz.tur.name,
+      'soz': soz.metin,
+      'kare_sayisi': _tablo.kareSayisi,
+    }));
+    _oku(soz.metin, sakla: true);
+  }
+
+  void _yonlendirmeyiDegistir() {
+    _yonAcik = !_yonAcik;
+    _yon.sifirla();
+    try {
+      if (_yonAcik) {
+        if (_yonKapaliDosyasi.existsSync()) _yonKapaliDosyasi.deleteSync();
+      } else {
+        _yonKapaliDosyasi.writeAsStringSync('');
+      }
+    } catch (_) {} // hatırlanamazsa yalnız bu açılışta geçerli
   }
 
   /// Canlıda sorulan soru o ana kadar okunanlardan cevaplanır. Yeni ürün için henüz hiçbir şey okunmadıysa
@@ -140,10 +176,10 @@ class _CanliSayfaState extends State<CanliSayfa> {
   }
 
   /// Metni seslendirip çalar (hesap süresi canli_log.jsonl'a yazılır: telefon hız ölçümü).
-  Future<void> _oku(String metin) async {
+  Future<void> _oku(String metin, {bool sakla = false}) async {
     if (SoruServisi.ornek.dinliyor.value) return; // mikrofon dinlerken uygulama konuşmasın
     try {
-      await _ses.oku(metin, log: _log);
+      await _ses.oku(metin, log: _log, sakla: sakla);
     } catch (e) {
       if (mounted) setState(() => _hata = 'Seslendirilemedi: $e');
     }
@@ -239,6 +275,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
         // Ürün değişti: önceki ürün kendi kanıt kareleriyle kaydedilir, yeni ürün bu kareden başlar.
         final eskiKanit = Map.of(_kanit);
         _kanit.clear();
+        _yon.sifirla();
         _satir = {for (final a in alanlar) a: ('', false)};
         await _tabloyuKaydet(biten, eskiKanit, otomatik: true);
       }
@@ -295,6 +332,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
         _satir = yeniSatir;
         _sonGoruntu = g;
       });
+      _yonlendir(satirlar, g.genislik);
     } catch (e) {
       if (mounted) setState(() => _hata = 'Kare hatası: $e');
     } finally {
@@ -310,6 +348,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
       return;
     }
     final biten = _takip.bitir();
+    _yon.sifirla();
     final kanit = Map.of(_kanit);
     setState(() {
       _kanit.clear();
@@ -544,6 +583,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
                   _gonder();
                 case 'metin':
                   _metinGoster = !_metinGoster;
+                case 'yonlendirme':
+                  _yonlendirmeyiDegistir();
                 case 'gelistirici':
                   _gelistirici = !_gelistirici;
                 case 'cerceve':
@@ -556,6 +597,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'gonder', child: Text('Dosyaları gönder (zip)')),
               PopupMenuItem(value: 'metin', child: Text(_metinGoster ? 'Tabloyu göster' : 'Okunan metni göster')),
+              CheckedPopupMenuItem(value: 'yonlendirme', checked: _yonAcik, child: const Text('Sesli yönlendirme')),
               CheckedPopupMenuItem(value: 'gelistirici', checked: _gelistirici, child: const Text('Geliştirici görünümü')),
               if (_gelistirici) ...[
                 CheckedPopupMenuItem(value: 'cerceve', checked: _cerceveAcik, child: const Text('Çerçeve (hız denemesi)')),
