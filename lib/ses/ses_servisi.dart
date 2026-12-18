@@ -17,13 +17,24 @@ class SesServisi {
   Future<AntaliaSes>? _model;
   VideoPlayerController? _calar;
   int _no = 0;
+  int _istek = 0; // en son okuma isteği; yenisi gelince ya da durdurulunca eskisi çalınmaz
+  Future<void> _sira = Future.value();
 
   /// Ses hazırlanırken true (canlı ekran bu sırada kamera karelerini okumaz).
   final hazirlaniyor = ValueNotifier<bool>(false);
 
   /// Metni seslendirip çalar. [log] verilirse hesap süresi oraya yazılır (telefon hız ölçümü).
-  Future<void> oku(String metin, {IOSink? log}) async {
-    if (metin.isEmpty || hazirlaniyor.value) return;
+  /// Ses hazırlanırken yeni istek gelirse sıraya girer ve yalnız en yenisi çalınır (sorunun cevabı kaybolmasın).
+  Future<void> oku(String metin, {IOSink? log}) {
+    if (metin.isEmpty) return Future.value();
+    final istek = ++_istek;
+    final is_ = _sira.then((_) => _oku(metin, istek, log));
+    _sira = is_.catchError((_) {});
+    return is_;
+  }
+
+  Future<void> _oku(String metin, int istek, IOSink? log) async {
+    if (istek != _istek) return;
     hazirlaniyor.value = true;
     try {
       await _calar?.pause();
@@ -45,11 +56,15 @@ class SesServisi {
       _calar = c;
       await eski?.dispose();
       hazirlaniyor.value = false;
-      await c.play();
+      if (istek == _istek) await c.play();
     } finally {
       hazirlaniyor.value = false;
     }
   }
 
-  Future<void> durdur() async => _calar?.pause();
+  /// Çalanı susturur; hazırlanmakta olan ses de çalınmaz (mikrofon dinlerken uygulama konuşmasın).
+  Future<void> durdur() async {
+    _istek++;
+    await _calar?.pause();
+  }
 }

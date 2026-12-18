@@ -25,6 +25,9 @@ import 'alan_cikar.dart';
 import 'ocr/paddle_ocr.dart';
 import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
+import 'soru/soru_cevap.dart';
+import 'stt/soru_dugmesi.dart';
+import 'stt/soru_servisi.dart';
 import 'urun_kayitlari.dart' show csvCoz;
 import 'urunler_sayfasi.dart';
 
@@ -94,6 +97,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
   // Ses hazırlanırken kamera kareleri okunmaz (işlemci seslendirmeye kalsın).
   final SesServisi _ses = SesServisi.ornek;
   String _sonOzet = '';
+  Map<String, (String, bool)>? _sonKayit; // son kaydedilen ürün (kayıttan hemen sonra sorulan soru için)
 
   /// Geliştirici görünümü: model/çözünürlük seçimi ve kare süresi çubuğu (ölçüm için). Varsayılan kapalı.
   bool _gelistirici = false;
@@ -116,8 +120,28 @@ class _CanliSayfaState extends State<CanliSayfa> {
     }
   }
 
+  /// Canlıda sorulan soru o ana kadar okunanlardan cevaplanır. Yeni ürün için henüz hiçbir şey okunmadıysa
+  /// (kayıttan hemen sonra) son kaydedilen ürüne bakılır ve bu açıkça söylenir.
+  String _soruyuCevapla(String soru) {
+    final canli = _tablo.satir();
+    final bos = canli.values.every((v) => v.$1.isEmpty);
+    final son = _sonKayit;
+    final cevap = bos && son != null
+        ? 'Son kaydedilen ürün için: ${cevapla(soru, son).metin}'
+        : cevapla(soru, canli).metin;
+    _log?.writeln(jsonEncode({
+      'zaman': DateTime.now().toIso8601String(),
+      'canli_soru': soru,
+      'cevap': cevap,
+      'son_kayittan': bos && son != null,
+      'kare_sayisi': _tablo.kareSayisi,
+    }));
+    return cevap;
+  }
+
   /// Metni seslendirip çalar (hesap süresi canli_log.jsonl'a yazılır: telefon hız ölçümü).
   Future<void> _oku(String metin) async {
+    if (SoruServisi.ornek.dinliyor.value) return; // mikrofon dinlerken uygulama konuşmasın
     try {
       await _ses.oku(metin, log: _log);
     } catch (e) {
@@ -290,7 +314,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
     setState(() {
       _kanit.clear();
       _satir = _tablo.satir();
-      _sonOzet = ozetCumlesi(biten.satir());
+      _sonKayit = biten.satir();
+      _sonOzet = ozetCumlesi(_sonKayit!);
     });
     await _tabloyuKaydet(biten, kanit);
     await _oku(_sonOzet);
@@ -653,7 +678,10 @@ class _CanliSayfaState extends State<CanliSayfa> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              child: Row(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+              SoruDugmesi(cevapVer: _soruyuCevapla),
+              const SizedBox(height: 8),
+              Row(
                 children: [
                   Expanded(
                     child: FilledButton.icon(
@@ -683,6 +711,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
                   ),
                 ],
               ),
+              ]),
             ),
           ),
         ],

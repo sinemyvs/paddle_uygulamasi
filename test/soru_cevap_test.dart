@@ -34,7 +34,15 @@ void main() {
     expect(cevapla('gluten var mı', _urun).metin,
         'Evet. İçindekilerde buğday unu var. Bunlar gluten içeren tahıllar grubundadır.');
     expect(cevapla('glutensiz mi', _urun).metin.startsWith('Hayır, glutensiz görünmüyor.'), isTrue);
-    expect(cevapla('susam var mı', _urun).metin, 'Okuduğum içindekilerde susam yok.');
+    expect(cevapla('susam var mı', _urun).metin, 'Okuduğum 8 malzemede susam geçmiyor. Ama listenin tamamını okumamış olabilirim, yok diye güvenmeyin.');
+    // Süt tozu laktoz içerir: "laktoz yok" denmemeli. Tür sorulunca yalnız o tür aranır.
+    expect(cevapla('laktoz var mı', _urun).metin,
+        'Evet. İçindekilerde yağsız süt tozu var. Yönetmelikte laktoz süt grubundadır.');
+    expect(cevapla('süt var mı', {..._urun, 'icindekiler': ('şeker; peynir altı suyu tozu', true)}).metin,
+        'Evet. İçindekilerde peynir altı suyu tozu var.');
+    expect(cevapla('ceviz var mı', _urun).metin, startsWith('Okuduğum 8 malzemede ceviz geçmiyor.'));
+    expect(cevapla('fiyatı ne kadar', {..._urun, 'fiyat': ('24,50', false)}).metin,
+        'Fiyatı 24,50 TL. Bundan emin değilim.');
     expect(cevapla('sandık var mı', _urun).metin, 'Fındık diye anladım. Evet. İçindekilerde fındık ezmesi var.');
     expect(cevapla('son kullanma tarihi ne zaman', _urun).metin, 'Son kullanma tarihi Mart 2027.');
     expect(cevapla('kaç gram', _urun).metin, 'Net miktarı 150 g.');
@@ -43,7 +51,7 @@ void main() {
     expect(cevapla('susam var mı', {..._urun, 'icindekiler': ('', false), 'icindekiler_ilk5': ('', false)}).metin,
         'İçindekiler listesini okuyamadım; susam olup olmadığını bilemiyorum.');
     expect(cevapla('susam var mı', {..._urun, 'icindekiler': ('şeker; un', false)}).metin,
-        'Okuduğum içindekilerde susam yok. Liste tam okunamamış olabilir, emin olmak için ürünü bir daha okutun.');
+        'Okuduğum 2 malzemede susam geçmiyor. Ama listenin tamamını okumamış olabilirim, yok diye güvenmeyin.');
   });
 
   test('soru türü: yazılı sorular hatasız, tanıma çıktıları ölçülür', () {

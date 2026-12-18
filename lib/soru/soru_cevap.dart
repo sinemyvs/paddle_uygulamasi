@@ -3,7 +3,8 @@
 //      ("fındıklı", "fındığı", "glüten") ya da konuşma tanıma hatasına karşı küçük harf farkı ("sandık").
 //      Harf farkıyla bulunduysa cevap "Fındık diye anladım." ile başlar: yanlış anlaşıldıysa kullanıcı duyar.
 //   2. Yoksa soru türü kalıplardan bulunur: son kullanma tarihi, fiyat, miktar, marka, ad, içindekiler.
-//   3. Okunamayan alan için "okuyamadım" denir; içindekilerde bulunmayan alerjen için kesin "yok" denmez.
+//   3. Okunamayan alan için "okuyamadım" denir; içindekilerde bulunmayan alerjen için kesin "yok" denmez;
+//      tek karede okunan (kesinleşmemiş) değerin sonuna "Bundan emin değilim." eklenir.
 import 'dart:math' as math;
 
 import '../alan_cikar.dart' show trKucuk;
@@ -101,6 +102,7 @@ String _buyukBas(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1
 /// satir: alan -> (değer, kesin mi) (UrunKaydi.satir ya da UrunTablosu.satir()).
 Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
   String d(String alan) => (satir[alan]?.$1 ?? '').trim();
+  String emin(String alan) => (satir[alan]?.$2 ?? false) ? '' : ' Bundan emin değilim.';
   final q = katla(soru);
   final k = q.isEmpty ? <String>[] : q.split(' ');
   if (k.isEmpty) return const Cevap('anlasilmadi', 'Sorunuzu duyamadım, lütfen tekrar sorun.');
@@ -123,17 +125,17 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
   final varMi = k.any((w) => w == 'var' || w.startsWith('icer') || w.startsWith('icinde')) ||
       (ilkA != null && ilkA.sonEk.isNotEmpty);
   if (alerjenSec && varMi) return _alerjenCevabi(ilkA, satir);
-  if (ilkB != null && !istemek) return _besinCevabi(ilkB, d);
+  if (ilkB != null && !istemek) return _besinCevabi(ilkB, d, emin);
 
   // 2. Alan kalıpları
   bool kelime(List<String> baslar) => k.any((w) => baslar.any(w.startsWith));
   if (q.contains('son kullanma') || q.contains('ne zaman') || kelime(['tarih', 'skt', 'yenebilir', 'tuket', 'bozul', 'bayat'])) {
     final t = d('skt');
-    return Cevap('skt', t.isEmpty ? 'Son kullanma tarihini okuyamadım.' : 'Son kullanma tarihi ${okunurTarih(t)}.');
+    return Cevap('skt', t.isEmpty ? 'Son kullanma tarihini okuyamadım.' : 'Son kullanma tarihi ${okunurTarih(t)}.${emin('skt')}');
   }
   if (kelime(['fiyat', 'lira', 'para', 'ucret']) || k.contains('tl')) {
     final f = d('fiyat');
-    return Cevap('fiyat', f.isEmpty ? 'Fiyatı okuyamadım.' : 'Fiyatı $f TL.');
+    return Cevap('fiyat', f.isEmpty ? 'Fiyatı okuyamadım.' : 'Fiyatı $f TL.${emin('fiyat')}');
   }
   if (istemek) {
     final m = _malzemeler(satir);
@@ -142,7 +144,7 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
   }
   if (kelime(['gram', 'kilo', 'litre', 'agirl', 'net'])) {
     final g = d('gramaj');
-    return Cevap('gramaj', g.isEmpty ? 'Miktarını okuyamadım.' : 'Net miktarı ${okunurGramaj(g)}.');
+    return Cevap('gramaj', g.isEmpty ? 'Miktarını okuyamadım.' : 'Net miktarı ${okunurGramaj(g)}.${emin('gramaj')}');
   }
   if (kelime(['marka', 'firma', 'uretici'])) {
     final m = d('marka');
@@ -171,7 +173,7 @@ List<String> _malzemeler(Map<String, (String, bool)> satir) {
 
 Cevap _alerjenCevabi(_Bulunan b, Map<String, (String, bool)> satir) {
   final grup = ek1Alerjenler.firstWhere((g) => g.kelimeler.contains(b.terim));
-  final grupMu = grupAdiMi(grup, b.terim);
+  final grupMu = grupAranir(grup, b.terim);
   final aranan = grupMu ? grup.kelimeler : [b.terim];
   final sizMi = ['siz', 'suz'].contains(b.sonEk); // "glutensiz mi", "sütsüz mü"
   final on = b.tahmin ? '${_buyukBas(b.terim)} diye anladım. ' : '';
@@ -188,14 +190,16 @@ Cevap _alerjenCevabi(_Bulunan b, Map<String, (String, bool)> satir) {
   final bulunan = [for (final x in m) if (aranan.any((a) => icerir(x, a))) kucukse(x)];
   final adda = katla(satir['urun_adi']?.$1 ?? '');
   final adSiz = sizMi && adda.replaceAll(' ', '').contains('${katla(b.terim).replaceAll(' ', '')}${b.sonEk}');
-  // Listenin kesinliği, cevabın dayandığı listeden (tamamı varsa o, yoksa ilk 5).
-  final tam = satir['icindekiler'];
-  final kesin = (tam != null && tam.$1.trim().isNotEmpty ? tam : satir['icindekiler_ilk5'])?.$2 ?? false;
-  final adi = grupMu ? grup.ad : b.terim;
+  // Ayrı türlü grupta (gluten, sert kabuklu) grup adı, yoksa sorulan kelime söylenir ("laktoz").
+  final adi = grupMu && grup.ayriTurler ? grup.ad : b.terim;
   String metin;
   if (bulunan.isNotEmpty) {
     final liste = bulunan.join(', ');
-    final grupNotu = grupMu && grup.ad != b.terim ? ' Bunlar ${grup.ad} grubundadır.' : '';
+    final grupNotu = !grupMu
+        ? ''
+        : grup.ayriTurler
+            ? ' Bunlar ${grup.ad} grubundadır.'
+            : (b.terim == 'laktoz' ? ' Yönetmelikte laktoz süt grubundadır.' : '');
     metin = sizMi
         ? 'Hayır, ${b.terim}${b.sonEk} görünmüyor. İçindekilerde $liste var.$grupNotu'
         : 'Evet. İçindekilerde $liste var.$grupNotu';
@@ -204,20 +208,22 @@ Cevap _alerjenCevabi(_Bulunan b, Map<String, (String, bool)> satir) {
         ? 'Ürünün adında ${b.terim}${b.sonEk} yazıyor. İçindekiler listesini okuyamadım.'
         : 'İçindekiler listesini okuyamadım; $adi olup olmadığını bilemiyorum.';
   } else {
-    metin = '${adSiz ? 'Ürünün adında ${b.terim}${b.sonEk} yazıyor. ' : ''}Okuduğum içindekilerde $adi yok.'
-        '${kesin ? '' : ' Liste tam okunamamış olabilir, emin olmak için ürünü bir daha okutun.'}';
+    metin = '${adSiz ? 'Ürünün adında ${b.terim}${b.sonEk} yazıyor. ' : ''}Okuduğum ${m.length} malzemede $adi geçmiyor. '
+        // Her zaman söylenir: malzemelerin kesin okunması listenin tam olduğunu göstermez, türev adlar
+        // (ör. süt için tereyağı) da yönetmelik listesinde yok.
+        'Ama listenin tamamını okumamış olabilirim, yok diye güvenmeyin.';
   }
   return Cevap('alerjen', on + metin, terim: b.terim, tahmin: b.tahmin);
 }
 
-Cevap _besinCevabi(_Bulunan b, String Function(String) d) {
+Cevap _besinCevabi(_Bulunan b, String Function(String) d, String Function(String) emin) {
   final alan = madde35Besinler[b.terim]!;
   final on = b.tahmin ? '${_buyukBas(b.terim)} diye anladım. ' : '';
   final v = d(alan);
   if (alan == 'kalori') {
-    return Cevap('besin', on + (v.isEmpty ? 'Kaloriyi okuyamadım.' : 'Yüz gramında ${virgullu(v)} kilokalori var.'),
+    return Cevap('besin', on + (v.isEmpty ? 'Kaloriyi okuyamadım.' : 'Yüz gramında ${virgullu(v)} kilokalori var.${emin(alan)}'),
         terim: b.terim, tahmin: b.tahmin);
   }
-  return Cevap('besin', on + (v.isEmpty ? '${_buyukBas(b.terim)} miktarını okuyamadım.' : 'Yüz gramında ${b.terim} ${okunurGramaj(v)}.'),
+  return Cevap('besin', on + (v.isEmpty ? '${_buyukBas(b.terim)} miktarını okuyamadım.' : 'Yüz gramında ${b.terim} ${okunurGramaj(v)}.${emin(alan)}'),
       terim: b.terim, tahmin: b.tahmin);
 }

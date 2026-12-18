@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'alan_cikar.dart';
 import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
+import 'soru/soru_cevap.dart';
 import 'stt/soru_dugmesi.dart';
 import 'urun_kayitlari.dart';
 
@@ -209,7 +210,7 @@ class UrunAyrintiSayfasi extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          SoruDugmesi(satir: kayit.satir),
+          SoruDugmesi(cevapVer: (s) => cevapla(s, kayit.satir).metin),
           const SizedBox(height: 8),
           for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5']) _alan(a),
           const Padding(
