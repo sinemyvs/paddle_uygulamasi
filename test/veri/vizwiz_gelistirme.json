@@ -1,0 +1,611 @@
+[
+ {
+  "no": 1,
+  "soru": "Son kullanma tarihi?",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 2,
+  "soru": "Bu vegan peynirin son kullanma tarihi ne?",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 3,
+  "soru": "Bu yoğurdun son kullanma tarihini öğrenmeye çalışıyorum.",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 5,
+  "soru": "Bunun tarihi ne zaman geçti?",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 6,
+  "soru": "Bu krem peynirin tarihi ne?",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 7,
+  "soru": "Kutuyu tekrar çevirdim, şimdi tarihi görebiliyor musun?",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 8,
+  "soru": "Bu süt kutusunun üstündeki tarihi arıyorum.",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 9,
+  "soru": "Yoğurdun tarihi için bir de altına bakalım.",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 10,
+  "soru": "Sütün son kullanma tarihi ne?",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 14,
+  "soru": "Lütfen bana bu ürünün son kullanma tarihini söyle.",
+  "beklenen": [
+   "skt"
+  ]
+ },
+ {
+  "no": 15,
+  "soru": "Bu paketteki yiyeceği ayrıntılı anlatır mısın?",
+  "beklenen": [
+   "urun_adi",
+   "icindekiler"
+  ]
+ },
+ {
+  "no": 17,
+  "soru": "Bu kutudaki yiyeceğin sodyum miktarını söyler misin?",
+  "beklenen": [
+   "besin"
+  ]
+ },
+ {
+  "no": 18,
+  "soru": "Porsiyonu ne kadar ve içinde kaç kalori var?",
+  "beklenen": [
+   "besin"
+  ]
+ },
+ {
+  "no": 19,
+  "soru": "Bu kap kaç gram?",
+  "beklenen": [
+   "gramaj"
+  ]
+ },
+ {
+  "no": 20,
+  "soru": "Bu pakette ne tür bir yiyecek var?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 21,
+  "soru": "Bu paketteki yiyeceğin adı ne?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 22,
+  "soru": "Bu konservenin içinde ne var, ne çeşit bir yiyecek?",
+  "beklenen": [
+   "urun_adi",
+   "icindekiler"
+  ]
+ },
+ {
+  "no": 23,
+  "soru": "Bu poşette hangi yiyecek var?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 25,
+  "soru": "Bu konservede ne olduğunu ve mümkünse markasını söyler misin?",
+  "beklenen": [
+   "urun_adi",
+   "icindekiler",
+   "marka"
+  ]
+ },
+ {
+  "no": 26,
+  "soru": "Bu paketin içinde ne var?",
+  "beklenen": [
+   "urun_adi",
+   "icindekiler"
+  ]
+ },
+ {
+  "no": 28,
+  "soru": "Etikette bunda kaç kalori olduğu yazıyor mu?",
+  "beklenen": [
+   "besin"
+  ]
+ },
+ {
+  "no": 29,
+  "soru": "Patates cipsinde kaç kalori var?",
+  "beklenen": [
+   "besin"
+  ]
+ },
+ {
+  "no": 30,
+  "soru": "Bunlar sade cips mi yoksa tuzlu sirkeli mi?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 31,
+  "soru": "Bu ne çeşit deniz tuzu?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 33,
+  "soru": "Lütfen sodyum oranını söyle.",
+  "beklenen": [
+   "besin"
+  ]
+ },
+ {
+  "no": 34,
+  "soru": "Bu ne tür şeker?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 36,
+  "soru": "Hangisi tuz, soldaki mi sağdaki mi?",
+  "beklenen": [
+   "urun_adi",
+   "diger"
+  ]
+ },
+ {
+  "no": 37,
+  "soru": "Bunun kalorisi ne kadar?",
+  "beklenen": [
+   "besin"
+  ]
+ },
+ {
+  "no": 39,
+  "soru": "Bir dilim sucuklu pizzada kaç kalori var?",
+  "beklenen": [
+   "besin"
+  ]
+ },
+ {
+  "no": 40,
+  "soru": "Tuz nerede?",
+  "beklenen": [
+   "diger"
+  ]
+ },
+ {
+  "no": 43,
+  "soru": "Sütlü çikolata mı bitter mi?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 44,
+  "soru": "Bu ne çeşit fıstık ezmesi?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 45,
+  "soru": "Kuruyemişe hassasiyeti olan biri bunu yiyebilir mi?",
+  "beklenen": [
+   "alerjen"
+  ]
+ },
+ {
+  "no": 46,
+  "soru": "Bunda doğal fıstık ezmesi mi yazıyor?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 47,
+  "soru": "Bu fındık nereden geliyor?",
+  "beklenen": [
+   "diger"
+  ]
+ },
+ {
+  "no": 48,
+  "soru": "Bu normal soya sütü mü yoksa kakaolu mu?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 49,
+  "soru": "Bunlar ne çeşit kuruyemiş?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 50,
+  "soru": "Bu karışıma ne kadar su, ne kadar süt konuyor, kaç derecede ne kadar pişiyor?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 51,
+  "soru": "Bunlardan hangisi koyulaştırılmış süt?",
+  "beklenen": [
+   "urun_adi",
+   "diger"
+  ]
+ },
+ {
+  "no": 53,
+  "soru": "Bu fıstıklar hangi marka?",
+  "beklenen": [
+   "marka"
+  ]
+ },
+ {
+  "no": 54,
+  "soru": "Bu hangi süt?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 56,
+  "soru": "Bu kutudaki badem mi yoksa karışık kuruyemiş mi?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 57,
+  "soru": "Bunu mikrodalgada nasıl hazırlarım?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 58,
+  "soru": "Bu kutunun pişirme talimatı ne?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 60,
+  "soru": "Bu ne ve bunu ne kadar pişireceğim?",
+  "beklenen": [
+   "pisirme",
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 61,
+  "soru": "Lazanyanın pişirme talimatı nedir?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 62,
+  "soru": "Bunu mikrodalgada ne kadar süre pişiriyorum?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 63,
+  "soru": "Bunları fırında kaç dakika pişirmem gerekiyor?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 66,
+  "soru": "Bu pizza nasıl pişiriliyor?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 67,
+  "soru": "Bu mikrodalgada yapılır mı yoksa fırında mı?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 69,
+  "soru": "Ne kadar pişireceğim?",
+  "beklenen": [
+   "pisirme"
+  ]
+ },
+ {
+  "no": 71,
+  "soru": "Bu ürünün adını ve kaç mililitre olduğunu söyleyebilir misin?",
+  "beklenen": [
+   "urun_adi",
+   "gramaj"
+  ]
+ },
+ {
+  "no": 72,
+  "soru": "Bu taraftan kaç gram olduğunu görebiliyor musun?",
+  "beklenen": [
+   "gramaj"
+  ]
+ },
+ {
+  "no": 73,
+  "soru": "Patates kızartması kaça?",
+  "beklenen": [
+   "fiyat"
+  ]
+ },
+ {
+  "no": 75,
+  "soru": "Ücreti ne kadar?",
+  "beklenen": [
+   "fiyat"
+  ]
+ },
+ {
+  "no": 76,
+  "soru": "Bir porsiyon fasulye ne kadar, yarım bardak mı çeyrek bardak mı?",
+  "beklenen": [
+   "diger",
+   "gramaj"
+  ]
+ },
+ {
+  "no": 77,
+  "soru": "Bu mısır gevreği hangi boy?",
+  "beklenen": [
+   "gramaj"
+  ]
+ },
+ {
+  "no": 80,
+  "soru": "Bu şişe kaç mililitre?",
+  "beklenen": [
+   "gramaj"
+  ]
+ },
+ {
+  "no": 81,
+  "soru": "Bu kaç para?",
+  "beklenen": [
+   "fiyat"
+  ]
+ },
+ {
+  "no": 84,
+  "soru": "Bir porsiyonu ne kadar?",
+  "beklenen": [
+   "diger",
+   "gramaj"
+  ]
+ },
+ {
+  "no": 87,
+  "soru": "Fiyatı ne?",
+  "beklenen": [
+   "fiyat"
+  ]
+ },
+ {
+  "no": 88,
+  "soru": "Bu fiyat etiketinde ne yazıyor?",
+  "beklenen": [
+   "fiyat"
+  ]
+ },
+ {
+  "no": 91,
+  "soru": "Bunun üstünde fiyat var mı?",
+  "beklenen": [
+   "fiyat"
+  ]
+ },
+ {
+  "no": 101,
+  "soru": "Bu hangi ürün, mümkünse markasını da söyle.",
+  "beklenen": [
+   "urun_adi",
+   "marka"
+  ]
+ },
+ {
+  "no": 102,
+  "soru": "Bu kahve kapsülü hangi marka ve hangi çeşit?",
+  "beklenen": [
+   "marka",
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 103,
+  "soru": "Bunu kim üretiyor?",
+  "beklenen": [
+   "marka"
+  ]
+ },
+ {
+  "no": 104,
+  "soru": "Bu kutuda adını ya da markasını anlamama yarayacak bir şey var mı?",
+  "beklenen": [
+   "marka",
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 109,
+  "soru": "Bu tavuk göğüsleri hangi marka?",
+  "beklenen": [
+   "marka"
+  ]
+ },
+ {
+  "no": 110,
+  "soru": "Bunda marka adını görebiliyor musun, markası ne?",
+  "beklenen": [
+   "marka"
+  ]
+ },
+ {
+  "no": 112,
+  "soru": "Bu kahve hangi marka?",
+  "beklenen": [
+   "marka"
+  ]
+ },
+ {
+  "no": 113,
+  "soru": "Bu ne çorbası?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 114,
+  "soru": "Bunun hangi yemek olduğunu söyler misin lütfen?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 115,
+  "soru": "Bu ne tür ya da ne aromalı bir kahve?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 116,
+  "soru": "Bu yoğurt neli?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 119,
+  "soru": "Bu patlayan şekerler neli?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 122,
+  "soru": "Bu ne yiyeceği?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 126,
+  "soru": "Bu ne sosu?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 128,
+  "soru": "Bu limon suyu mu misket limonu suyu mu?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 129,
+  "soru": "Bu tarçınlı mı peynirli mi?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 130,
+  "soru": "Bu çikolatalı mı meyveli mi?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 131,
+  "soru": "Bu dondurulmuş yiyeceğin ne olduğunu söyler misin?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 134,
+  "soru": "Bu çikolatanın adını söyle.",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 135,
+  "soru": "Yiyecek nerede?",
+  "beklenen": [
+   "diger"
+  ]
+ },
+ {
+  "no": 137,
+  "soru": "Çorbanın adını oku.",
+  "beklenen": [
+   "urun_adi"
+  ]
+ },
+ {
+  "no": 138,
+  "soru": "Bu çorba mı, brokolili peynirli mi?",
+  "beklenen": [
+   "urun_adi"
+  ]
+ }
+]

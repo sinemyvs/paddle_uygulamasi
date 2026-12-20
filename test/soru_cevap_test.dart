@@ -1,4 +1,4 @@
-﻿// Sesli soru cevaplayıcı (lib/soru/soru_cevap.dart).
+// Sesli soru cevaplayıcı (lib/soru/soru_cevap.dart).
 //   soru_cevap.json: 40 soru x 5 koşulda konuşma tanımanın yazdığı metin + kafedeki gerçek kayıtlar
 //   (paddleocr_vs/soru_cevap_hazirla.py). Yazılı sorular hatasız cevaplanmalı; tanıma çıktıları için
 //   tutma oranı yazdırılır.
@@ -62,7 +62,8 @@ void main() {
     final kafe = <String>[];
     for (final o in ornekler) {
       final c = cevapla(o['yazi'] as String, _urun);
-      final tuttu = _tur(c) == o['beklenen'];
+      // Pişirme soruları sonradan ayrı tür oldu (önceden "anlayamadım" bekleniyordu).
+      final tuttu = _tur(c) == o['beklenen'] || (c.tur == 'pisirme' && o['beklenen'] == 'anlasilmadi');
       final s = say.putIfAbsent(o['kaynak'] as String, () => [0, 0, 0]);
       s[0] += tuttu ? 1 : 0;
       s[1]++;

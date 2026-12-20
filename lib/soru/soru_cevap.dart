@@ -12,7 +12,7 @@ import '../ses/ozet_cumlesi.dart';
 import 'yonetmelik.dart';
 
 class Cevap {
-  final String tur; // alerjen, besin, skt, fiyat, gramaj, marka, urun_adi, icindekiler, anlasilmadi
+  final String tur; // alerjen, besin, skt, fiyat, gramaj, marka, urun_adi, icindekiler, pisirme, anlasilmadi
   final String metin; // sesli okunacak cevap
   final String? terim; // sorudan anlaşılan yönetmelik kelimesi (ör. "fındık")
   final bool tahmin; // terim harf farkıyla bulundu
@@ -49,6 +49,7 @@ const _kalip = {
   'ne', 'kadar', 'var', 'mi', 'mu', 'kac', 'bu', 'urun', 'urunde', 'urunun', 'icinde', 'iceriyor', 'icerir',
   'zaman', 'son', 'kullanma', 'tarihi', 'fiyati', 'gram', 'gramaj', 'marka', 'markasi', 'oku', 'oran', 'orani',
   'yuz', 'gramda', 'graminda', 'icindekiler', 'icindekileri', 'yok', 'mudur', 'midir', 'olan', 'tane',
+  'lutfen', // "lütfen" ile "gluten" arasında yalnız 2 harf fark var
 };
 
 /// Sorudaki kelime [w] yönetmelik kelimesi [t] mi? 0: hayır, 1: kök eşleşmesi, 2: harf farkıyla (tahmin).
@@ -86,7 +87,9 @@ List<_Bulunan> _terimleriBul(List<String> k, Iterable<String> terimler) {
       }
       if (!tamam) continue;
       final son = k[i + p.length - 1], tp = p.last;
-      sonuc.add(_Bulunan(terim, i, p.length, tahmin, son.length > tp.length && son.startsWith(tp) ? son.substring(tp.length) : ''));
+      sonuc.add(_Bulunan(terim, i, p.length, tahmin, son.length > tp.length && son.startsWith(tp)
+          ? son.substring(tp.length)
+          : RegExp(r'(siz|suz)$').stringMatch(son) ?? '')); // "lütensiz": kök bozuk, ek sağlam
     }
   }
   sonuc.sort((a, b) => a.tahmin != b.tahmin
@@ -111,6 +114,13 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
       q.contains('icinde ne var') ||
       q.contains('icinde neler');
 
+  bool kelime(List<String> baslar) => k.any((w) => baslar.any(w.startsWith));
+
+  // "Bu ne çeşit çorba?", "neli?", "sütlü mü bitter mi?": içinde gıda adı geçse de ürünün ne olduğu soruluyor.
+  final varSorusu = k.any((w) => w == 'var' || w.startsWith('icer') || w.startsWith('icinde'));
+  final kimlik = RegExp(r'\b(ne|hangi) (tur|cesit|aroma)|\bneli\b|\bhangi (urun|yiyecek|yemek)').hasMatch(q) ||
+      (!varSorusu && k.where((w) => const {'mi', 'mu'}.contains(w)).length >= 2);
+
   // 1. Alerjen (Ek-1)
   final alerjenTerimleri = [for (final g in ek1Alerjenler) ...g.kelimeler];
   final alerjen = _terimleriBul(k, alerjenTerimleri);
@@ -120,20 +130,32 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
   // İkisi de varsa kesin eşleşen, o da eşitse uzun olan kazanır ("süt" alerjen; "şeker" besin).
   final alerjenSec = ilkA != null &&
       (ilkB == null || (ilkA.tahmin != ilkB.tahmin ? !ilkA.tahmin : ilkA.uzunluk >= ilkB.uzunluk));
-  // "Bu süt kaç litre?" alerjen sorusu değil: alerjen için "var mı / içeriyor mu / içinde / -siz" gerekir.
-  // Başka tür bulunamazsa yine alerjen cevabı verilir (aşağıda).
-  final varMi = k.any((w) => w == 'var' || w.startsWith('icer') || w.startsWith('icinde')) ||
-      (ilkA != null && ilkA.sonEk.isNotEmpty);
-  if (alerjenSec && varMi) return _alerjenCevabi(ilkA, satir);
-  if (ilkB != null && !istemek) return _besinCevabi(ilkB, d, emin);
+  // "Bu süt kaç litre?", "sütün tarihi ne?" alerjen sorusu değil: alerjen için "var mı / içeriyor mu /
+  // içinde" ya da "-siz / -li" eki gerekir.
+  final varMi = varSorusu || (ilkA != null && const {'siz', 'suz', 'li', 'lu'}.contains(ilkA.sonEk));
+  if (alerjenSec && varMi && !kimlik) return _alerjenCevabi(ilkA, satir);
+  // "Alerjen var mı?", "kuruyemişe hassasiyeti olan yiyebilir mi?": tek madde yoksa listedekilerin hepsi.
+  if (kelime(['alerj', 'hassas', 'intoleran'])) {
+    return alerjenSec && !ilkA.tahmin ? _alerjenCevabi(ilkA, satir) : _butunAlerjenler(satir);
+  }
 
   // 2. Alan kalıpları
-  bool kelime(List<String> baslar) => k.any((w) => baslar.any(w.startsWith));
   if (q.contains('son kullanma') || q.contains('ne zaman') || kelime(['tarih', 'skt', 'yenebilir', 'tuket', 'bozul', 'bayat'])) {
     final t = d('skt');
     return Cevap('skt', t.isEmpty ? 'Son kullanma tarihini okuyamadım.' : 'Son kullanma tarihi ${okunurTarih(t)}.${emin('skt')}');
   }
-  if (kelime(['fiyat', 'lira', 'para', 'ucret']) || k.contains('tl')) {
+  if (!kimlik && kelime(['pisir', 'pisiyor', 'pisme', 'mikrodalga', 'firin', 'hazirla', 'kaynat'])) {
+    return const Cevap('pisirme', 'Pişirme bilgisini henüz okuyamıyorum. Paketin arkasında yazıyor olabilir.');
+  }
+  if (!kimlik && kelime(['sodyum'])) {
+    // Etikette sodyum değil tuz yazar (Madde 35).
+    final v = d('tuz');
+    return Cevap('besin', v.isEmpty
+        ? 'Tuz miktarını okuyamadım.'
+        : 'Etikette sodyum yerine tuz yazar. Yüz gramında tuz ${okunurGramaj(v)}.${emin('tuz')}', terim: 'tuz');
+  }
+  if (ilkB != null && !istemek && !kimlik && !k.contains('nerede')) return _besinCevabi(ilkB, d, emin);
+  if (kelime(['fiyat', 'lira', 'para', 'ucret', 'kaca']) || k.contains('tl')) {
     final f = d('fiyat');
     return Cevap('fiyat', f.isEmpty ? 'Fiyatı okuyamadım.' : 'Fiyatı $f TL.${emin('fiyat')}');
   }
@@ -142,20 +164,21 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
     return Cevap('icindekiler',
         m.isEmpty ? 'İçindekileri okuyamadım.' : 'İçindekiler: ${m.map(kucukse).join(', ')}.');
   }
-  if (kelime(['gram', 'kilo', 'litre', 'agirl', 'net'])) {
+  if (kelime(['gram', 'kilo', 'litre', 'mililitre', 'agirl', 'net', 'boy'])) {
     final g = d('gramaj');
     return Cevap('gramaj', g.isEmpty ? 'Miktarını okuyamadım.' : 'Net miktarı ${okunurGramaj(g)}.${emin('gramaj')}');
   }
-  if (kelime(['marka', 'firma', 'uretici'])) {
+  if (!kimlik && kelime(['marka', 'firma', 'uret'])) {
     final m = d('marka');
     return Cevap('marka', m.isEmpty ? 'Markayı okuyamadım.' : 'Markası ${kucukse(m)}.');
   }
-  if (kelime(['adi', 'ismi']) || RegExp(r'\b(urun|bu) ne\b|\bne bu\b').hasMatch(q)) {
+  if (kimlik || kelime(['adi', 'ismi']) || RegExp(r'\b(urun|bu) ne\b|\bne bu\b|\bne oldugu').hasMatch(q)) {
     final a = d('urun_adi'), m = d('marka');
     if (a.isEmpty && m.isEmpty) return const Cevap('urun_adi', 'Ürünün adını okuyamadım.');
     return Cevap('urun_adi', '${_buyukBas([kucukse(m), kucukse(a)].where((s) => s.isNotEmpty).join(' '))}.');
   }
-  if (ilkA != null) return _alerjenCevabi(ilkA, satir);
+  // Yalnız gıda adı söylendi ("fındık?"): alerjen sorusu say. Uzun cümlede sayma ("bu hangi süt?").
+  if (ilkA != null && !ilkA.tahmin && k.length <= 2) return _alerjenCevabi(ilkA, satir);
   if (q.contains('ne kadar')) {
     return const Cevap('anlasilmadi',
         'Neyin ne kadar olduğunu anlayamadım. Örneğin fiyatı ne kadar ya da şeker ne kadar diye sorabilirsiniz.');
@@ -171,6 +194,29 @@ List<String> _malzemeler(Map<String, (String, bool)> satir) {
   return [for (final m in l.split(';')) if (m.trim().isNotEmpty) m.trim()];
 }
 
+/// Okunan malzemelerde Ek-1'den ne varsa hepsi.
+Cevap _butunAlerjenler(Map<String, (String, bool)> satir) {
+  final m = _malzemeler(satir);
+  if (m.isEmpty) return const Cevap('alerjen', 'İçindekiler listesini okuyamadım; alerjen olup olmadığını bilemiyorum.');
+  final bulunan = <String>[
+    for (final x in m)
+      if (ek1Alerjenler.any((g) => g.kelimeler.any((a) => _icerir(x, a)))) kucukse(x),
+  ];
+  const not = 'Ama listenin tamamını okumamış olabilirim, yalnız buna güvenmeyin.';
+  return Cevap('alerjen', bulunan.isEmpty
+      ? 'Okuduğum ${m.length} malzemede alerjen geçmiyor. $not'
+      : 'Alerjen olabilecek malzemeler: ${bulunan.join(', ')}. $not');
+}
+
+/// Malzemede arama: boşluksuz karşılaştırma ("yer fıstığı" = "yerfıstığı") ve kök ("fındığı").
+bool _icerir(String malzeme, String kelime) {
+  final mz = katla(malzeme).replaceAll(' ', ''), kz = katla(kelime).replaceAll(' ', '');
+  if (mz.contains(kz)) return true;
+  const sert = 'kcpt', yumusak = 'gcbd';
+  final i = sert.indexOf(kz[kz.length - 1]);
+  return i >= 0 && mz.contains(kz.substring(0, kz.length - 1) + yumusak[i]);
+}
+
 Cevap _alerjenCevabi(_Bulunan b, Map<String, (String, bool)> satir) {
   final grup = ek1Alerjenler.firstWhere((g) => g.kelimeler.contains(b.terim));
   final grupMu = grupAranir(grup, b.terim);
@@ -178,16 +224,7 @@ Cevap _alerjenCevabi(_Bulunan b, Map<String, (String, bool)> satir) {
   final sizMi = ['siz', 'suz'].contains(b.sonEk); // "glutensiz mi", "sütsüz mü"
   final on = b.tahmin ? '${_buyukBas(b.terim)} diye anladım. ' : '';
   final m = _malzemeler(satir);
-  // İçindekilerde arama: boşluksuz karşılaştırma ("yer fıstığı" = "yerfıstığı") ve kök ("fındığı").
-  bool icerir(String malzeme, String kelime) {
-    final mz = katla(malzeme).replaceAll(' ', ''), kz = katla(kelime).replaceAll(' ', '');
-    if (mz.contains(kz)) return true;
-    const sert = 'kcpt', yumusak = 'gcbd';
-    final i = sert.indexOf(kz[kz.length - 1]);
-    return i >= 0 && mz.contains(kz.substring(0, kz.length - 1) + yumusak[i]);
-  }
-
-  final bulunan = [for (final x in m) if (aranan.any((a) => icerir(x, a))) kucukse(x)];
+  final bulunan = [for (final x in m) if (aranan.any((a) => _icerir(x, a))) kucukse(x)];
   final adda = katla(satir['urun_adi']?.$1 ?? '');
   final adSiz = sizMi && adda.replaceAll(' ', '').contains('${katla(b.terim).replaceAll(' ', '')}${b.sonEk}');
   // Ayrı türlü grupta (gluten, sert kabuklu) grup adı, yoksa sorulan kelime söylenir ("laktoz").
