@@ -25,6 +25,31 @@ class UrunKaydi {
   }
 }
 
+/// Ürünün kullanılabileceği son gün; "03/2027" ayın son günüdür. Okunamayan biçimde null.
+DateTime? sktSonGun(String skt) {
+  final p = [for (final x in skt.trim().split(RegExp(r'[/.\-]'))) int.tryParse(x)];
+  if (p.contains(null) || p.length < 2 || p.length > 3) return null;
+  final yil = p.last! < 100 ? 2000 + p.last! : p.last!, ay = p[p.length - 2]!;
+  if (ay < 1 || ay > 12) return null;
+  final ayinSonu = DateTime(yil, ay + 1, 0);
+  if (p.length == 2) return ayinSonu;
+  final gun = p.first!;
+  return gun < 1 || gun > ayinSonu.day ? null : DateTime(yil, ay, gun);
+}
+
+/// Listede uyarı: tarihi geçmiş ya da en çok [yakin] gün kalmış ürün; değilse null.
+String? sktDurumu(String skt, DateTime simdi, {int yakin = 30}) {
+  final son = sktSonGun(skt);
+  if (son == null) return null;
+  // UTC: yaz saati geçişinde gün farkı bir eksik çıkmasın.
+  final kalan = DateTime.utc(son.year, son.month, son.day)
+      .difference(DateTime.utc(simdi.year, simdi.month, simdi.day))
+      .inDays;
+  if (kalan < 0) return 'Tarihi geçmiş';
+  if (kalan == 0) return 'Bugün son gün';
+  return kalan <= yakin ? '$kalan gün kaldı' : null;
+}
+
 /// Noktalı virgüllü CSV (tırnaklı alan, "" kaçışı, tırnak içinde satır sonu).
 List<List<String>> csvCoz(String metin) {
   if (metin.startsWith('﻿')) metin = metin.substring(1);

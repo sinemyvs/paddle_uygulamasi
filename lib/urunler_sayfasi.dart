@@ -4,17 +4,21 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'alan_cikar.dart';
+import 'gorunum.dart';
 import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
 import 'soru/soru_cevap.dart';
 import 'stt/soru_dugmesi.dart';
 import 'urun_kayitlari.dart';
+import 'yardim_sayfasi.dart' show SusturDugmesi;
 
 class UrunlerSayfasi extends StatefulWidget {
-  const UrunlerSayfasi({super.key});
+  final Directory? klasor; // verilmezse uygulamanın kayıt klasörü
+  const UrunlerSayfasi({super.key, this.klasor});
 
   @override
   State<UrunlerSayfasi> createState() => _UrunlerSayfasiState();
@@ -23,11 +27,18 @@ class UrunlerSayfasi extends StatefulWidget {
 class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
   Directory? _klasor;
   List<UrunKaydi> _kayitlar = [];
+  String _aranan = '';
+  bool _tariheGore = false;
 
   @override
   void initState() {
     super.initState();
-    _yukle();
+    _klasor = widget.klasor;
+    if (_klasor != null) {
+      _kayitlar = kayitlariOku(_klasor!);
+    } else {
+      _yukle();
+    }
   }
 
   Future<void> _yukle() async {
@@ -40,10 +51,33 @@ class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
     });
   }
 
+  List<UrunKaydi> get _gorunen {
+    final kelimeler = katla(_aranan).split(' ');
+    final l = [
+      for (final k in _kayitlar)
+        if (kelimeler.every(katla(['urun_adi', 'marka', 'gramaj', 'icindekiler', 'icindekiler_ilk5']
+            .map((a) => k.deger[a] ?? '')
+            .join(' ')).contains)) k,
+    ];
+    if (_tariheGore) {
+      final uzak = DateTime(9999); // tarihi okunamayanlar sona
+      l.sort((a, b) =>
+          (sktSonGun(a.deger['skt'] ?? '') ?? uzak).compareTo(sktSonGun(b.deger['skt'] ?? '') ?? uzak));
+    }
+    return l;
+  }
+
+  Future<void> _ac(UrunKaydi k) async {
+    final silindi = await Navigator.push<bool>(
+        context, MaterialPageRoute(builder: (_) => UrunAyrintiSayfasi(kayit: k, klasor: _klasor!)));
+    if (silindi == true) _yukle();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = _gorunen;
     return Scaffold(
-      appBar: AppBar(title: Text('Ürünlerim (${_kayitlar.length})')),
+      appBar: AppBar(title: Text('Ürünlerim (${_kayitlar.length})'), actions: const [SusturDugmesi()]),
       body: _klasor == null
           ? const Center(child: CircularProgressIndicator())
           : _kayitlar.isEmpty
@@ -54,49 +88,92 @@ class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
                         textAlign: TextAlign.center, style: TextStyle(fontSize: 18)),
                   ),
                 )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(8),
-                  itemCount: _kayitlar.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 6),
-                  itemBuilder: (context, i) => _satir(_kayitlar[i]),
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  children: [
+                    TextField(
+                      decoration: InputDecoration(
+                        labelText: 'Ürün ara',
+                        hintText: 'Ad, marka ya da malzeme',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      onChanged: (v) => setState(() => _aranan = v),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 8, children: [
+                      ChoiceChip(
+                        label: const Text('En yeni'),
+                        selected: !_tariheGore,
+                        onSelected: (_) => setState(() => _tariheGore = false),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Tarihi en yakın'),
+                        selected: _tariheGore,
+                        onSelected: (_) => setState(() => _tariheGore = true),
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+                    if (l.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text('Aramanıza uyan ürün yok.', textAlign: TextAlign.center, style: TextStyle(fontSize: 18)),
+                      ),
+                    for (final k in l)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: UrunKarti(kayit: k, klasor: _klasor!, dokun: () => _ac(k)),
+                      ),
+                  ],
                 ),
     );
   }
+}
 
-  Widget _satir(UrunKaydi k) {
-    final foto = k.fotolar.isEmpty ? null : File('${_klasor!.path}/${k.fotolar.first}');
+/// Listedeki ürün: fotoğraf, ad, tarih, fiyat. VoiceOver özeti okur; "Özeti oku" ek eylem olarak da var.
+class UrunKarti extends StatelessWidget {
+  final UrunKaydi kayit;
+  final Directory klasor;
+  final VoidCallback dokun;
+  const UrunKarti({super.key, required this.kayit, required this.klasor, required this.dokun});
+
+  @override
+  Widget build(BuildContext context) {
+    final k = kayit;
+    final renk = Theme.of(context).colorScheme;
+    final foto = k.fotolar.isEmpty ? null : File('${klasor.path}/${k.fotolar.first}');
     final skt = k.deger['skt'] ?? '';
     final fiyat = k.deger['fiyat'] ?? '';
+    final durum = sktDurumu(skt, DateTime.now());
     final alt = [
       if (skt.isNotEmpty) 'SKT $skt',
       if (fiyat.isNotEmpty) '$fiyat TL',
-      if (k.zaman != null) _tarih(k.zaman!),
     ].join('  ·  ');
+    void oku() => _seslendir(context, ozetCumlesi(k.satir));
     return Semantics(
-      label: ozetCumlesi(k.satir),
+      label: '${durum == null ? '' : '$durum. '}${ozetCumlesi(k.satir)}',
       button: true,
+      onTap: dokun,
+      customSemanticsActions: {const CustomSemanticsAction(label: 'Özeti oku'): oku},
       excludeSemantics: true,
       child: Card(
-        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () async {
-            final silindi = await Navigator.push<bool>(
-                context, MaterialPageRoute(builder: (_) => UrunAyrintiSayfasi(kayit: k, klasor: _klasor!)));
-            if (silindi == true) _yukle();
-          },
+          onTap: dokun,
           child: Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             child: Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 64,
-                    height: 64,
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox.square(
+                    dimension: 68,
                     child: foto != null && foto.existsSync()
-                        ? Image.file(foto, fit: BoxFit.cover, cacheWidth: 160)
-                        : Container(color: Colors.grey.shade200, child: const Icon(Icons.inventory_2_outlined)),
+                        ? Image.file(foto, fit: BoxFit.cover, cacheWidth: 200)
+                        : ColoredBox(
+                            color: renk.primaryContainer,
+                            child: Icon(Icons.inventory_2_outlined, color: renk.onPrimaryContainer)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -104,23 +181,41 @@ class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(k.baslik, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                          maxLines: 2, overflow: TextOverflow.ellipsis),
-                      if (alt.isNotEmpty) Text(alt, style: TextStyle(color: Colors.grey.shade700)),
+                      Text(k.baslik,
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
+                      if (alt.isNotEmpty) Text(alt, style: TextStyle(color: renk.onSurfaceVariant)),
+                      if (durum != null)
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: durum == 'Tarihi geçmiş' ? const Color(0xFFFFC2C2) : const Color(0xFFFFE08A),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(durum,
+                              style: const TextStyle(color: Renk.yazi, fontWeight: FontWeight.w600)),
+                        ),
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Özeti oku',
-                  icon: const Icon(Icons.volume_up),
-                  onPressed: () => SesServisi.ornek.oku(ozetCumlesi(k.satir)),
-                ),
+                IconButton(tooltip: 'Özeti oku', icon: Icon(Icons.volume_up, color: renk.primary), onPressed: oku),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+}
+
+Future<void> _seslendir(BuildContext context, String metin) async {
+  final m = ScaffoldMessenger.of(context);
+  try {
+    await SesServisi.ornek.oku(metin);
+  } catch (e) {
+    m.showSnackBar(SnackBar(content: Text('Seslendirilemedi: $e')));
   }
 }
 
@@ -134,25 +229,7 @@ class UrunAyrintiSayfasi extends StatelessWidget {
 
   Widget _alan(String a) {
     final (deger, kesin) = kayit.satir[a]!;
-    return Semantics(
-      label: '${alanEtiketi[a]}: ${deger.isEmpty ? 'okunamadı' : deger}',
-      excludeSemantics: true,
-      child: Container(
-        margin: const EdgeInsets.only(top: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: deger.isEmpty ? Colors.grey.shade200 : (kesin ? Colors.green.shade50 : Colors.amber.shade50),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: 120, child: Text(alanEtiketi[a]!, style: const TextStyle(fontWeight: FontWeight.w600))),
-            Expanded(child: Text(deger.isEmpty ? '—' : deger)),
-          ],
-        ),
-      ),
-    );
+    return AlanSatiri(alan: a, deger: deger, kesin: kesin);
   }
 
   Future<void> _sil(BuildContext context) async {
@@ -182,7 +259,10 @@ class UrunAyrintiSayfasi extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(kayit.baslik, overflow: TextOverflow.ellipsis),
-        actions: [IconButton(tooltip: 'Sil', icon: const Icon(Icons.delete_outline), onPressed: () => _sil(context))],
+        actions: [
+          const SusturDugmesi(),
+          IconButton(tooltip: 'Sil', icon: const Icon(Icons.delete_outline), onPressed: () => _sil(context)),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(12),
@@ -192,18 +272,20 @@ class UrunAyrintiSayfasi extends StatelessWidget {
             builder: (context, mesgul, _) => Row(
               children: [
                 Expanded(
-                  child: FilledButton.icon(
-                    icon: const Icon(Icons.volume_up),
-                    label: const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('Özeti oku')),
-                    onPressed: mesgul ? null : () => ses.oku(ozetCumlesi(kayit.satir)),
+                  child: RenkliDugme(
+                    simge: Icons.volume_up,
+                    yazi: 'Özeti oku',
+                    renkler: Renk.dinle,
+                    dokun: mesgul ? null : () => _seslendir(context, ozetCumlesi(kayit.satir)),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.list_alt),
-                    label: const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('Ayrıntıları oku')),
-                    onPressed: mesgul ? null : () => ses.oku(ayrintiCumlesi(kayit.satir)),
+                  child: RenkliDugme(
+                    simge: Icons.list_alt,
+                    yazi: 'Ayrıntıyı oku',
+                    renkler: Renk.oku,
+                    dokun: mesgul ? null : () => _seslendir(context, ayrintiCumlesi(kayit.satir)),
                   ),
                 ),
               ],
@@ -212,17 +294,12 @@ class UrunAyrintiSayfasi extends StatelessWidget {
           const SizedBox(height: 8),
           SoruDugmesi(cevapVer: (s) => cevapla(s, kayit.satir).metin),
           const SizedBox(height: 8),
-          for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5']) _alan(a),
-          const Padding(
-            padding: EdgeInsets.only(top: 14, bottom: 2),
-            child: Text('Besin değerleri (100 g / 100 ml)', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
+          for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat']) _alan(a),
+          _alan((kayit.deger['icindekiler'] ?? '').isEmpty ? 'icindekiler_ilk5' : 'icindekiler'),
+          const Baslik('Besin değerleri (100 g / 100 ml)'),
           for (final a in ['kalori', ...besinAlanlari]) _alan(a),
           if (fotolar.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.only(top: 14, bottom: 6),
-              child: Text('Fotoğraflar', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
+            const Baslik('Fotoğraflar'),
             for (final f in fotolar)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -235,7 +312,7 @@ class UrunAyrintiSayfasi extends StatelessWidget {
           if (kayit.zaman != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('Kaydedildi: ${_tarih(kayit.zaman!)}', style: TextStyle(color: Colors.grey.shade700)),
+              child: Text('Kaydedildi: ${_tarih(kayit.zaman!)}', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
         ],
       ),

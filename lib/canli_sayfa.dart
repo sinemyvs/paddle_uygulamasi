@@ -13,15 +13,16 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import 'alan_cikar.dart';
+import 'ayarlar.dart';
+import 'gonder.dart';
+import 'gorunum.dart';
 import 'ocr/paddle_ocr.dart';
 import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
@@ -61,7 +62,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
   };
   // Yakınlaştırma: iPhone 15 ana kamerası ~15-20 cm'den yakına odaklanamıyor (makro yok). Ürünü
   // 25-30 cm'de tutup 2x yakınlaştırmak, yaklaşıp bulanık görüntü almaktan iyi (iPhone denemesi).
-  double _zoom = 2.0;
+  double _zoom = Ayarlar.ornek.yakinlik;
+  bool _isik = false; // el feneri (loş rafta); kamera yeniden açılınca söner
   double _zoomMin = 1.0, _zoomMax = 1.0;
   bool _cerceveAcik = false;
   bool _metinGoster = false;
@@ -100,13 +102,11 @@ class _CanliSayfaState extends State<CanliSayfa> {
   String _sonOzet = '';
   Map<String, (String, bool)>? _sonKayit; // son kaydedilen ürün (kayıttan hemen sonra sorulan soru için)
 
-  // Okurken sesli yönlendirme (yonlendirme.dart). Kapatılınca dosyayla hatırlanır.
+  // Okurken sesli yönlendirme (yonlendirme.dart). Ayarlardan ya da menüden kapatılır.
   final Yonlendirme _yon = Yonlendirme();
-  bool _yonAcik = true;
-  File get _yonKapaliDosyasi => File('${_klasor!.path}/yonlendirme_kapali.txt');
 
   /// Geliştirici görünümü: model/çözünürlük seçimi ve kare süresi çubuğu (ölçüm için). Varsayılan kapalı.
-  bool _gelistirici = false;
+  bool get _gelistirici => Ayarlar.ornek.gelistirici;
 
   @override
   void initState() {
@@ -118,7 +118,6 @@ class _CanliSayfaState extends State<CanliSayfa> {
     try {
       await markaListesiniYukle();
       _klasor = await getApplicationDocumentsDirectory();
-      _yonAcik = !_yonKapaliDosyasi.existsSync();
       _log = File('${_klasor!.path}/canli_log.jsonl').openWrite(mode: FileMode.append);
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
       await _kamerayiAc();
@@ -128,7 +127,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
   }
 
   void _yonlendir(List<Satir> satirlar, int genislik) {
-    if (!mounted || !_yonAcik || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (!mounted || !Ayarlar.ornek.yonlendirme || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final musait = !SoruServisi.ornek.dinliyor.value && !_ses.hazirlaniyor.value && !_ses.caliyor;
     final r = _yon.kare(DateTime.now().millisecondsSinceEpoch, KareOzeti.satirlardan(satirlar, genislik), _satir,
         konusabilir: musait);
@@ -144,16 +143,22 @@ class _CanliSayfaState extends State<CanliSayfa> {
     _oku(soz.metin, sakla: true);
   }
 
-  void _yonlendirmeyiDegistir() {
-    _yonAcik = !_yonAcik;
-    _yon.sifirla();
+  Future<void> _isigiDegistir() async {
+    final yeni = !_isik;
     try {
-      if (_yonAcik) {
-        if (_yonKapaliDosyasi.existsSync()) _yonKapaliDosyasi.deleteSync();
-      } else {
-        _yonKapaliDosyasi.writeAsStringSync('');
+      await _kamera?.setFlashMode(yeni ? FlashMode.torch : FlashMode.off);
+      if (mounted) setState(() => _isik = yeni);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Işık açılamadı.')));
       }
-    } catch (_) {} // hatırlanamazsa yalnız bu açılışta geçerli
+    }
+  }
+
+  /// Dinle: o ana kadar okunanlar; yeni üründen henüz bir şey okunmadıysa son kaydedilen ürün.
+  String get _dinlenecek {
+    if (_satir.values.every((v) => v.$1.isEmpty)) return _sonOzet;
+    return ozetCumlesi(_satir);
   }
 
   /// Canlıda sorulan soru o ana kadar okunanlardan cevaplanır. Yeni ürün için henüz hiçbir şey okunmadıysa
@@ -187,7 +192,10 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   Future<void> _kamerayiAc() async {
     final eski = _kamera;
-    setState(() => _kamera = null);
+    setState(() {
+      _kamera = null;
+      _isik = false;
+    });
     if (eski != null) {
       await eski.stopImageStream().catchError((_) {});
       await eski.dispose();
@@ -357,7 +365,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _sonOzet = ozetCumlesi(_sonKayit!);
     });
     await _tabloyuKaydet(biten, kanit);
-    await _oku(_sonOzet);
+    if (Ayarlar.ornek.kayittaOku) await _oku(_sonOzet);
   }
 
   /// Ürünün satırını urun_tablosu.csv'ye ekler, kanıt karelerini JPG kaydeder.
@@ -454,35 +462,17 @@ class _CanliSayfaState extends State<CanliSayfa> {
     );
   }
 
-  /// Kayıt klasöründeki bütün dosyaları (canli_log.jsonl, urun_tablosu.csv, fotoğraflar) tek zip yapıp
-  /// paylaşım ekranını açar (AirDrop, Dosyalar, e-posta, WhatsApp...). Bilgisayara kabloyla aktarma
-  /// uğraşını kaldırmak için (market denemesi, 7 Aralık 2026).
   Future<void> _gonder() async {
     final klasor = _klasor;
     if (klasor == null || _gonderiliyor) return;
     setState(() => _gonderiliyor = true);
-    final kutu = context.findRenderObject() as RenderBox?;
     try {
       await _log?.flush();
-      final arsiv = Archive();
-      for (final f in klasor.listSync().whereType<File>()) {
-        final ad = f.uri.pathSegments.last;
-        if (ad.endsWith('.zip')) continue;
-        arsiv.addFile(ArchiveFile.bytes(ad, await f.readAsBytes()));
+      if (!mounted) return;
+      final oldu = await dosyalariGonder(context, klasor);
+      if (!oldu && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gönderilecek dosya yok.')));
       }
-      if (arsiv.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Gönderilecek dosya yok.')));
-        }
-        return;
-      }
-      final zaman = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
-      final zip = File('${(await getTemporaryDirectory()).path}/paddle_ocr_$zaman.zip');
-      await zip.writeAsBytes(ZipEncoder().encode(arsiv));
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(zip.path)],
-        sharePositionOrigin: kutu == null ? null : kutu.localToGlobal(Offset.zero) & const Size(1, 1),
-      ));
     } catch (e) {
       if (mounted) setState(() => _hata = 'Gönderilemedi: $e');
     } finally {
@@ -523,40 +513,27 @@ class _CanliSayfaState extends State<CanliSayfa> {
     },
   );
 
-  Widget _alanSatiri(String a) => Container(
-    margin: const EdgeInsets.only(top: 4),
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-    decoration: BoxDecoration(
-      color: _satir[a]!.$1.isEmpty
-          ? Colors.grey.shade200
-          : (_satir[a]!.$2 ? Colors.green.shade100 : Colors.amber.shade50),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 120,
-          child: Text(alanEtiketi[a]!, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ),
-        Expanded(child: Text(_satir[a]!.$1.isEmpty ? '—' : _satir[a]!.$1)),
-        if (_satir[a]!.$2 && _satir[a]!.$1.isNotEmpty) const Icon(Icons.check, size: 18, color: Colors.green),
-      ],
-    ),
-  );
+  Widget _alanSatiri(String a) => AlanSatiri(alan: a, deger: _satir[a]!.$1, kesin: _satir[a]!.$2);
 
-  Widget _tabloGorunumu() => ListView(
-    padding: const EdgeInsets.all(8),
-    children: [
-      Text('Ürün tablosu  (${_tablo.kareSayisi} kare)', style: const TextStyle(fontWeight: FontWeight.bold)),
-      for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5']) _alanSatiri(a),
-      const Padding(
-        padding: EdgeInsets.only(top: 12),
-        child: Text('Besin değerleri (100 g / 100 ml)', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      for (final a in ['kalori', ...besinAlanlari]) _alanSatiri(a),
-    ],
-  );
+  Widget _tabloGorunumu() {
+    const ana = ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', 'icindekiler_ilk5'];
+    final okunan = ana.where((a) => _satir[a]!.$1.isNotEmpty).length;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      children: [
+        Text('$okunan / ${ana.length} bilgi okundu',
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        ExcludeSemantics(
+          child: LinearProgressIndicator(
+              value: okunan / ana.length, minHeight: 8, borderRadius: BorderRadius.circular(4)),
+        ),
+        for (final a in ana) _alanSatiri(a),
+        const Baslik('Besin değerleri (100 g / 100 ml)'),
+        for (final a in ['kalori', ...besinAlanlari]) _alanSatiri(a),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -566,9 +543,14 @@ class _CanliSayfaState extends State<CanliSayfa> {
         title: const Text('Ürün oku'),
         actions: [
           IconButton(
+            tooltip: _isik ? 'Işığı kapat' : 'Işığı aç',
+            icon: Icon(_isik ? Icons.flashlight_on : Icons.flashlight_off),
+            onPressed: k == null ? null : _isigiDegistir,
+          ),
+          IconButton(
             tooltip: 'Ürünlerim',
             icon: const Icon(Icons.inventory_2_outlined),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const UrunlerSayfasi())),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => UrunlerSayfasi(klasor: _klasor))),
           ),
           if (_gonderiliyor)
             const Padding(
@@ -584,9 +566,10 @@ class _CanliSayfaState extends State<CanliSayfa> {
                 case 'metin':
                   _metinGoster = !_metinGoster;
                 case 'yonlendirme':
-                  _yonlendirmeyiDegistir();
+                  Ayarlar.ornek.degistir((a) => a.yonlendirme = !a.yonlendirme);
+                  _yon.sifirla();
                 case 'gelistirici':
-                  _gelistirici = !_gelistirici;
+                  Ayarlar.ornek.degistir((a) => a.gelistirici = !a.gelistirici);
                 case 'cerceve':
                   _cerceveAcik = !_cerceveAcik;
                   _sureler.clear();
@@ -597,7 +580,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'gonder', child: Text('Dosyaları gönder (zip)')),
               PopupMenuItem(value: 'metin', child: Text(_metinGoster ? 'Tabloyu göster' : 'Okunan metni göster')),
-              CheckedPopupMenuItem(value: 'yonlendirme', checked: _yonAcik, child: const Text('Sesli yönlendirme')),
+              CheckedPopupMenuItem(value: 'yonlendirme', checked: Ayarlar.ornek.yonlendirme, child: const Text('Sesli yönlendirme')),
               CheckedPopupMenuItem(value: 'gelistirici', checked: _gelistirici, child: const Text('Geliştirici görünümü')),
               if (_gelistirici) ...[
                 CheckedPopupMenuItem(value: 'cerceve', checked: _cerceveAcik, child: const Text('Çerçeve (hız denemesi)')),
@@ -693,19 +676,19 @@ class _CanliSayfaState extends State<CanliSayfa> {
           if (_gelistirici)
           Container(
             width: double.infinity,
-            color: _sonMs > sinirMs ? Colors.red.shade100 : Colors.green.shade100,
+            color: _sonMs > sinirMs ? Colors.red.shade800 : Colors.green.shade800,
             padding: const EdgeInsets.all(6),
             child: Text(
               'Son kare: $_sonMs ms, netlik $_sonNetlik   |   ${_ozet()}${_hata.isEmpty ? '' : '\n$_hata'}',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
             ),
           )
           else if (_hata.isNotEmpty)
             Container(
               width: double.infinity,
-              color: Colors.red.shade100,
+              color: Colors.red.shade800,
               padding: const EdgeInsets.all(6),
-              child: Text(_hata, style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(_hata, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
             ),
           Expanded(
             flex: 3,
@@ -726,28 +709,21 @@ class _CanliSayfaState extends State<CanliSayfa> {
               Row(
                 children: [
                   Expanded(
-                    child: FilledButton.icon(
-                      icon: const Icon(Icons.save_alt, size: 28),
-                      label: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text('Kaydet / Yeni ürün', style: TextStyle(fontSize: 20)),
-                      ),
-                      onPressed: _kaydet,
-                    ),
+                    flex: 3,
+                    child: RenkliDugme(
+                        simge: Icons.save_alt, yazi: 'Kaydet', renkler: Renk.yardim, dokun: _kaydet),
                   ),
                   const SizedBox(width: 8),
-                  // Son kaydedilen ürünün özetini yeniden okur.
-                  Semantics(
-                    label: 'Son ürünü sesli oku',
-                    button: true,
+                  Expanded(
+                    flex: 2,
                     child: ValueListenableBuilder<bool>(
                       valueListenable: _ses.hazirlaniyor,
-                      builder: (context, mesgul, _) => FilledButton.tonal(
-                        style: FilledButton.styleFrom(padding: const EdgeInsets.all(14)),
-                        onPressed: _sonOzet.isEmpty || mesgul ? null : () => _oku(_sonOzet),
-                        child: mesgul
-                            ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3))
-                            : const Icon(Icons.volume_up, size: 28),
+                      builder: (context, mesgul, _) => RenkliDugme(
+                        simge: Icons.volume_up,
+                        yazi: 'Dinle',
+                        renkler: Renk.dinle,
+                        mesgul: mesgul,
+                        dokun: mesgul || _dinlenecek.isEmpty ? null : () => _oku(_dinlenecek),
                       ),
                     ),
                   ),

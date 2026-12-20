@@ -1,0 +1,197 @@
+// Uygulamanın ortak görünümü: renkler, tema, büyük renkli düğme, alan satırı.
+// Pastel zemin üzerine koyu yazı: en az 7:1 kontrast (WCAG AAA; test/arayuz_test.dart denetler).
+import 'package:flutter/material.dart';
+
+import 'alan_cikar.dart';
+
+abstract final class Renk {
+  static const oku = [Color(0xFFB5EAD7), Color(0xFFBFDDF8)];
+  static const sor = [Color(0xFFDCCBFA), Color(0xFFFBCFE3)];
+  static const urunler = [Color(0xFFFFE0B5), Color(0xFFFFC9BD)];
+  static const dinle = [Color(0xFFC3DCFB), Color(0xFFD5D0FA)];
+  static const yardim = [Color(0xFFCDEFC4), Color(0xFFB5EAD7)];
+  static const yazi = Color(0xFF26224A); // pastel zemindeki koyu yazı
+  static const dinliyor = [Color(0xFFB91C1C), Color(0xFFB91C1C)]; // mikrofon açık: bilerek güçlü, beyaz yazılı
+  static const hepsi = [oku, sor, urunler, dinle, yardim];
+}
+
+ThemeData temaYap(Brightness b) {
+  final r = ColorScheme.fromSeed(seedColor: const Color(0xFF4338CA), brightness: b);
+  final koyu = b == Brightness.dark;
+  return ThemeData(
+    colorScheme: r,
+    scaffoldBackgroundColor: koyu ? const Color(0xFF101223) : const Color(0xFFFBFAFF),
+    appBarTheme: AppBarTheme(
+      backgroundColor: koyu ? const Color(0xFF1E1B4B) : const Color(0xFFDDD8FB),
+      foregroundColor: koyu ? Colors.white : Renk.yazi,
+      titleTextStyle: ThemeData(brightness: b).textTheme.titleLarge!
+          .copyWith(fontSize: 22, fontWeight: FontWeight.w700, color: koyu ? Colors.white : Renk.yazi),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: koyu ? const Color(0xFF1D2036) : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: r.outlineVariant),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    ),
+  );
+}
+
+/// Renk geçişli büyük düğme. VoiceOver tek öğe olarak "yazı. açıklama, düğme" okur.
+class RenkliDugme extends StatelessWidget {
+  final IconData simge;
+  final String yazi;
+  final String? aciklama;
+  final List<Color> renkler;
+  final VoidCallback? dokun;
+  final bool buyuk;
+  final bool mesgul;
+  const RenkliDugme({
+    super.key,
+    required this.simge,
+    required this.yazi,
+    required this.renkler,
+    required this.dokun,
+    this.aciklama,
+    this.buyuk = false,
+    this.mesgul = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final acik = dokun != null;
+    final r = Theme.of(context).colorScheme;
+    final yaziRengi = !acik
+        ? r.onSurfaceVariant
+        : renkler == Renk.dinliyor
+            ? Colors.white
+            : Renk.yazi;
+    final baslik = Text(yazi,
+        style: TextStyle(fontSize: buyuk ? 28 : 17, fontWeight: FontWeight.w700, color: yaziRengi));
+    return Semantics(
+      button: true,
+      enabled: acik,
+      label: aciklama == null ? yazi : '$yazi. $aciklama',
+      onTap: dokun,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(buyuk ? 28 : 18),
+            color: acik ? null : r.surfaceContainerHighest,
+            gradient: acik
+                ? LinearGradient(colors: renkler, begin: Alignment.topLeft, end: Alignment.bottomRight)
+                : null,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(buyuk ? 28 : 18),
+            onTap: dokun,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: buyuk ? 24 : 14, vertical: buyuk ? 30 : 14),
+              child: Row(
+                children: [
+                  if (mesgul)
+                    SizedBox.square(
+                        dimension: buyuk ? 52 : 28,
+                        child: CircularProgressIndicator(strokeWidth: 3, color: yaziRengi))
+                  else
+                    Icon(simge, size: buyuk ? 52 : 28, color: yaziRengi),
+                  SizedBox(width: buyuk ? 20 : 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Tek kelime büyük yazıda ortadan bölünmesin: sığmazsa küçülür.
+                        if (yazi.contains(' ')) baslik else FittedBox(fit: BoxFit.scaleDown, child: baslik),
+                        if (aciklama != null)
+                          Text(aciklama!, style: TextStyle(fontSize: buyuk ? 16 : 14, color: yaziRengi)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bölüm başlığı (VoiceOver'da başlıktan başlığa atlanabilir).
+class Baslik extends StatelessWidget {
+  final String yazi;
+  const Baslik(this.yazi, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+        child: Semantics(
+          header: true,
+          child: Text(yazi,
+              style: TextStyle(
+                  fontSize: 18, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
+        ),
+      );
+}
+
+/// Ürün tablosunun bir satırı: yeşil kesin, sarı tek karede okundu, gri okunamadı.
+class AlanSatiri extends StatelessWidget {
+  final String alan;
+  final String deger;
+  final bool kesin;
+  const AlanSatiri({super.key, required this.alan, required this.deger, required this.kesin});
+
+  static const _simge = {
+    'urun_adi': Icons.label_outline,
+    'marka': Icons.storefront_outlined,
+    'gramaj': Icons.scale_outlined,
+    'skt': Icons.event_outlined,
+    'fiyat': Icons.sell_outlined,
+    'icindekiler': Icons.list_alt,
+    'icindekiler_ilk5': Icons.list_alt,
+    'kalori': Icons.local_fire_department_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final koyu = Theme.of(context).brightness == Brightness.dark;
+    final bos = deger.isEmpty;
+    final zemin = bos
+        ? (koyu ? const Color(0xFF262A40) : const Color(0xFFE9E9F2))
+        : kesin
+            ? (koyu ? const Color(0xFF14432A) : const Color(0xFFD1FAE5))
+            : (koyu ? const Color(0xFF4A3508) : const Color(0xFFFEF3C7));
+    final yazi = koyu ? Colors.white : const Color(0xFF1B1B2F);
+    final ad = alanEtiketi[alan]!;
+    return Semantics(
+      label: '${ad.trim()}: ${bos ? 'okunamadı' : deger}${bos || kesin ? '' : ', emin değilim'}',
+      excludeSemantics: true,
+      child: Container(
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: zemin, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(_simge[alan] ?? Icons.restaurant_outlined, size: 20, color: yazi),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: Text(ad, style: TextStyle(fontWeight: FontWeight.w600, color: yazi))),
+            const SizedBox(width: 8),
+            Expanded(flex: 3, child: Text(bos ? '—' : deger, style: TextStyle(color: yazi))),
+            if (!bos) Icon(kesin ? Icons.check_circle : Icons.help_outline, size: 18, color: yazi),
+          ],
+        ),
+      ),
+    );
+  }
+}

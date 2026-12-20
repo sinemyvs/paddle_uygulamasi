@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
+import '../ayarlar.dart';
 import 'antalia_ses.dart';
 import 'ses_hesap.dart';
 
@@ -67,7 +68,10 @@ class SesServisi {
       _calar = c;
       await eski?.dispose();
       hazirlaniyor.value = false;
-      if (istek == _istek) await c.play();
+      if (istek == _istek) {
+        await c.setPlaybackSpeed(Ayarlar.ornek.hiz);
+        await c.play();
+      }
     } finally {
       hazirlaniyor.value = false;
     }

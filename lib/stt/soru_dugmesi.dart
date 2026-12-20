@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../gorunum.dart';
 import '../ses/ses_servisi.dart';
 import 'konusma_bekcisi.dart';
 import 'soru_servisi.dart';
@@ -75,15 +76,12 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
       builder: (context, dinliyor, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilledButton.icon(
-            style: dinliyor ? FilledButton.styleFrom(backgroundColor: Colors.red.shade700) : null,
-            icon: Icon(dinliyor ? Icons.stop : Icons.mic),
-            label: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text(_anliyor ? 'Anlıyorum…' : (dinliyor ? 'Dinliyorum, sorunuzu söyleyin' : 'Soru sor'),
-                  style: const TextStyle(fontSize: 18)),
-            ),
-            onPressed: _anliyor ? null : _dokun,
+          RenkliDugme(
+            simge: dinliyor ? Icons.stop : Icons.mic,
+            yazi: _anliyor ? 'Anlıyorum…' : (dinliyor ? 'Dinliyorum, sorunuzu söyleyin' : 'Soru sor'),
+            renkler: dinliyor ? Renk.dinliyor : Renk.sor,
+            mesgul: _anliyor,
+            dokun: _anliyor ? null : _dokun,
           ),
           ValueListenableBuilder<String>(
             valueListenable: _soru.canliMetin,
@@ -92,7 +90,7 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
                 : Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(_hata ?? 'Anlaşılan: $metin${_cevap == null ? '' : '\n$_cevap'}',
-                        style: TextStyle(fontSize: 16, color: _hata != null ? Colors.red.shade700 : null)),
+                        style: TextStyle(fontSize: 16, color: _hata != null ? Theme.of(context).colorScheme.error : null)),
                   ),
           ),
         ],
