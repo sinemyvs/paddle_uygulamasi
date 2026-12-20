@@ -1,0 +1,4 @@
+karar_int8.0.bin + karar_int8.1.bin = ufakzeka-karar (ufak AI, Apache-2.0), değiştirilmiş hali.
+Kaynak: https://huggingface.co/ufakai/ufakzeka-karar  Makale: https://arxiv.org/abs/2610.06744
+Değişiklikler: son 4 katman, son norm ve puan katmanı market ürünü sorularıyla yeniden eğitildi; ONNX'e çevrildi; 8 bite küçültüldü;
+GitHub'ın 100 MB dosya sınırı için ikiye bölündü.

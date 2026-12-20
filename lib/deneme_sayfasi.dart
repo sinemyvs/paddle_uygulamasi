@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:image/image.dart' as img;
 
 import 'ocr/paddle_ocr.dart';
+import 'soru/karar_model.dart';
 
 class DenemeSayfasi extends StatefulWidget {
   const DenemeSayfasi({super.key});
@@ -77,6 +78,25 @@ class _DenemeSayfasiState extends State<DenemeSayfasi> {
     }
   }
 
+  Future<void> _yapayZeka() async {
+    setState(() {
+      _mesgul = true;
+      _satirlar = [];
+    });
+    try {
+      await _ocr?.kapat(); // bellek yapay zekâya kalsın
+      _ocr = null;
+      await for (final s in kararHizDenemesi()) {
+        if (!mounted) return;
+        setState(() => _durum = s);
+      }
+    } catch (e) {
+      if (mounted) setState(() => _durum = 'HATA: $e');
+    } finally {
+      if (mounted) setState(() => _mesgul = false);
+    }
+  }
+
   Widget _secim<T>(T deger, Map<T, String> secenekler, void Function(T) degisti) => DropdownButton<T>(
         value: deger,
         items: [for (final e in secenekler.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
@@ -110,11 +130,18 @@ class _DenemeSayfasiState extends State<DenemeSayfasi> {
                     onPressed: _mesgul ? null : () => _calistir(10), child: const Text('10 kez ölç'))),
           ]),
           const SizedBox(height: 8),
-          SelectableText(_durum, style: const TextStyle(fontWeight: FontWeight.bold)),
-          const Divider(),
+          FilledButton.tonalIcon(
+            icon: const Icon(Icons.psychology_outlined),
+            label: const Text('Yapay zekâ hızını ölç'),
+            onPressed: _mesgul ? null : _yapayZeka,
+          ),
+          const SizedBox(height: 8),
           Expanded(
             child: ListView(
-              children: [for (final s in _satirlar) Text('${s.guven.toStringAsFixed(2)}  ${s.metin}')],
+              children: [
+                SelectableText(_durum, style: const TextStyle(fontWeight: FontWeight.bold)),
+                const Divider(),
+                for (final s in _satirlar) Text('${s.guven.toStringAsFixed(2)}  ${s.metin}')],
             ),
           ),
         ]),
