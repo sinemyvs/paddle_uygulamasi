@@ -22,6 +22,8 @@ const yardimBolumleri = [
   YardimBolumu('Soru sorma', Icons.mic, Renk.sor, [
     'Soru sor düğmesine bir kez dokunun, telefon titreyince konuşun.',
     'Susunca dinleme kendisi biter ve cevap sesli okunur.',
+    'Uygulama emin olamazsa Fiyatını mı sordunuz gibi sorar. Evet ya da hayır deyin.',
+    'Örnek sorular:',
     'Son kullanma tarihi ne zaman?',
     'Fiyatı ne kadar?',
     'Kaç gram?',

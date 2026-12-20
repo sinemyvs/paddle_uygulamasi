@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../ayarlar.dart';
 import '../ses/ses_servisi.dart';
 import 'konusma_bekcisi.dart';
 import 'seda_hesap.dart';
@@ -38,6 +39,9 @@ class SoruServisi {
 
   /// Dinlerken true.
   final dinliyor = ValueNotifier<bool>(false);
+
+  /// Uygulama onay bekliyor ("Fiyatını mı sordunuz?"): bu sırada yönlendirme konuşmasın.
+  bool onayBekliyor = false;
 
   /// Dinlerken o ana kadar anlaşılan yazı.
   final canliMetin = ValueNotifier<String>('');
@@ -166,11 +170,12 @@ class SoruServisi {
       String iki(int x) => x.toString().padLeft(2, '0');
       final ad = 'soru_${z.year}${iki(z.month)}${iki(z.day)}_${iki(z.hour)}${iki(z.minute)}${iki(z.second)}.wav';
       final pcm = _ham.takeBytes();
-      await File('${klasor.path}/$ad').writeAsBytes(_wav16k(pcm));
+      final sakla = Ayarlar.ornek.sesSakla;
+      if (sakla) await File('${klasor.path}/$ad').writeAsBytes(_wav16k(pcm));
       await File('${klasor.path}/soru_log.jsonl').writeAsString(
           '${jsonEncode({
             'zaman': z.toIso8601String(),
-            'dosya': ad,
+            'dosya': sakla ? ad : null,
             'anlasilan': metin,
             'ses_sn': double.parse((pcm.length / 2 / ornekleme).toStringAsFixed(2)),
             'dinleme_ms': konusmaMs,

@@ -77,6 +77,16 @@ class SesServisi {
     }
   }
 
+  /// Çalan ses bitene kadar bekler (onay sorusundan sonra mikrofon açılmadan önce). Susturulduysa false.
+  Future<bool> bitmesiniBekle() async {
+    final istek = _istek;
+    final sure = Stopwatch()..start();
+    while (istek == _istek && caliyor && sure.elapsed < const Duration(seconds: 15)) {
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    }
+    return istek == _istek;
+  }
+
   /// Çalanı susturur; hazırlanmakta olan ses de çalınmaz (mikrofon dinlerken uygulama konuşmasın).
   Future<void> durdur() async {
     _istek++;

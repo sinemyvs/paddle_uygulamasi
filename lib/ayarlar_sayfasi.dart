@@ -7,6 +7,7 @@ import 'ayarlar.dart';
 import 'deneme_sayfasi.dart';
 import 'gonder.dart';
 import 'gorunum.dart';
+import 'hakkinda_sayfasi.dart';
 import 'ses/ses_servisi.dart';
 
 class AyarlarSayfasi extends StatefulWidget {
@@ -33,6 +34,35 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
     } finally {
       if (mounted) setState(() => _gonderiliyor = false);
     }
+  }
+
+  List<File> get _sesKayitlari => [
+        for (final f in widget.klasor.listSync().whereType<File>())
+          if (RegExp(r'soru_\d{8}_\d{6}\.wav$').hasMatch(f.path)) f,
+      ];
+
+  Future<void> _sesleriSil(List<File> l) async {
+    final evet = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Ses kayıtları silinsin mi?'),
+        content: Text('${l.length} soru kaydı kalıcı olarak silinir. Ürünleriniz silinmez.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Sil')),
+        ],
+      ),
+    );
+    if (evet != true || !mounted) return;
+    try {
+      for (final f in l) {
+        f.deleteSync();
+      }
+      _bildir('Ses kayıtları silindi.');
+    } catch (e) {
+      _bildir('Silinemedi: $e');
+    }
+    setState(() {});
   }
 
   Future<void> _dene() async {
@@ -69,6 +99,8 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
 
   @override
   Widget build(BuildContext context) {
+    final sesler = _sesKayitlari;
+    final mb = sesler.fold(0, (t, f) => t + f.lengthSync()) / 1e6;
     return Scaffold(
       appBar: AppBar(title: const Text('Ayarlar')),
       body: ListenableBuilder(
@@ -98,6 +130,17 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
                   _dene();
                 }),
               ]),
+            ),
+            const Baslik('Soru sorma'),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: SwitchListTile(
+                secondary: const Icon(Icons.psychology_outlined),
+                title: const Text('Yapay zekâ yardımı'),
+                subtitle: const Text('Soru anlaşılmazsa tahmin eder ve "Fiyatını mı sordunuz?" gibi sorar'),
+                value: _a.yapayZeka,
+                onChanged: (v) => _a.degistir((a) => a.yapayZeka = v),
+              ),
             ),
             const Baslik('Kamera'),
             Card(
@@ -130,6 +173,38 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
                     ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.chevron_right),
                 onTap: _gonderiliyor ? null : _gonder,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.mic_none),
+                  title: const Text('Sorularımın sesini sakla'),
+                  subtitle: const Text('Yalnız bu telefonda durur; siz göndermedikçe çıkmaz'),
+                  value: _a.sesSakla,
+                  onChanged: (v) => _a.degistir((a) => a.sesSakla = v),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.delete_outline),
+                  title: const Text('Ses kayıtlarını sil'),
+                  subtitle: Text(sesler.isEmpty
+                      ? 'Kayıt yok'
+                      : '${sesler.length} kayıt, ${mb.toStringAsFixed(1).replaceAll('.', ',')} MB'),
+                  onTap: sesler.isEmpty ? null : () => _sesleriSil(sesler),
+                ),
+              ]),
+            ),
+            const Baslik('Uygulama'),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: const Text('Hakkında'),
+                subtitle: const Text('Gizlilik, kullanılan modeller ve lisanslar'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HakkindaSayfasi())),
               ),
             ),
             const Baslik('Geliştirici'),

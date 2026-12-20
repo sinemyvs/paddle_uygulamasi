@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paddle_ocr/ayarlar.dart';
 import 'package:paddle_ocr/gorunum.dart';
+import 'package:paddle_ocr/hakkinda_sayfasi.dart';
 import 'package:paddle_ocr/main.dart';
 import 'package:paddle_ocr/urun_kayitlari.dart';
 
@@ -117,6 +118,9 @@ void main() {
   testWidgets('kayıt yokken ana sayfa ve Ürünlerim', (t) async {
     await _ac(t, _klasor(bos: true));
     expect(find.text('Son ürün'), findsNothing);
+    await t.tap(find.text('Nasıl kullanılır?'));
+    await t.pumpAndSettle();
+    expect(find.text('Ürün okuma'), findsOneWidget);
     await _sekme(t, 'Ürünlerim');
     expect(find.textContaining('Henüz kayıtlı ürün yok'), findsOneWidget);
   });
@@ -133,6 +137,32 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Örnek A'), findsOneWidget);
     expect(find.textContaining('Örnek B'), findsNothing);
+  });
+
+  testWidgets('ses kayıtları silinir, ürünler kalır; Hakkında açılır', (t) async {
+    final k = _klasor();
+    final wav = File('${k.path}/soru_20261220_101112.wav')..writeAsBytesSync(List.filled(2000000, 0));
+    await _ac(t, k);
+    await _sekme(t, 'Ayarlar');
+    await t.scrollUntilVisible(find.text('1 kayıt, 2,0 MB'), 200, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.text('Ses kayıtlarını sil'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ses kayıtlarını sil'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Sil'));
+    await t.pumpAndSettle();
+    expect(wav.existsSync(), isFalse);
+    expect(File('${k.path}/urun_tablosu.csv').existsSync(), isTrue);
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Hakkında'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hakkında'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.textContaining('Ürün Okuyucu $surum'), findsOneWidget);
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: $surum+'));
+    await _cek(t, 'hakkinda');
   });
 
   testWidgets('ayar değişince saklanır', (t) async {

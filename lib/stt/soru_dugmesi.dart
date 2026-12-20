@@ -1,19 +1,30 @@
 // "Soru sor" düğmesi: bir kez dokun -> dinler (telefon kısa titrer); susunca kendisi durur
 // (konuşma bekçisi, Silero VAD), istenirse bir kez daha dokunarak da bitirilir. VoiceOver'da basılı
 // tutmak zor olduğu için basılı tutma yok. Anlaşılan soru üründen cevaplanır
-// (soru/soru_cevap.dart); cevap sesli okunur, soru ve cevap ekranda yazılır.
+// (soru/soru_cevap.dart); cevap sesli okunur, soru ve cevap ekranda yazılır. Kurallar anlamazsa yapay zekâ
+// tahmin eder ve sorar ("Fiyatını mı sordunuz?"); mikrofon kendiliğinden açılır, "evet" / "hayır" denir ya da
+// ekrandaki düğmeye dokunulur.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../ayarlar.dart';
 import '../gorunum.dart';
 import '../ses/ses_servisi.dart';
+import '../soru/soru_cevap.dart';
+import '../soru/yapay_zeka.dart';
 import 'konusma_bekcisi.dart';
 import 'soru_servisi.dart';
 
 class SoruDugmesi extends StatefulWidget {
-  /// Anlaşılan sorunun cevabı. Soru bittiği anda çağrılır: canlı ekranda o ana kadar okunanlar kullanılır.
-  final String Function(String soru) cevapVer;
-  const SoruDugmesi({super.key, required this.cevapVer});
+  /// Sorulan ürün ve cevabın başına eklenecek söz. Soru bittiği anda çağrılır: canlı ekranda o ana kadar
+  /// okunanlar kullanılır.
+  final (Map<String, (String, bool)>, String) Function() urun;
+  final void Function(String soru, String cevap)? cevaplandi;
+
+  /// Sayfa açılınca hemen dinlemeye başlar ("Son ürüne soru sor"). VoiceOver açıkken başlamaz: mikrofon
+  /// VoiceOver'ın sayfayı okuyan sesini duyardı.
+  final bool hemen;
+  const SoruDugmesi({super.key, required this.urun, this.cevaplandi, this.hemen = false});
 
   @override
   State<SoruDugmesi> createState() => _SoruDugmesiState();
@@ -25,6 +36,10 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
   bool _basliyor = false; // model yüklenirken ikinci dokunuş yeni dinleme başlatmasın
   String? _hata;
   String? _cevap;
+  Oneri? _oneri; // onay bekleyen yapay zekâ tahmini
+  bool _onayDuyulmadi = false; // onay bir kez anlaşılmadı; sonraki söz yeni soru sayılır
+  String _onerilenSoru = '';
+  (Map<String, (String, bool)>, String)? _oneriUrunu; // soru sorulduğu andaki ürün
 
   @override
   void initState() {
@@ -33,40 +48,150 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
     _soru.hazirla().catchError((e) {
       if (mounted) setState(() => _hata = 'Konuşma modeli yüklenemedi: $e');
     });
+    if (widget.hemen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !MediaQuery.accessibleNavigationOf(context)) _dokun();
+      });
+    }
   }
 
   @override
   void dispose() {
     if (_soru.dinliyor.value) _soru.bitir();
+    _soru.onayBekliyor = false;
     super.dispose();
   }
 
   Future<void> _dokun() async {
     if (_anliyor || _basliyor) return;
-    if (mounted) setState(() => _hata = _cevap = null);
+    if (mounted) {
+      setState(() {
+        _hata = null;
+        if (_oneri == null) _cevap = null; // onay sorusu ekranda kalsın
+      });
+    }
     try {
       if (!_soru.dinliyor.value) {
         _basliyor = true;
         final izin = await _soru.baslat(kendiBitti: _dokun);
         _basliyor = false;
-        if (!izin && mounted) setState(() => _hata = 'Mikrofon izni yok. Ayarlar > Gizlilik > Mikrofon.');
+        if (!izin) {
+          const soz = 'Mikrofon izni yok. iPhone Ayarlarında Ürün Okuyucu bölümünden mikrofonu açın.';
+          if (mounted) setState(() => _hata = soz);
+          await SesServisi.ornek.oku(soz);
+        }
         if (izin) HapticFeedback.mediumImpact();
         return;
       }
       if (mounted) setState(() => _anliyor = true);
       final metin = await _soru.bitir();
       HapticFeedback.lightImpact();
-      final cevap = _soru.sonDurum == BekciDurumu.sessiz
-          ? 'Sizi duyamadım, lütfen tekrar sorun.'
-          : (metin.isEmpty ? 'Anlayamadım, lütfen tekrar sorun.' : widget.cevapVer(metin));
-      if (mounted) setState(() => _cevap = cevap);
-      await SesServisi.ornek.oku(cevap);
+      await _isle(_soru.sonDurum == BekciDurumu.sessiz ? null : metin);
     } catch (e) {
       if (mounted) setState(() => _hata = 'Dinleme hatası: $e');
     } finally {
       _basliyor = false;
       if (mounted) setState(() => _anliyor = false);
     }
+  }
+
+  /// [metin] null: hiç konuşma duyulmadı.
+  Future<void> _isle(String? metin) async {
+    if (_oneri != null) {
+      final onay = metin == null ? null : evetMi(metin);
+      if (onay != null) return _onayla(onay);
+      // Evet / hayır yerine yeni bir soru sorulmuş olabilir.
+      final yeniSoru = metin != null && metin.isNotEmpty &&
+          (_onayDuyulmadi || cevapla(metin, _oneriUrunu!.$1).tur != 'anlasilmadi');
+      if (!yeniSoru) {
+        _onayDuyulmadi = true;
+        _soru.onayBekliyor = false; // düğmeler kalır, yönlendirme susmaya devam etmesin
+        return _soyle('Duyamadım. Ekrandaki evet ya da hayır düğmesine dokunabilirsiniz.');
+      }
+      _oneriyiBirak('yeni soru');
+    }
+    if (metin == null) return _soyle('Sizi duyamadım, lütfen tekrar sorun.');
+    if (metin.isEmpty) return _soyle('Anlayamadım, lütfen tekrar sorun.');
+    final urun = widget.urun();
+    var cevap = cevapla(metin, urun.$1);
+    if (cevap.tur == 'anlasilmadi' && Ayarlar.ornek.yapayZeka) {
+      final (oneri, pisirme) = await _tahmin(metin);
+      if (!mounted) return;
+      if (oneri != null) {
+        setState(() {
+          _oneri = oneri;
+          _onayDuyulmadi = false;
+          _onerilenSoru = metin;
+          _oneriUrunu = urun;
+        });
+        _soru.onayBekliyor = true;
+        await _soyle(oneri.soru);
+        if (mounted) setState(() => _anliyor = false); // soru okunurken de Evet / Hayır'a dokunulabilsin
+        // Soru okunup bitince mikrofon kendiliğinden açılır. VoiceOver açıksa kullanıcı düğmeyi de seçebilir.
+        if (await SesServisi.ornek.bitmesiniBekle() && mounted && identical(_oneri, oneri) && !_soru.dinliyor.value) {
+          await _dokun();
+        }
+        return;
+      }
+      if (pisirme) cevap = const Cevap('pisirme', 'Pişirmeyi sorduysanız, bu bilgiyi henüz okuyamıyorum.');
+    }
+    final soz = '${urun.$2}${cevap.metin}';
+    widget.cevaplandi?.call(metin, soz);
+    await _soyle(soz);
+  }
+
+  /// Yapay zekânın önerisi; yüklenemezse ya da hata verirse kuralların cevabıyla devam edilir.
+  Future<(Oneri?, bool)> _tahmin(String metin) async {
+    try {
+      final sw = Stopwatch()..start();
+      final (tur, p) = await (await YapayZeka.yukle()).turBul(metin);
+      final oneri = oneriYap(tur, p);
+      await yapayZekaKaydet({
+        'soru': metin,
+        'tur': tur,
+        'olasilik': double.parse(p.toStringAsFixed(3)),
+        'ms': sw.elapsedMilliseconds,
+        'onerildi': oneri != null,
+      });
+      return (oneri, tur == 'pisirme' && p >= enAzOlasilik);
+    } catch (e) {
+      await yapayZekaKaydet({'soru': metin, 'hata': '$e'});
+      return (null, false);
+    }
+  }
+
+  void _oneriyiBirak(String yanit) {
+    yapayZekaKaydet({'soru': _onerilenSoru, 'tur': _oneri?.tur, 'yanit': yanit});
+    _soru.onayBekliyor = false;
+    if (mounted) setState(() => _oneri = null);
+  }
+
+  Future<void> _onayla(bool evet) async {
+    final oneri = _oneri, urun = _oneriUrunu;
+    if (oneri == null || urun == null) return;
+    final soru = _onerilenSoru;
+    _oneriyiBirak(evet ? 'evet' : 'hayır');
+    final soz = evet
+        ? '${urun.$2}${oneri.cevap(urun.$1).metin}'
+        : 'Peki. Sorunuzu başka kelimelerle yeniden sorabilirsiniz.';
+    widget.cevaplandi?.call('$soru (${oneri.tur}: ${evet ? 'evet' : 'hayır'})', soz);
+    await _soyle(soz);
+  }
+
+  /// Ekrandaki Evet / Hayır. Mikrofon açıksa önce kapatılır.
+  Future<void> _onayDugmesi(bool evet) async {
+    if (_anliyor || _basliyor) return;
+    try {
+      if (_soru.dinliyor.value) await _soru.bitir();
+      await _onayla(evet);
+    } catch (e) {
+      if (mounted) setState(() => _hata = 'Seslendirilemedi: $e');
+    }
+  }
+
+  Future<void> _soyle(String s) async {
+    if (mounted) setState(() => _cevap = s);
+    await SesServisi.ornek.oku(s);
   }
 
   @override
@@ -93,6 +218,23 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
                         style: TextStyle(fontSize: 16, color: _hata != null ? Theme.of(context).colorScheme.error : null)),
                   ),
           ),
+          if (_oneri != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(children: [
+                for (final (yazi, simge, evet) in [('Evet', Icons.check, true), ('Hayır', Icons.close, false)]) ...[
+                  if (!evet) const SizedBox(width: 8),
+                  Expanded(
+                    child: RenkliDugme(
+                      simge: simge,
+                      yazi: yazi,
+                      renkler: evet ? Renk.yardim : Renk.urunler,
+                      dokun: _anliyor ? null : () => _onayDugmesi(evet),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'ayarlar.dart';
 import 'ayarlar_sayfasi.dart';
+import 'hakkinda_sayfasi.dart' show lisanslariKaydet;
 import 'canli_sayfa.dart';
 import 'gorunum.dart';
 import 'ses/ozet_cumlesi.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final klasor = await getApplicationDocumentsDirectory();
   Ayarlar.ornek.yukle(klasor);
+  lisanslariKaydet();
   runApp(Uygulama(klasor: klasor));
 }
 
@@ -55,7 +57,11 @@ class _KabukState extends State<Kabuk> {
     // Sekme her açılışta yeniden kurulur: yeni kaydedilen ürün hemen görünür.
     return Scaffold(
       body: switch (_sekme) {
-        0 => AnaSayfa(klasor: widget.klasor, urunlereGit: () => setState(() => _sekme = 1)),
+        0 => AnaSayfa(
+            klasor: widget.klasor,
+            urunlereGit: () => setState(() => _sekme = 1),
+            yardimaGit: () => setState(() => _sekme = 2),
+          ),
         1 => UrunlerSayfasi(klasor: widget.klasor),
         2 => const YardimSayfasi(),
         _ => AyarlarSayfasi(klasor: widget.klasor),
@@ -78,8 +84,8 @@ class _KabukState extends State<Kabuk> {
 
 class AnaSayfa extends StatefulWidget {
   final Directory klasor;
-  final VoidCallback urunlereGit;
-  const AnaSayfa({super.key, required this.klasor, required this.urunlereGit});
+  final VoidCallback urunlereGit, yardimaGit;
+  const AnaSayfa({super.key, required this.klasor, required this.urunlereGit, required this.yardimaGit});
 
   @override
   State<AnaSayfa> createState() => _AnaSayfaState();
@@ -146,7 +152,16 @@ class _AnaSayfaState extends State<AnaSayfa> {
               simge: Icons.mic,
               yazi: 'Son ürüne soru sor',
               renkler: Renk.sor,
-              dokun: () => _ac(UrunAyrintiSayfasi(kayit: son, klasor: widget.klasor)),
+              dokun: () => _ac(UrunAyrintiSayfasi(kayit: son, klasor: widget.klasor, hemenSor: true)),
+            ),
+          ] else ...[
+            const SizedBox(height: 16),
+            RenkliDugme(
+              simge: Icons.help_outline,
+              yazi: 'Nasıl kullanılır?',
+              aciklama: 'Adımları okuyun ya da dinleyin',
+              renkler: Renk.yardim,
+              dokun: widget.yardimaGit,
             ),
           ],
           if (yaklasan.isNotEmpty) ...[

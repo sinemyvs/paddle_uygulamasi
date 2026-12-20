@@ -2,7 +2,7 @@
 // Her karede alanlar (ad, marka, gramaj, SKT, kalori, içindekiler) çıkarılıp oylanır (alan_cikar.dart);
 // aynı değer 2 karede görülen alan "kesin" olur (yeşil).
 //
-// Kayıt (Dosyalar > iPhone'umda > paddle_ocr):
+// Kayıt (Dosyalar > iPhone'umda > Ürün Okuyucu):
 //   canli_log.jsonl    her okunan kare için bir satır, kendiliğinden (süre ölçümü: kare başına < 0,5 sn)
 //   urun_tablosu.csv   "Kaydet / Yeni ürün" (ya da ekrana çift dokunma) ile ürün başına bir satır. Kendiliğinden kayıt
 //                      kapalı (UrunTakip.otomatik): 2. market denemesinde 10 otomatik kaydın 10'u yanlıştı
@@ -26,7 +26,6 @@ import 'gorunum.dart';
 import 'ocr/paddle_ocr.dart';
 import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
-import 'soru/soru_cevap.dart';
 import 'stt/soru_dugmesi.dart';
 import 'stt/soru_servisi.dart';
 import 'urun_kayitlari.dart' show csvCoz;
@@ -121,14 +120,20 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _log = File('${_klasor!.path}/canli_log.jsonl').openWrite(mode: FileMode.append);
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
       await _kamerayiAc();
+      if (mounted && Ayarlar.ornek.yonlendirme) _oku('Kamera hazır. Ürünü kameraya tutun.', sakla: true);
     } catch (e) {
-      setState(() => _hata = 'Başlatılamadı: $e');
+      if (!mounted) return;
+      final izin = e is CameraException && e.code.startsWith('CameraAccess');
+      setState(() => _hata = izin
+          ? 'Kamera izni yok. iPhone Ayarlarında Ürün Okuyucu bölümünden kamerayı açın.'
+          : 'Kamera başlatılamadı: $e');
+      await _oku(izin ? _hata : 'Kamera başlatılamadı. Geri dönüp yeniden deneyin.');
     }
   }
 
   void _yonlendir(List<Satir> satirlar, int genislik) {
     if (!mounted || !Ayarlar.ornek.yonlendirme || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
-    final musait = !SoruServisi.ornek.dinliyor.value && !_ses.hazirlaniyor.value && !_ses.caliyor;
+    final musait = !SoruServisi.ornek.dinliyor.value && !SoruServisi.ornek.onayBekliyor && !_ses.hazirlaniyor.value && !_ses.caliyor;
     final r = _yon.kare(DateTime.now().millisecondsSinceEpoch, KareOzeti.satirlardan(satirlar, genislik), _satir,
         konusabilir: musait);
     if (r.titre && musait) HapticFeedback.selectionClick();
@@ -163,22 +168,20 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   /// Canlıda sorulan soru o ana kadar okunanlardan cevaplanır. Yeni ürün için henüz hiçbir şey okunmadıysa
   /// (kayıttan hemen sonra) son kaydedilen ürüne bakılır ve bu açıkça söylenir.
-  String _soruyuCevapla(String soru) {
+  (Map<String, (String, bool)>, String) _sorulanUrun() {
     final canli = _tablo.satir();
-    final bos = canli.values.every((v) => v.$1.isEmpty);
     final son = _sonKayit;
-    final cevap = bos && son != null
-        ? 'Son kaydedilen ürün için: ${cevapla(soru, son).metin}'
-        : cevapla(soru, canli).metin;
-    _log?.writeln(jsonEncode({
-      'zaman': DateTime.now().toIso8601String(),
-      'canli_soru': soru,
-      'cevap': cevap,
-      'son_kayittan': bos && son != null,
-      'kare_sayisi': _tablo.kareSayisi,
-    }));
-    return cevap;
+    return son != null && canli.values.every((v) => v.$1.isEmpty)
+        ? (son, 'Son kaydedilen ürün için: ')
+        : (canli, '');
   }
+
+  void _cevapKaydet(String soru, String cevap) => _log?.writeln(jsonEncode({
+        'zaman': DateTime.now().toIso8601String(),
+        'canli_soru': soru,
+        'cevap': cevap,
+        'kare_sayisi': _tablo.kareSayisi,
+      }));
 
   /// Metni seslendirip çalar (hesap süresi canli_log.jsonl'a yazılır: telefon hız ölçümü).
   Future<void> _oku(String metin, {bool sakla = false}) async {
@@ -241,6 +244,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
   Future<void> _kareGeldi(CameraImage kare) async {
     final ocr = _ocr, kamera = _kamera;
     if (_mesgul || _ses.hazirlaniyor.value || ocr == null || kamera == null) return;
+    // Üstte başka sayfa ya da pencere varken okunmaz (pil; o sırada görülen başka yazılar ürüne karışmasın).
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     _mesgul = true;
     try {
       final sw = Stopwatch()..start();
@@ -349,7 +354,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
   }
 
   /// Elle "Kaydet / Yeni ürün": mevcut ürün (bekleyen kareler dahil) kaydedilir, yeni ürün başlar.
-  Future<void> _kaydet() async {
+  Future<void> _kaydet({bool oku = true}) async {
     if (_klasor == null) return;
     if (_tablo.kareSayisi == 0 && _takip.bekleyen.isEmpty) {
       HapticFeedback.heavyImpact();
@@ -365,7 +370,33 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _sonOzet = ozetCumlesi(_sonKayit!);
     });
     await _tabloyuKaydet(biten, kanit);
-    if (Ayarlar.ornek.kayittaOku) await _oku(_sonOzet);
+    if (oku && Ayarlar.ornek.kayittaOku) await _oku(_sonOzet);
+  }
+
+  bool get _kaydedilmemis => _satir.values.any((v) => v.$1.isNotEmpty);
+
+  /// Okunan ürün kaydedilmeden çıkılıyorsa sorar.
+  Future<void> _cik() async {
+    const soru = 'Okunan ürün kaydedilmedi. Kaydedilsin mi?';
+    _oku(soru, sakla: true);
+    final kaydet = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Ürün kaydedilmedi'),
+        content: const Text('Okunan ürün kaydedilsin mi?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Kaydetmeden çık')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Kaydet')),
+        ],
+      ),
+    );
+    if (kaydet == null || !mounted) return; // pencere dışına dokunuldu: okumaya devam
+    await _ses.durdur();
+    if (kaydet) await _kaydet(oku: false);
+    if (!mounted) return;
+    final ozet = kaydet && Ayarlar.ornek.kayittaOku ? _sonOzet : '';
+    Navigator.pop(context);
+    _ses.oku(ozet).catchError((_) {}); // sayfa kapandı, hata gösterilecek yer yok
   }
 
   /// Ürünün satırını urun_tablosu.csv'ye ekler, kanıt karelerini JPG kaydeder.
@@ -457,7 +488,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
         duration: const Duration(seconds: 2),
         content: Text(otomatik
             ? 'Yeni ürün algılandı, önceki ürün $no kaydedildi (${fotolar.length} foto).'
-            : 'Ürün $no kaydedildi (${fotolar.length} foto). Dosyalar > iPhone\'umda > paddle_ocr'),
+            : 'Ürün $no kaydedildi (${fotolar.length} foto).'),
       ),
     );
   }
@@ -538,6 +569,16 @@ class _CanliSayfaState extends State<CanliSayfa> {
   @override
   Widget build(BuildContext context) {
     final k = _kamera;
+    return PopScope(
+      canPop: !_kaydedilmemis,
+      onPopInvokedWithResult: (cikti, _) {
+        if (!cikti) _cik();
+      },
+      child: _sayfa(k),
+    );
+  }
+
+  Widget _sayfa(CameraController? k) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ürün oku'),
@@ -704,7 +745,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SoruDugmesi(cevapVer: _soruyuCevapla),
+              SoruDugmesi(urun: _sorulanUrun, cevaplandi: _cevapKaydet),
               const SizedBox(height: 8),
               Row(
                 children: [

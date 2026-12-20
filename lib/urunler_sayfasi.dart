@@ -11,7 +11,7 @@ import 'alan_cikar.dart';
 import 'gorunum.dart';
 import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
-import 'soru/soru_cevap.dart';
+import 'soru/soru_cevap.dart' show katla;
 import 'stt/soru_dugmesi.dart';
 import 'urun_kayitlari.dart';
 import 'yardim_sayfasi.dart' show SusturDugmesi;
@@ -225,7 +225,8 @@ String _tarih(DateTime z) =>
 class UrunAyrintiSayfasi extends StatelessWidget {
   final UrunKaydi kayit;
   final Directory klasor;
-  const UrunAyrintiSayfasi({super.key, required this.kayit, required this.klasor});
+  final bool hemenSor; // açılınca mikrofon başlasın
+  const UrunAyrintiSayfasi({super.key, required this.kayit, required this.klasor, this.hemenSor = false});
 
   Widget _alan(String a) {
     final (deger, kesin) = kayit.satir[a]!;
@@ -292,7 +293,7 @@ class UrunAyrintiSayfasi extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          SoruDugmesi(cevapVer: (s) => cevapla(s, kayit.satir).metin),
+          SoruDugmesi(urun: () => (kayit.satir, ''), hemen: hemenSor),
           const SizedBox(height: 8),
           for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat']) _alan(a),
           _alan((kayit.deger['icindekiler'] ?? '').isEmpty ? 'icindekiler_ilk5' : 'icindekiler'),

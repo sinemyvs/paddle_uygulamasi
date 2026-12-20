@@ -14,6 +14,8 @@ class Ayarlar extends ChangeNotifier {
   Directory? _klasor;
   bool yonlendirme = true; // okurken sesli yönlendirme
   bool kayittaOku = true; // kaydedince özeti oku
+  bool yapayZeka = true; // kuralların anlamadığı soruda yapay zekâ önerisi
+  bool sesSakla = true; // sorulan soruların ses kaydı (sonradan ölçüm için)
   bool gelistirici = false; // süre ölçümü ve model seçimi
   double hiz = 1.0; // konuşma hızı
   double yakinlik = 2.0; // kamera yakınlaştırması (neden 2x: canli_sayfa.dart)
@@ -24,7 +26,7 @@ class Ayarlar extends ChangeNotifier {
   /// Dosya yoksa ya da bozuksa varsayılanlar kalır.
   void yukle(Directory klasor) {
     _klasor = klasor;
-    yonlendirme = kayittaOku = true;
+    yonlendirme = kayittaOku = yapayZeka = sesSakla = true;
     gelistirici = false;
     hiz = 1.0;
     yakinlik = 2.0;
@@ -39,6 +41,8 @@ class Ayarlar extends ChangeNotifier {
         if (j is Map) {
           if (j['yonlendirme'] case final bool v when !eskiKapali) yonlendirme = v;
           if (j['kayitta_oku'] case final bool v) kayittaOku = v;
+          if (j['yapay_zeka'] case final bool v) yapayZeka = v;
+          if (j['ses_sakla'] case final bool v) sesSakla = v;
           if (j['gelistirici'] case final bool v) gelistirici = v;
           if (j['hiz'] case final num v when hizlar.containsKey(v.toDouble())) hiz = v.toDouble();
           if (j['yakinlik'] case final num v when yakinliklar.contains(v.toDouble())) yakinlik = v.toDouble();
@@ -66,6 +70,8 @@ class Ayarlar extends ChangeNotifier {
     _dosya.writeAsStringSync(jsonEncode({
       'yonlendirme': yonlendirme,
       'kayitta_oku': kayittaOku,
+      'yapay_zeka': yapayZeka,
+      'ses_sakla': sesSakla,
       'gelistirici': gelistirici,
       'hiz': hiz,
       'yakinlik': yakinlik,

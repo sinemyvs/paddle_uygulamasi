@@ -40,13 +40,18 @@ String ayrintiCumlesi(Map<String, (String, bool)> satir) {
   final parca = <String>[];
   final maddeler = [for (final m in d('icindekiler_ilk5').split(';')) if (m.trim().isNotEmpty) _kucukse(m.trim())];
   parca.add(maddeler.isEmpty ? 'İçindekileri okuyamadım.' : 'İçindekiler: ${maddeler.join(', ')}.');
+  parca.add(besinCumlesi(satir));
+  return parca.join(' ');
+}
+
+String besinCumlesi(Map<String, (String, bool)> satir) {
+  String d(String alan) => (satir[alan]?.$1 ?? '').trim();
   final besin = [
     if (d('kalori').isNotEmpty) '${_virgul(d('kalori'))} kilokalori',
     for (final e in _besinAdi.entries)
       if (d(e.key).isNotEmpty) '${e.value} ${_okunurGramaj(d(e.key))}',
   ];
-  parca.add(besin.isEmpty ? 'Besin değerlerini okuyamadım.' : 'Yüz gramında ${besin.join(', ')}.');
-  return parca.join(' ');
+  return besin.isEmpty ? 'Besin değerlerini okuyamadım.' : 'Yüz gramında ${besin.join(', ')}.';
 }
 
 /// "markayı, fiyatı ve son kullanma tarihini"
