@@ -81,7 +81,7 @@ class SesServisi {
   Future<bool> bitmesiniBekle() async {
     final istek = _istek;
     final sure = Stopwatch()..start();
-    while (istek == _istek && caliyor && sure.elapsed < const Duration(seconds: 15)) {
+    while (istek == _istek && caliyor && sure.elapsed < const Duration(seconds: 60)) {
       await Future<void>.delayed(const Duration(milliseconds: 80));
     }
     return istek == _istek;

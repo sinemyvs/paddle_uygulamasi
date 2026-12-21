@@ -24,15 +24,19 @@ class SoruDugmesi extends StatefulWidget {
   /// Sayfa açılınca hemen dinlemeye başlar ("Son ürüne soru sor"). VoiceOver açıkken başlamaz: mikrofon
   /// VoiceOver'ın sayfayı okuyan sesini duyardı.
   final bool hemen;
-  const SoruDugmesi({super.key, required this.urun, this.cevaplandi, this.hemen = false});
+
+  /// Söz bir komutsa ("kaydet") yapıp true döner; false ise söz sorudur.
+  final Future<bool> Function(String metin)? komut;
+  const SoruDugmesi({super.key, required this.urun, this.cevaplandi, this.hemen = false, this.komut});
 
   @override
-  State<SoruDugmesi> createState() => _SoruDugmesiState();
+  State<SoruDugmesi> createState() => SoruDugmesiState();
 }
 
-class _SoruDugmesiState extends State<SoruDugmesi> {
+class SoruDugmesiState extends State<SoruDugmesi> {
   final _soru = SoruServisi.ornek;
   bool _anliyor = false;
+  bool _kendiliginden = false; // mikrofonu uygulama açtı: konuşulmazsa sessizce kapanır
   bool _basliyor = false; // model yüklenirken ikinci dokunuş yeni dinleme başlatmasın
   String? _hata;
   String? _cevap;
@@ -62,8 +66,18 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
     super.dispose();
   }
 
+  /// Mikrofonu uygulama açar ("Ürün okundu" dendikten sonra).
+  Future<void> kendiligindenDinle() async {
+    if (!mounted || _anliyor || _basliyor || _oneri != null || _soru.dinliyor.value) return;
+    _kendiliginden = true;
+    await _dokun();
+  }
+
   Future<void> _dokun() async {
     if (_anliyor || _basliyor) return;
+    _basliyor = true;
+    await _soru.kapaniyor; // sesli menünün mikrofonu kapanıyor olabilir
+    _basliyor = false;
     if (mounted) {
       setState(() {
         _hata = null;
@@ -76,7 +90,7 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
         final izin = await _soru.baslat(kendiBitti: _dokun);
         _basliyor = false;
         if (!izin) {
-          const soz = 'Mikrofon izni yok. iPhone Ayarlarında Ürün Okuyucu bölümünden mikrofonu açın.';
+          const soz = 'Mikrofon izni yok. iPhone Ayarlarında Sesli Etiket bölümünden mikrofonu açın.';
           if (mounted) setState(() => _hata = soz);
           await SesServisi.ornek.oku(soz);
         }
@@ -110,8 +124,13 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
       }
       _oneriyiBirak('yeni soru');
     }
+    final kendiliginden = _kendiliginden;
+    _kendiliginden = false;
+    if (metin == null && kendiliginden) return;
     if (metin == null) return _soyle('Sizi duyamadım, lütfen tekrar sorun.');
     if (metin.isEmpty) return _soyle('Anlayamadım, lütfen tekrar sorun.');
+    if (await widget.komut?.call(metin) ?? false) return;
+    if (!mounted) return;
     final urun = widget.urun();
     var cevap = cevapla(metin, urun.$1);
     if (cevap.tur == 'anlasilmadi' && Ayarlar.ornek.yapayZeka) {
@@ -133,7 +152,7 @@ class _SoruDugmesiState extends State<SoruDugmesi> {
         }
         return;
       }
-      if (pisirme) cevap = const Cevap('pisirme', 'Pişirmeyi sorduysanız, bu bilgiyi henüz okuyamıyorum.');
+      if (pisirme) cevap = cevapla('nasıl pişirilir', urun.$1);
     }
     final soz = '${urun.$2}${cevap.metin}';
     widget.cevaplandi?.call(metin, soz);

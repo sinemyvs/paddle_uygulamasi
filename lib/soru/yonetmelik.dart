@@ -19,6 +19,7 @@ class AlerjenGrubu {
   const AlerjenGrubu(this.no, this.ad, this.kelimeler, {this.ayriTurler = false});
 }
 
+// Ek-1'de "kaju fıstığı" yazar; pakette yalnız "kaju" da geçtiği için ilk kelimesi aranır.
 const List<AlerjenGrubu> ek1Alerjenler = [
   AlerjenGrubu(1, 'gluten içeren tahıllar',
       ['gluten', 'buğday', 'kılçıksız buğday', 'kamut', 'çavdar', 'arpa', 'yulaf'],
@@ -30,7 +31,7 @@ const List<AlerjenGrubu> ek1Alerjenler = [
   AlerjenGrubu(6, 'soya fasulyesi', ['soya fasulyesi', 'soya']),
   AlerjenGrubu(7, 'süt', ['süt', 'laktoz', 'peynir altı suyu']), // peynir altı suyu: Ek-1 madde 7'nin istisna satırında geçer
   AlerjenGrubu(8, 'sert kabuklu meyveler', [
-    'sert kabuklu meyve', 'badem', 'fındık', 'ceviz', 'kaju fıstığı', 'pikan cevizi', 'brezilya fındığı',
+    'sert kabuklu meyve', 'badem', 'fındık', 'ceviz', 'kaju', 'pikan cevizi', 'brezilya fındığı',
     'antep fıstığı', 'macadamia fındığı', 'queensland fındığı',
   ], ayriTurler: true),
   AlerjenGrubu(9, 'kereviz', ['kereviz']),

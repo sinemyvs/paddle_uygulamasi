@@ -145,7 +145,10 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
     return Cevap('skt', t.isEmpty ? 'Son kullanma tarihini okuyamadım.' : 'Son kullanma tarihi ${okunurTarih(t)}.${emin('skt')}');
   }
   if (!kimlik && kelime(['pisir', 'pisiyor', 'pisme', 'mikrodalga', 'firin', 'hazirla', 'kaynat'])) {
-    return const Cevap('pisirme', 'Pişirme bilgisini henüz okuyamıyorum. Paketin arkasında yazıyor olabilir.');
+    final p = d('pisirme');
+    return Cevap('pisirme', p.isEmpty
+        ? 'Pişirme bilgisini okuyamadım. Paketin arkasında yazıyor olabilir.'
+        : 'Pişirmeyle ilgili okuduğum: $p. Eksik ya da karışık okumuş olabilirim.');
   }
   if (!kimlik && kelime(['sodyum'])) {
     // Etikette sodyum değil tuz yazar (Madde 35).
@@ -160,9 +163,7 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
     return Cevap('fiyat', f.isEmpty ? 'Fiyatı okuyamadım.' : 'Fiyatı $f TL.${emin('fiyat')}');
   }
   if (istemek) {
-    final m = _malzemeler(satir);
-    return Cevap('icindekiler',
-        m.isEmpty ? 'İçindekileri okuyamadım.' : 'İçindekiler: ${m.map(kucukse).join(', ')}.');
+    return Cevap('icindekiler', icindekilerCumlesi(satir));
   }
   if (kelime(['gram', 'kilo', 'litre', 'mililitre', 'agirl', 'net', 'boy'])) {
     final g = d('gramaj');
@@ -188,7 +189,7 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
       'fındık, süt, gluten gibi bir alerjeni sorabilirsiniz.');
 }
 
-List<String> _malzemeler(Map<String, (String, bool)> satir) {
+List<String> malzemeler(Map<String, (String, bool)> satir) {
   var l = (satir['icindekiler']?.$1 ?? '').trim();
   if (l.isEmpty) l = (satir['icindekiler_ilk5']?.$1 ?? '').trim();
   return [for (final m in l.split(';')) if (m.trim().isNotEmpty) m.trim()];
@@ -196,11 +197,11 @@ List<String> _malzemeler(Map<String, (String, bool)> satir) {
 
 /// Okunan malzemelerde Ek-1'den ne varsa hepsi.
 Cevap _butunAlerjenler(Map<String, (String, bool)> satir) {
-  final m = _malzemeler(satir);
+  final m = malzemeler(satir);
   if (m.isEmpty) return const Cevap('alerjen', 'İçindekiler listesini okuyamadım; alerjen olup olmadığını bilemiyorum.');
   final bulunan = <String>[
     for (final x in m)
-      if (ek1Alerjenler.any((g) => g.kelimeler.any((a) => _icerir(x, a)))) kucukse(x),
+      if (ek1Alerjenler.any((g) => g.kelimeler.any((a) => icerir(x, a)))) kucukse(x),
   ];
   const not = 'Ama listenin tamamını okumamış olabilirim, yalnız buna güvenmeyin.';
   return Cevap('alerjen', bulunan.isEmpty
@@ -209,7 +210,7 @@ Cevap _butunAlerjenler(Map<String, (String, bool)> satir) {
 }
 
 /// Malzemede arama: boşluksuz karşılaştırma ("yer fıstığı" = "yerfıstığı") ve kök ("fındığı").
-bool _icerir(String malzeme, String kelime) {
+bool icerir(String malzeme, String kelime) {
   final mz = katla(malzeme).replaceAll(' ', ''), kz = katla(kelime).replaceAll(' ', '');
   if (mz.contains(kz)) return true;
   const sert = 'kcpt', yumusak = 'gcbd';
@@ -223,8 +224,8 @@ Cevap _alerjenCevabi(_Bulunan b, Map<String, (String, bool)> satir) {
   final aranan = grupMu ? grup.kelimeler : [b.terim];
   final sizMi = ['siz', 'suz'].contains(b.sonEk); // "glutensiz mi", "sütsüz mü"
   final on = b.tahmin ? '${_buyukBas(b.terim)} diye anladım. ' : '';
-  final m = _malzemeler(satir);
-  final bulunan = [for (final x in m) if (aranan.any((a) => _icerir(x, a))) kucukse(x)];
+  final m = malzemeler(satir);
+  final bulunan = [for (final x in m) if (aranan.any((a) => icerir(x, a))) kucukse(x)];
   final adda = katla(satir['urun_adi']?.$1 ?? '');
   final adSiz = sizMi && adda.replaceAll(' ', '').contains('${katla(b.terim).replaceAll(' ', '')}${b.sonEk}');
   // Ayrı türlü grupta (gluten, sert kabuklu) grup adı, yoksa sorulan kelime söylenir ("laktoz").

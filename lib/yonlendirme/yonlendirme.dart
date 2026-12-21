@@ -15,7 +15,8 @@ class KareOzeti {
   final int satir; // okunan satır sayısı
   final double guven; // satırların ortalama okuma güveni
   final bool tasiyor; // yazı hem soldan hem sağdan kesiliyor
-  const KareOzeti(this.satir, this.guven, this.tasiyor);
+  final bool solKesik, sagKesik; // yazı yalnız bu kenardan kesiliyor
+  const KareOzeti(this.satir, this.guven, this.tasiyor, {this.solKesik = false, this.sagKesik = false});
 
   factory KareOzeti.satirlardan(List<Satir> s, int genislik) {
     if (s.isEmpty) return const KareOzeti(0, 0, false);
@@ -29,11 +30,13 @@ class KareOzeti {
       if (a || b) degen++;
       guven += x.guven;
     }
-    return KareOzeti(s.length, guven / s.length, sol >= 2 && sag >= 2 && degen * 2 >= s.length);
+    return KareOzeti(s.length, guven / s.length, sol >= 2 && sag >= 2 && degen * 2 >= s.length,
+        solKesik: s.length >= 4 && sag == 0 && sol * 2 >= s.length,
+        sagKesik: s.length >= 4 && sol == 0 && sag * 2 >= s.length);
   }
 }
 
-enum SozTuru { bitti, okundu, yaziYok, tasiyor, netDegil, eksik }
+enum SozTuru { bitti, okundu, yaziYok, tasiyor, sola, saga, netDegil, eksik }
 
 class Soz {
   final SozTuru tur;
@@ -81,6 +84,16 @@ class Yonlendirme {
     _bitti = false;
   }
 
+  /// Bilgi silindi ("Yanlış okudu"): yeniden eksik sayılır.
+  void unut(String grup) {
+    _okunan.remove(grup);
+    _soylenecek.remove(grup);
+    _bitti = false;
+  }
+
+  /// Bilginin okunduğu başka bir sözle söylendi, "okundu" ayrıca denmesin.
+  void soylendi(String grup) => _soylenecek.remove(grup);
+
   static Set<String> okunanGruplar(Map<String, (String, bool)> satir) {
     bool k(String a) => (satir[a]?.$2 ?? false) && satir[a]!.$1.isNotEmpty;
     return {
@@ -89,7 +102,7 @@ class Yonlendirme {
       if (k('skt')) 'skt',
       if (k('fiyat')) 'fiyat',
       if (['kalori', ...besinAlanlari].where(k).length >= 3) 'besin',
-      if (k('icindekiler_ilk5')) 'icindekiler',
+      if (k((satir['icindekiler']?.$1 ?? '').isEmpty ? 'icindekiler_ilk5' : 'icindekiler')) 'icindekiler',
     };
   }
 
@@ -123,7 +136,7 @@ class Yonlendirme {
     if (!_bitti && zorunlu.every(_okunan.contains)) {
       _bitti = true;
       _soylenecek.clear();
-      return const Soz(SozTuru.bitti, 'Ürün okundu. Kaydetmek için ekrana çift dokunun.');
+      return const Soz(SozTuru.bitti, 'Ürün okundu.');
     }
     if (_soylenecek.isNotEmpty) {
       final s = _birlestir([for (final g in _soylenecek) _ad[g]!]);
@@ -136,6 +149,15 @@ class Yonlendirme {
     }
     if (_hepsi((x) => x.satir > 0 && x.guven < dusukGuven)) {
       return _oneri(ms, SozTuru.netDegil, 'Yazı net değil. Sabit tutun, biraz uzaklaştırın.');
+    }
+    // Hangi kenarın kesildiği değil ne yapılacağı söylenir (Alharbi ve ark. 2024).
+    if (_hepsi((x) => x.solKesik)) {
+      final s = _oneri(ms, SozTuru.sola, 'Yazının solu kesiliyor. Telefonu biraz sola kaydırın.');
+      if (s != null) return s;
+    }
+    if (_hepsi((x) => x.sagKesik)) {
+      final s = _oneri(ms, SozTuru.saga, 'Yazının sağı kesiliyor. Telefonu biraz sağa kaydırın.');
+      if (s != null) return s;
     }
     if (ms - _sonIlerleme < ilerlemeYokMs) return null;
     if (_hepsi((x) => x.tasiyor)) {
@@ -153,6 +175,10 @@ class Yonlendirme {
     _ipucu[t] = (ms, kac + 1);
     return Soz(t, metin);
   }
+
+  /// Bip sesinin aralığı: ne kadar çok yazı ne kadar net görülüyorsa o kadar sık. Yazı yoksa null (susar).
+  static int? bipAraligi(KareOzeti o) =>
+      o.satir == 0 ? null : (1400 - 1150 * (o.satir * o.guven / 12).clamp(0.0, 1.0)).round();
 
   static String _birlestir(List<String> l) =>
       l.length == 1 ? l.first : '${l.sublist(0, l.length - 1).join(', ')} ve ${l.last}';

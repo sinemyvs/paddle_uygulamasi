@@ -14,7 +14,10 @@ class UrunKaydi {
   Set<String> get kesinler => {for (final a in (deger['kesin_alanlar'] ?? '').split(',')) if (a.isNotEmpty) a};
 
   /// UrunTablosu.satir() biçimi: alan -> (değer, kesin mi).
-  Map<String, (String, bool)> get satir => {for (final a in alanlar) a: (deger[a] ?? '', kesinler.contains(a))};
+  Map<String, (String, bool)> get satir => {
+        for (final a in alanlar) a: (deger[a] ?? '', kesinler.contains(a)),
+        if ((deger['pisirme'] ?? '').isNotEmpty) 'pisirme': (deger['pisirme']!, false),
+      };
 
   /// Listede görünen ad: marka + miktar, yoksa ürün adı.
   String get baslik {
@@ -105,6 +108,10 @@ List<UrunKaydi> kayitlariOku(Directory klasor) {
       UrunKaydi({for (var i = 0; i < baslik.length && i < r.length; i++) baslik[i]: r[i]}),
   ];
 }
+
+/// Bu barkodla kaydedilmiş en yeni ürün.
+UrunKaydi? barkodlaBul(List<UrunKaydi> kayitlar, String barkod) =>
+    kayitlar.where((k) => k.deger['barkod'] == barkod).firstOrNull;
 
 /// Ürünü tablodan çıkarıp silinenler.csv'ye ekler.
 void kaydiSil(Directory klasor, UrunKaydi kayit) {

@@ -1,4 +1,4 @@
-# Ürün Okuyucu
+# Sesli Etiket
 
 Görme engelli kişiler için iPhone uygulaması: market ürününün üzerindeki yazıları kamerayla okur, ürün adını, markayı,
 miktarı, son kullanma tarihini, fiyatı, içindekileri ve besin değerlerini tabloya yazar, sesli söyler ve sesli soruları

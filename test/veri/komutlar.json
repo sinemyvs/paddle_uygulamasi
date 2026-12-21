@@ -1,0 +1,866 @@
+[
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün oku"
+},
+{
+"soz": "Ürün oku.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün oku"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": null,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": null,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": null,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": null,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": null,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": null,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": 10,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": 10,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": 10,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": 10,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": 10,
+"metin": "ayarlar"
+},
+{
+"soz": "Ayarlar.",
+"komut": "ayarlar",
+"gurultu": 10,
+"metin": "ayarlar"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": null,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": null,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": null,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": null,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": null,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": null,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": 10,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": 10,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": 10,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": 10,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": 10,
+"metin": "kaydet"
+},
+{
+"soz": "Kaydet.",
+"komut": "kaydet",
+"gurultu": 10,
+"metin": "kaydet"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Yanlış okudu.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "yanlış okudu"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürünlerim.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerim"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": null,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Ürün okumak istiyorum.",
+"komut": "urunOku",
+"gurultu": 10,
+"metin": "ürün okumak istiyorum"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": null,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": null,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": null,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": null,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": null,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": null,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": 10,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": 10,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": 10,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": 10,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": 10,
+"metin": "dinle"
+},
+{
+"soz": "Dinle.",
+"komut": "dinle",
+"gurultu": 10,
+"metin": "dinle"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": null,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": null,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": null,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": null,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": null,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": null,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": 10,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": 10,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": 10,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": 10,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": 10,
+"metin": "ana sayfa"
+},
+{
+"soz": "Ana sayfa.",
+"komut": "anaSayfa",
+"gurultu": 10,
+"metin": "ana sayfa"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": null,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": null,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": null,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": null,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": null,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": null,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": 10,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": 10,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": 10,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": 10,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": 10,
+"metin": "yardım"
+},
+{
+"soz": "Yardım.",
+"komut": "yardim",
+"gurultu": 10,
+"metin": "yardım"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": null,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Ürünlerimi aç.",
+"komut": "urunlerim",
+"gurultu": 10,
+"metin": "ürünlerimi aç"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": null,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": null,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": null,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": null,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": null,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": null,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": 10,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": 10,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": 10,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": 10,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": 10,
+"metin": "soru sor"
+},
+{
+"soz": "Soru sor.",
+"komut": "soruSor",
+"gurultu": 10,
+"metin": "soru sor"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": null,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "fiyat yanlış"
+},
+{
+"soz": "Fiyat yanlış.",
+"komut": "yanlis",
+"gurultu": 10,
+"metin": "fiyat yanlış"
+}
+]

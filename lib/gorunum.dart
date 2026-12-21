@@ -54,6 +54,8 @@ class RenkliDugme extends StatelessWidget {
   final VoidCallback? dokun;
   final bool buyuk;
   final bool mesgul;
+  final bool parmakla; // dokunuşu üst öğe izler (giriş ekranında parmak gezdirme); [dokun] VoiceOver içindir
+  final bool secili;
   const RenkliDugme({
     super.key,
     required this.simge,
@@ -63,6 +65,8 @@ class RenkliDugme extends StatelessWidget {
     this.aciklama,
     this.buyuk = false,
     this.mesgul = false,
+    this.parmakla = false,
+    this.secili = false,
   });
 
   @override
@@ -87,6 +91,7 @@ class RenkliDugme extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(buyuk ? 28 : 18),
+            border: secili ? Border.all(color: Renk.yazi, width: 5) : null,
             color: acik ? null : r.surfaceContainerHighest,
             gradient: acik
                 ? LinearGradient(colors: renkler, begin: Alignment.topLeft, end: Alignment.bottomRight)
@@ -94,7 +99,7 @@ class RenkliDugme extends StatelessWidget {
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(buyuk ? 28 : 18),
-            onTap: dokun,
+            onTap: parmakla ? null : dokun,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: buyuk ? 24 : 14, vertical: buyuk ? 30 : 14),
               child: Row(
@@ -194,4 +199,88 @@ class AlanSatiri extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Alerji uyarısı; [uyari] boşsa yer kaplamaz.
+class AlerjiBandi extends StatelessWidget {
+  final String uyari;
+  const AlerjiBandi(this.uyari, {super.key});
+
+  @override
+  Widget build(BuildContext context) => uyari.isEmpty
+      ? const SizedBox.shrink()
+      : Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: const Color(0xFFFFC2C2), borderRadius: BorderRadius.circular(14)),
+          child: Row(children: [
+            const Icon(Icons.warning_amber_rounded, color: Renk.yazi, size: 28),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(uyari,
+                  style: const TextStyle(color: Renk.yazi, fontSize: 16, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        );
+}
+
+/// Giriş ekranında bir köşeyi dolduran düğme. Dokunuşu ana sayfa izler (parmak gezdirme); [dokun] VoiceOver içindir.
+class KoseDugmesi extends StatelessWidget {
+  final IconData simge;
+  final String yazi;
+  final List<Color> renkler;
+  final VoidCallback dokun;
+  final bool secili; // parmak bunun üstünde
+  const KoseDugmesi(
+      {super.key,
+      required this.simge,
+      required this.yazi,
+      required this.renkler,
+      required this.dokun,
+      this.secili = false});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: yazi,
+        onTap: dokun,
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(32),
+              border: secili ? Border.all(color: Renk.yazi, width: 5) : null,
+              gradient: LinearGradient(colors: renkler, begin: Alignment.topLeft, end: Alignment.bottomRight),
+            ),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(simge, size: 72, color: Renk.yazi),
+                    const SizedBox(height: 12),
+                    Text(yazi, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Renk.yazi)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Her ana bölümde aynı yerde (sol üst) duran "Ana sayfa" düğmesi.
+class AnaSayfaDugmesi extends StatelessWidget {
+  const AnaSayfaDugmesi({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: 'Ana sayfa',
+        iconSize: 30,
+        icon: const Icon(Icons.home),
+        onPressed: () => Navigator.maybePop(context),
+      );
 }

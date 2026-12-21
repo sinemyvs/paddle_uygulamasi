@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'gorunum.dart';
 
-const surum = '1.0.0'; // pubspec.yaml ile aynı (test/arayuz_test.dart)
+const surum = '1.1.0'; // pubspec.yaml ile aynı (test/arayuz_test.dart)
 
 /// (iş, model, hazırlayan, lisans, değişiklik)
 const _modeller = [
@@ -41,7 +41,7 @@ class HakkindaSayfasi extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           kart(const [
-            Text('Ürün Okuyucu $surum', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text('Sesli Etiket $surum', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             SizedBox(height: 6),
             Text('Görme engelli kişilerin market ürünlerinin bilgilerini dinleyebilmesi için hazırlanan staj projesi.',
                 style: yazi),
@@ -50,7 +50,8 @@ class HakkindaSayfasi extends StatelessWidget {
           kart(const [
             Text(
                 'Okuma, konuşma ve soru cevaplama telefonun içinde yapılır, internet gerekmez. Fotoğraflar, ürünler '
-                've ses kayıtları yalnız bu telefonda durur; siz Dosyaları gönder demedikçe bir yere gönderilmez.',
+                've ses kayıtları yalnız bu telefonda durur; siz Dosyaları gönder demedikçe bir yere gönderilmez. '
+                'Alerji listeniz gönderilen dosyaya da konmaz.',
                 style: yazi),
           ]),
           const Baslik('Uyarı'),
@@ -75,7 +76,7 @@ class HakkindaSayfasi extends StatelessWidget {
             simge: Icons.description_outlined,
             yazi: 'Bütün lisanslar',
             renkler: Renk.dinle,
-            dokun: () => showLicensePage(context: context, applicationName: 'Ürün Okuyucu', applicationVersion: surum),
+            dokun: () => showLicensePage(context: context, applicationName: 'Sesli Etiket', applicationVersion: surum),
           ),
         ],
       ),

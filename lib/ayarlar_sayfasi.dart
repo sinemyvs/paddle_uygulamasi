@@ -3,12 +3,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'alerji_sayfasi.dart';
 import 'ayarlar.dart';
 import 'deneme_sayfasi.dart';
 import 'gonder.dart';
 import 'gorunum.dart';
 import 'hakkinda_sayfasi.dart';
 import 'ses/ses_servisi.dart';
+import 'soru/alerji.dart' show alerjiAdi;
+import 'stt/sesli_secim.dart';
+import 'telefon.dart';
 
 class AyarlarSayfasi extends StatefulWidget {
   final Directory klasor;
@@ -21,6 +25,16 @@ class AyarlarSayfasi extends StatefulWidget {
 class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
   final _a = Ayarlar.ornek;
   bool _gonderiliyor = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && SesliSecim.acik(context)) {
+        SesliSecim.ornek.soyle('Ayarlar. En üstte alerjileriniz, altında sesli menü ve konuşma hızı var.');
+      }
+    });
+  }
 
   void _bildir(String s) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
 
@@ -65,6 +79,15 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
     setState(() {});
   }
 
+  Future<void> _tarihBildirimi(bool ac) async {
+    if (ac && !await Telefon.bildirimIzni()) {
+      if (mounted) _bildir('Bildirim izni yok. iPhone Ayarlarında Sesli Etiket bölümünden açabilirsiniz.');
+      return;
+    }
+    _a.degistir((a) => a.tarihBildirimi = ac);
+    await Telefon.bildirimleriYenile(widget.klasor);
+  }
+
   Future<void> _dene() async {
     try {
       await SesServisi.ornek.oku('Konuşma hızı böyle.');
@@ -101,17 +124,53 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
   Widget build(BuildContext context) {
     final sesler = _sesKayitlari;
     final mb = sesler.fold(0, (t, f) => t + f.lengthSync()) / 1e6;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ayarlar')),
+    return DokununcaSus(
+        child: Scaffold(
+      appBar: AppBar(leading: const AnaSayfaDugmesi(), title: const Text('Ayarlar')),
       body: ListenableBuilder(
         listenable: _a,
         builder: (context, _) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [
+            const Baslik('Alerji uyarısı'),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Icons.warning_amber_rounded),
+                title: const Text('Alerjilerim'),
+                subtitle: Text(_a.alerjiler.isEmpty
+                    ? 'Seçerseniz üründe geçince uygulama uyarır'
+                    : _a.alerjiler.map(alerjiAdi).join(', ')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AlerjiSayfasi())),
+              ),
+            ),
+            const Baslik('Hatırlatma'),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: SwitchListTile(
+                secondary: const Icon(Icons.notifications_outlined),
+                title: const Text('Son kullanma tarihi bildirimi'),
+                subtitle: const Text('Kayıtlı ürünler için 2 gün önce ve son gün saat 10.00'),
+                value: _a.tarihBildirimi,
+                onChanged: _tarihBildirimi,
+              ),
+            ),
             const Baslik('Ses'),
             Card(
               clipBehavior: Clip.antiAlias,
               child: Column(children: [
+                _secenekler(
+                    'Sesli menü (açılışta konuşma)',
+                    Icons.campaign_outlined,
+                    const {
+                      AcilisSozu.once: 'Önce uzun, sonra kısa',
+                      AcilisSozu.uzun: 'Hep uzun',
+                      AcilisSozu.kisa: 'Kısa',
+                      AcilisSozu.kapali: 'Kapalı',
+                    },
+                    _a.acilis,
+                    (v) => _a.degistir((a) => a.acilis = v)),
                 SwitchListTile(
                   secondary: const Icon(Icons.record_voice_over_outlined),
                   title: const Text('Sesli yönlendirme'),
@@ -124,6 +183,13 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
                   title: const Text('Kaydedince özeti oku'),
                   value: _a.kayittaOku,
                   onChanged: (v) => _a.degistir((a) => a.kayittaOku = v),
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.graphic_eq),
+                  title: const Text('Okurken bip sesi'),
+                  subtitle: const Text('Yazı ne kadar net görünüyorsa o kadar sık çalar'),
+                  value: _a.bip,
+                  onChanged: (v) => _a.degistir((a) => a.bip = v),
                 ),
                 _secenekler('Konuşma hızı', Icons.speed, Ayarlar.hizlar, _a.hiz, (v) {
                   _a.degistir((a) => a.hiz = v);
@@ -230,6 +296,6 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

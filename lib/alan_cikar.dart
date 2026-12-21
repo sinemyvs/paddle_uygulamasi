@@ -1472,6 +1472,18 @@ class UrunTablosu {
     kareSayisi = 0;
   }
 
+  /// "Yanlış okudu": alanın oyları silinir, baştan oylanır (diğer alanlar kalır).
+  void alanSifirla(String alan) {
+    _puan.remove(alan);
+    _kare.remove(alan);
+    _ornek.removeWhere((k, _) => k.startsWith('$alan|'));
+    if (listeAlanlari.contains(alan)) {
+      _malzeme[alan]!.clear();
+      _listeKare[alan] = 0;
+    }
+    if (alan == 'fiyat') etiket = null;
+  }
+
   void ekle(List<Satir> satirlar) => ekleAdaylar(alanlariCikar(satirlar));
 
   /// [alanlariCikar] sonucunu ekler ([UrunTakip] kareyi önce inceleyip sonra ekliyor).

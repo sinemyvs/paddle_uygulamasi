@@ -60,7 +60,9 @@ class SoruServisi {
 
   /// Dinlemeye başlar. Mikrofon izni yoksa false döner. Kullanıcı susunca (ya da 5 sn hiç konuşmazsa,
   /// ya da 10 sn dolunca) [kendiBitti] çağrılır; o zaman [bitir] çağrılmalı.
-  Future<bool> baslat({VoidCallback? kendiBitti}) async {
+  /// [amac] kayda yazılır: soru ya da menu.
+  Future<bool> baslat({VoidCallback? kendiBitti, String amac = 'soru'}) async {
+    await kapaniyor;
     if (dinliyor.value) return true;
     if (!await _kayitci.hasPermission()) return false;
     await SesServisi.ornek.durdur();
@@ -72,6 +74,7 @@ class SoruServisi {
     _vadTampon.clear();
     _sira = Future.value();
     _kendiBitti = kendiBitti;
+    _amac = amac;
     _ham.clear();
     _artik = null;
     canliMetin.value = '';
@@ -133,8 +136,20 @@ class SoruServisi {
     if (identical(akis, _akis)) canliMetin.value = akis.metin;
   }
 
+  String _amac = 'soru';
+  Future<String>? _bitiyor;
+
+  /// Kapanmakta olan dinleme varsa bitmesi (hatası yutulur).
+  Future<void> get kapaniyor async {
+    try {
+      await _bitiyor;
+    } catch (_) {}
+  }
+
   /// Dinlemeyi bitirir, anlaşılan yazıyı döner (boş olabilir; [sonDurum] sessiz ise hiç konuşma duyulmadı).
-  Future<String> bitir() async {
+  Future<String> bitir() => _bitiyor ??= _bitir().whenComplete(() => _bitiyor = null);
+
+  Future<String> _bitir() async {
     if (!dinliyor.value) return '';
     _zamanlayici?.cancel();
     _kendiBitti = null;
@@ -175,6 +190,7 @@ class SoruServisi {
       await File('${klasor.path}/soru_log.jsonl').writeAsString(
           '${jsonEncode({
             'zaman': z.toIso8601String(),
+            'amac': _amac,
             'dosya': sakla ? ad : null,
             'anlasilan': metin,
             'ses_sn': double.parse((pcm.length / 2 / ornekleme).toStringAsFixed(2)),

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'gorunum.dart';
 import 'ses/ses_servisi.dart';
+import 'stt/sesli_secim.dart';
+import 'yonlendirme/komut.dart';
 
 class YardimBolumu {
   final String baslik;
@@ -14,10 +16,20 @@ class YardimBolumu {
 
 const yardimBolumleri = [
   YardimBolumu('Ürün okuma', Icons.photo_camera, Renk.oku, [
-    'Ana sayfada Ürün oku düğmesine dokunun.',
+    'Ana sayfada sol üstteki Ürün oku düğmesine dokunun ya da ürün oku deyin.',
     'Ürünü kameradan yaklaşık 25 santimetre uzakta tutun.',
     'Paketi yavaşça çevirin. Uygulama neyin okunduğunu ve neyin eksik kaldığını söyler.',
-    'Bitince Kaydet düğmesine ya da kamera görüntüsüne iki kez dokunun.',
+    'Bir bilgi yanlışsa Yanlış okudu düğmesine dokunup onu seçin. Uygulama yeniden okur.',
+    'Ürün okundu dedikten sonra telefon titrer. Dinle, soru sor ya da kaydet diyebilir, düğmelere de dokunabilirsiniz.',
+  ]),
+  YardimBolumu('Sesli menü', Icons.record_voice_over, Renk.sor, [
+    'Ana sayfada dört köşede dört düğme vardır: Ürün oku, Ürünlerim, Yardım ve Ayarlar.',
+    'Ekranın en altında, boydan boya Söyleyerek seç düğmesi vardır. Mikrofonu yeniden açar.',
+    'Parmağınızı ekranda gezdirin: altındaki düğmenin adı söylenir, kaldırınca o düğme açılır.',
+    'Siri ile de açabilirsiniz. Hey Siri, Sesli Etiket ile ürün oku deyin.',
+    'Telefon titreyince düğmenin adını söyleyin. Ekrana dokunursanız konuşma hemen kesilir.',
+    'Her bölümde sol üstteki düğme ana sayfaya döner.',
+    'Açılış konuşmasını Ayarlar bölümünden kısaltabilir ya da kapatabilirsiniz.',
   ]),
   YardimBolumu('Soru sorma', Icons.mic, Renk.sor, [
     'Soru sor düğmesine bir kez dokunun, telefon titreyince konuşun.',
@@ -31,21 +43,56 @@ const yardimBolumleri = [
     'İçinde fındık var mı?',
     'Alerjen var mı?',
     'Kaç kalori?',
+    'İçindekileri oku. Okunan bütün malzemeler söylenir, ekrana dokununca susar.',
+    'Nasıl pişirilir?',
+  ]),
+  YardimBolumu('Alerji uyarısı', Icons.health_and_safety_outlined, Renk.yardim, [
+    'Ayarlar bölümünde Alerjilerim sayfasını açın ve alerjenlerinizi seçin.',
+    'Seçtiğiniz alerjen okunan üründe geçerse telefon titrer ve uygulama siz sormadan uyarır.',
+    'Uyarı gelmemesi ürünün güvenli olduğunu göstermez.',
   ]),
   YardimBolumu('Kaydedilen ürünler', Icons.inventory_2, Renk.urunler, [
     'Ürünlerim bölümünde kaydettiğiniz ürünler durur.',
     'Ürünleri arayabilir, son kullanma tarihine göre sıralayabilirsiniz.',
+    'Ürünün içindeki Karşılaştır düğmesiyle iki ürünü karşılaştırabilirsiniz.',
+    'Kaydettiğiniz ürünü yeniden okutursanız uygulama barkodundan tanıyabilir.',
+    'Ayarlar bölümünden son kullanma tarihi bildirimini açabilirsiniz.',
     'Ürüne dokununca bütün bilgileri açılır. Orada da soru sorabilirsiniz.',
   ]),
   YardimBolumu('Dikkat', Icons.warning_amber_rounded, Renk.dinle, [
     'Uygulama yazıları yanlış ya da eksik okuyabilir.',
     'Alerjiniz varsa yalnız uygulamaya güvenmeyin, paketi birine de okutun.',
-    'Pişirme bilgisi henüz okunamıyor.',
+    'Pişirme bilgisi olduğu gibi okunur, eksik ya da karışık olabilir.',
   ]),
 ];
 
-class YardimSayfasi extends StatelessWidget {
+class YardimSayfasi extends StatefulWidget {
   const YardimSayfasi({super.key});
+
+  @override
+  State<YardimSayfasi> createState() => _YardimSayfasiState();
+}
+
+class _YardimSayfasiState extends State<YardimSayfasi> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _karsila());
+  }
+
+  Future<void> _karsila() async {
+    if (!mounted || !SesliSecim.acik(context)) return;
+    final basliklar = [for (final b in yardimBolumleri) b.baslik];
+    final metin = await SesliSecim.ornek.sor('Yardım. Hangisini dinlemek istersiniz? ${basliklar.join(', ')}.');
+    if (metin == null || metin.isEmpty || !mounted) return;
+    if (kameraKomutu(metin) == Komut.anaSayfa) {
+      Navigator.maybePop(context);
+      return;
+    }
+    final i = baslikBul(metin, basliklar);
+    if (i != null) return _dinle(context, yardimBolumleri[i]);
+    await SesliSecim.ornek.soyle('Anlayamadım. Dinlemek istediğiniz bölümün düğmesine dokunun.');
+  }
 
   Future<void> _dinle(BuildContext context, YardimBolumu b) async {
     final m = ScaffoldMessenger.of(context);
@@ -58,8 +105,9 @@ class YardimSayfasi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Yardım'), actions: const [SusturDugmesi()]),
+    return DokununcaSus(
+        child: Scaffold(
+      appBar: AppBar(leading: const AnaSayfaDugmesi(), title: const Text('Yardım'), actions: const [SusturDugmesi()]),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -93,7 +141,7 @@ class YardimSayfasi extends StatelessWidget {
             ),
         ],
       ),
-    );
+    ));
   }
 }
 

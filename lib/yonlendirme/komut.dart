@@ -1,0 +1,65 @@
+// Sesli menü komutları: düğmelerin adları söylenince tanınır. Kısa sözlerdir; anlaşılmayan söz null döner.
+// Tanıma denemesi: stt_dene/komutlar.py (yapay ses, 12 komut x 12 okuma, yarısı 10 dB gürültülü: 144/144).
+import '../soru/soru_cevap.dart' show katla;
+
+enum Komut { urunOku, urunlerim, yardim, ayarlar, anaSayfa, dinle, kaydet, soruSor, yanlis, soyle }
+
+List<String> _kelimeler(String metin) => katla(metin).split(' ');
+
+/// Giriş ekranında söylenen söz.
+Komut? girisKomutu(String metin) {
+  final k = _kelimeler(metin);
+  bool bas(String s) => k.any((w) => w.startsWith(s));
+  if (bas('yardim')) return Komut.yardim;
+  if (bas('ayar')) return Komut.ayarlar;
+  if (bas('urunler')) return Komut.urunlerim; // "ürünlerimi oku" da listeyi açar
+  if (k.any((w) => const {'oku', 'okut', 'okuma', 'okumak', 'okutmak', 'kamera', 'kamerayi'}.contains(w))) {
+    return Komut.urunOku;
+  }
+  return null;
+}
+
+/// Kamera ekranında söylenen söz. Uzun söz komut değil sorudur.
+Komut? kameraKomutu(String metin) {
+  final k = _kelimeler(metin);
+  if (k.length > 4) return null;
+  final soz = k.join(' ');
+  bool bas(String s) => k.any((w) => w.startsWith(s));
+  if (bas('yanlis')) return Komut.yanlis;
+  if (bas('kaydet')) return Komut.kaydet;
+  if (soz.startsWith('ana sayfa')) return Komut.anaSayfa;
+  if (k.length <= 2 && bas('soru')) return Komut.soruSor;
+  if (k.first == 'dinle' || soz == 'ozeti dinle') return Komut.dinle;
+  return null;
+}
+
+/// "Fiyat yanlış": yanlış denen bilgi (YenidenOkuma.alanlari anahtarı); söylenmediyse null.
+String? yanlisGrup(String metin) {
+  const baslar = {
+    'fiyat': 'fiyat', 'tarih': 'skt', 'miktar': 'gramaj', 'gram': 'gramaj', 'icindeki': 'icindekiler',
+    'besin': 'besin', 'marka': 'urun', 'adi': 'urun', 'isim': 'urun', 'ismi': 'urun',
+  };
+  for (final w in _kelimeler(metin)) {
+    for (final e in baslar.entries) {
+      if (w.startsWith(e.key)) return e.value;
+    }
+  }
+  return null;
+}
+
+/// Söylenen bölüm adına en çok uyan başlığın sırası; uyan yoksa ya da eşitlik varsa null.
+int? baslikBul(String metin, List<String> basliklar) {
+  final k = _kelimeler(metin);
+  var enIyi = 0;
+  int? sonuc;
+  for (var i = 0; i < basliklar.length; i++) {
+    final uyan = _kelimeler(basliklar[i]).where(k.contains).length;
+    if (uyan > enIyi) {
+      enIyi = uyan;
+      sonuc = i;
+    } else if (uyan == enIyi) {
+      sonuc = null;
+    }
+  }
+  return sonuc;
+}

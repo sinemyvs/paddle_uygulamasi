@@ -32,15 +32,42 @@ String ozetCumlesi(Map<String, (String, bool)> satir) {
     eksik.add('son kullanma tarihini');
   }
   if (eksik.isNotEmpty) parca.add('${_birlestir(eksik)} okuyamadım.'.replaceFirstMapped(RegExp('^.'), (m) => m[0]!.toUpperCase()));
+  parca.add(_eminDegil(satir, const {
+    'marka': 'marka', 'gramaj': 'miktar', 'fiyat': 'fiyat', 'skt': 'son kullanma tarihi',
+  }));
+  parca.remove('');
   return parca.join(' ');
 }
 
+/// Tek karede okunan (kesinleşmemiş) bilgiler sonda, adıyla söylenir: kullanıcı neyi yeniden okutacağını bilsin.
+String _eminDegil(Map<String, (String, bool)> satir, Map<String, String> adlar) {
+  final l = [
+    for (final e in adlar.entries)
+      if (satir[e.key] case (final v, false) when v.trim().isNotEmpty) e.value,
+  ];
+  return l.isEmpty ? '' : '${l.length == 1 ? 'Şundan' : 'Şunlardan'} emin değilim: ${_birlestir(l)}.';
+}
+
+/// Listenin tamamı varsa o; eski kayıtlarda yalnız ilk 5 malzeme var.
+String icindekilerAlani(Map<String, (String, bool)> satir) =>
+    (satir['icindekiler']?.$1 ?? '').trim().isEmpty ? 'icindekiler_ilk5' : 'icindekiler';
+
+/// Okunan bütün malzemeler, sayısıyla (kullanıcı listenin kısa kesilip kesilmediğini anlayabilsin).
+String icindekilerCumlesi(Map<String, (String, bool)> satir) {
+  final l = [
+    for (final m in (satir[icindekilerAlani(satir)]?.$1 ?? '').split(';'))
+      if (m.trim().isNotEmpty) _kucukse(m.trim()),
+  ];
+  return l.isEmpty ? 'İçindekileri okuyamadım.' : 'İçindekiler, ${l.length} malzeme: ${l.join(', ')}.';
+}
+
 String ayrintiCumlesi(Map<String, (String, bool)> satir) {
-  String d(String alan) => (satir[alan]?.$1 ?? '').trim();
   final parca = <String>[];
-  final maddeler = [for (final m in d('icindekiler_ilk5').split(';')) if (m.trim().isNotEmpty) _kucukse(m.trim())];
-  parca.add(maddeler.isEmpty ? 'İçindekileri okuyamadım.' : 'İçindekiler: ${maddeler.join(', ')}.');
+  final alan = icindekilerAlani(satir);
+  parca.add(icindekilerCumlesi(satir));
   parca.add(besinCumlesi(satir));
+  parca.add(_eminDegil(satir, {alan: 'içindekiler', 'kalori': 'kalori', ..._besinAdi}));
+  parca.remove('');
   return parca.join(' ');
 }
 

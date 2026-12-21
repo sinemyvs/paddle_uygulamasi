@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paddle_ocr/ana_sayfa.dart';
 import 'package:paddle_ocr/ayarlar.dart';
 import 'package:paddle_ocr/gorunum.dart';
 import 'package:paddle_ocr/hakkinda_sayfasi.dart';
 import 'package:paddle_ocr/main.dart';
+import 'package:paddle_ocr/stt/sesli_secim.dart';
 import 'package:paddle_ocr/urun_kayitlari.dart';
 
 final _ekran = Platform.environment['EKRAN_KLASORU'];
@@ -32,16 +34,60 @@ Directory _klasor({bool bos = false}) {
   return k;
 }
 
-Future<void> _ac(WidgetTester t, Directory k, {double yazi = 1, ThemeMode tema = ThemeMode.light}) async {
+/// Sesli menü yerine geçer: söylenenleri toplar, sıradaki yanıtı verir.
+class _SahteSes extends SesliSecim {
+  final List<String?> yanitlar;
+  final List<String> sozler = [];
+  _SahteSes(this.yanitlar);
+  @override
+  bool get konusuyor => false;
+  @override
+  Future<void> soyle(String soz) async => sozler.add(soz);
+  @override
+  Future<String?> sor(String soz) async {
+    sozler.add(soz);
+    return yanitlar.isEmpty ? null : yanitlar.removeAt(0);
+  }
+
+  @override
+  void iptal() {}
+}
+
+_SahteSes _sahte(List<String?> yanitlar) {
+  final s = _SahteSes(yanitlar);
+  SesliSecim.ornek = s;
+  addTearDown(() => SesliSecim.ornek = SesliSecim());
+  return s;
+}
+
+String? _siri; // 'oku': uygulama Siri ile açıldı
+
+Future<void> _ac(WidgetTester t, Directory k,
+    {double yazi = 1, ThemeMode tema = ThemeMode.light, AcilisSozu acilis = AcilisSozu.kapali}) async {
   t.view.physicalSize = const Size(393 * 2, 852 * 2); // iPhone 15
   t.view.devicePixelRatio = 2;
   t.platformDispatcher.textScaleFactorTestValue = yazi;
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('urun_okuyucu/telefon'), (c) async => c.method == 'acilis' ? _siri : null);
   Ayarlar.ornek.yukle(k);
-  Ayarlar.ornek.degistir((a) => a.tema = tema);
+  Ayarlar.ornek.degistir((a) => a
+    ..tema = tema
+    ..acilis = acilis);
   await t.pumpWidget(RepaintBoundary(key: const Key('ekran'), child: Uygulama(klasor: k)));
   await t.pumpAndSettle();
+}
+
+/// Kamera ekranında dönen simge bitmediği için pumpAndSettle kullanılmaz.
+Future<void> _acBekleme(WidgetTester t, Directory k) async {
+  t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('urun_okuyucu/telefon'), (c) async => c.method == 'acilis' ? _siri : null);
+  Ayarlar.ornek.yukle(k);
+  await t.pumpWidget(Uygulama(klasor: k));
+  for (var i = 0; i < 10; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
 }
 
 Future<void> _cek(WidgetTester t, String ad) async {
@@ -55,7 +101,12 @@ Future<void> _cek(WidgetTester t, String ad) async {
 }
 
 Future<void> _sekme(WidgetTester t, String ad) async {
-  await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(ad)));
+  if (find.byTooltip('Ana sayfa').evaluate().isNotEmpty) {
+    await t.tap(find.byTooltip('Ana sayfa'));
+    await t.pumpAndSettle(const Duration(milliseconds: 500));
+  }
+  if (ad == 'Ana sayfa') return;
+  await t.tap(find.text(ad));
   await t.pumpAndSettle();
 }
 
@@ -69,7 +120,7 @@ void main() {
   });
 
   for (final (yazi, tema) in [(1.0, ThemeMode.light), (1.0, ThemeMode.dark), (2.0, ThemeMode.light)]) {
-    testWidgets('dört sekme: taşma yok, etiket ve dokunma alanı yeterli (yazı $yazi, ${tema.name})', (t) async {
+    testWidgets('giriş ve bölümler: taşma yok, etiket ve dokunma alanı yeterli (yazı $yazi, ${tema.name})', (t) async {
       final s = t.ensureSemantics();
       await _ac(t, _klasor(), yazi: yazi, tema: tema);
       for (final ad in ['Ana sayfa', 'Ürünlerim', 'Yardım', 'Ayarlar']) {
@@ -90,11 +141,13 @@ void main() {
           const MethodChannel('com.llfbandit.record/messages'), (_) async => null);
       await _ac(t, _klasor(), yazi: yazi);
       await _sekme(t, 'Ürünlerim');
+      await t.scrollUntilVisible(find.textContaining('Örnek A'), 200, scrollable: find.byType(Scrollable).first);
       await t.ensureVisible(find.textContaining('Örnek A'));
       await t.pumpAndSettle();
       await t.tap(find.textContaining('Örnek A'));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
+      await t.scrollUntilVisible(find.textContaining('kakao'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.textContaining('kakao'), findsOneWidget); // listenin tamamı
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
       await _cek(t, 'ayrinti_$yazi');
@@ -115,11 +168,114 @@ void main() {
     });
   }
 
-  testWidgets('kayıt yokken ana sayfa ve Ürünlerim', (t) async {
-    await _ac(t, _klasor(bos: true));
-    expect(find.text('Son ürün'), findsNothing);
-    await t.tap(find.text('Nasıl kullanılır?'));
+  testWidgets('sesli giriş: önce uzun, üç açılıştan sonra kısa; söylenen bölüm açılır', (t) async {
+    final k = _klasor();
+    final s = _sahte(['ayarlar', null]);
+    await _ac(t, k, acilis: AcilisSozu.once);
+    expect(s.sozler.first, '$uzunKarsilama$mikrofonNotu');
+    expect(find.text('Alerjilerim'), findsOneWidget);
+    expect(s.sozler.last, startsWith('Ayarlar.'));
+    await t.tap(find.byTooltip('Ana sayfa'));
+    await t.pumpAndSettle(const Duration(milliseconds: 500));
+    expect(s.sozler.last, 'Ana sayfa. $kisaKarsilama');
+    Ayarlar.ornek.degistir((a) => a.acilisSayisi = 3);
+    await t.pumpWidget(const SizedBox());
+    s.sozler.clear();
+    await t.pumpWidget(Uygulama(klasor: k));
     await t.pumpAndSettle();
+    expect(s.sozler, [kisaKarsilama]);
+  });
+
+  testWidgets('anlaşılmayan söz bir kez daha sorulur, sonra düğmeler hatırlatılır', (t) async {
+    final s = _sahte(['hava nasıl', 'bilmem']);
+    await _ac(t, _klasor(), acilis: AcilisSozu.kisa);
+    expect(s.sozler, [kisaKarsilama, anlasilmadi, 'Anlayamadım. Ekrandaki düğmelere dokunabilirsiniz.']);
+  });
+
+  testWidgets('Ürünlerim son ürünü sorar; söylenmezse sessiz kalır', (t) async {
+    final s = _sahte(['ürünlerim', '']);
+    await _ac(t, _klasor(), acilis: AcilisSozu.kisa);
+    expect(s.sozler.last, '3 kayıtlı ürününüz var. Son ürün Örnek C, 65 g. Dinlemek ister misiniz?');
+  });
+
+  testWidgets('parmak gezdirince düğmenin adı söylenir, kaldırınca açılır', (t) async {
+    final s = _sahte([]);
+    await _ac(t, _klasor(), acilis: AcilisSozu.kisa);
+    s.sozler.clear();
+    final g = await t.startGesture(t.getCenter(find.text('Ürün oku')));
+    await t.pump(const Duration(milliseconds: 400));
+    await g.moveTo(t.getCenter(find.text('Yardım')));
+    await t.pump(const Duration(milliseconds: 400));
+    await g.moveTo(t.getCenter(find.text('Ayarlar')));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(s.sozler, ['Ürün oku', 'Yardım', 'Ayarlar']);
+    await _cek(t, 'parmak');
+    await g.moveTo(t.getCenter(find.text('Söyleyerek seç')));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(s.sozler.last, 'Söyleyerek seç');
+    await g.moveTo(t.getCenter(find.text('Ayarlar')));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(find.text('Alerjilerim'), findsOneWidget);
+  });
+
+  testWidgets('parmak düğmelerin dışında kalkarsa bir şey açılmaz', (t) async {
+    await _ac(t, _klasor());
+    final g = await t.startGesture(t.getCenter(find.text('Yardım')));
+    await g.moveTo(const Offset(1, 1));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(find.text('Söyleyerek seç'), findsOneWidget);
+  });
+
+  testWidgets('Siri ile açılınca karşılama yok, doğrudan kamera', (t) async {
+    _siri = 'oku';
+    addTearDown(() => _siri = null);
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.llfbandit.record/messages'), (_) async => null);
+    final s = _sahte([]);
+    final k = _klasor();
+    await _acBekleme(t, k);
+    expect(s.sozler, isEmpty);
+    expect(find.text('Kaydet'), findsOneWidget);
+  });
+
+  testWidgets('en alttaki Söyleyerek seç: mikrofon açılır, konuşulmazsa yeri hatırlatılır', (t) async {
+    await _ac(t, _klasor());
+    final s = _sahte(['', 'yardım']);
+    await t.tap(find.text('Söyleyerek seç'));
+    await t.pumpAndSettle();
+    expect(s.sozler, ['', duyulmadi]);
+    await t.tapAt(const Offset(196, 838)); // ekranın en altı
+    await t.pumpAndSettle();
+    expect(find.text('Ürün okuma'), findsOneWidget);
+  });
+
+  testWidgets('iki ürün karşılaştırılır', (t) async {
+    await _ac(t, _klasor());
+    await _sekme(t, 'Ürünlerim');
+    await t.ensureVisible(find.textContaining('Örnek A'));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Örnek A'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Karşılaştır'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Örnek B · 750 g').last);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Az olan Örnek A'), findsOneWidget);
+  });
+
+  testWidgets('VoiceOver açıkken uygulama kendiliğinden konuşmaz', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final s = _sahte([]);
+    await _ac(t, _klasor(), acilis: AcilisSozu.uzun);
+    expect(s.sozler, isEmpty);
+  });
+
+  testWidgets('kayıt yokken Yardım ve Ürünlerim', (t) async {
+    await _ac(t, _klasor(bos: true));
+    await _sekme(t, 'Yardım');
     expect(find.text('Ürün okuma'), findsOneWidget);
     await _sekme(t, 'Ürünlerim');
     expect(find.textContaining('Henüz kayıtlı ürün yok'), findsOneWidget);
@@ -160,15 +316,50 @@ void main() {
     await t.tap(find.text('Hakkında'));
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
-    expect(find.textContaining('Ürün Okuyucu $surum'), findsOneWidget);
+    expect(find.textContaining('Sesli Etiket $surum'), findsOneWidget);
     expect(File('pubspec.yaml').readAsStringSync(), contains('version: $surum+'));
     await _cek(t, 'hakkinda');
+  });
+
+  testWidgets('alerji seçilir, saklanır; listede ve ayrıntıda uyarı görünür', (t) async {
+    final s = t.ensureSemantics();
+    final k = _klasor();
+    await _ac(t, k);
+    await _sekme(t, 'Ayarlar');
+    await t.tap(find.text('Alerjilerim'));
+    await t.pumpAndSettle();
+    await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
+    await t.scrollUntilVisible(find.text('Fındık'), 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.text('Fındık'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Fındık'));
+    await t.pumpAndSettle();
+    await _cek(t, 'alerjilerim');
+    Ayarlar.ornek.yukle(k);
+    expect(Ayarlar.ornek.alerjiler, {'fındık'});
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await _sekme(t, 'Ürünlerim');
+    await t.scrollUntilVisible(find.text('Alerji uyarısı'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Alerji uyarısı'), findsOneWidget);
+    await _cek(t, 'alerji_liste');
+    await t.ensureVisible(find.textContaining('Örnek A'));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Örnek A'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Dikkat! Alerji listenizden fındık bulundu'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await _cek(t, 'alerji_ayrinti');
+    s.dispose();
   });
 
   testWidgets('ayar değişince saklanır', (t) async {
     final k = _klasor();
     await _ac(t, k);
     await _sekme(t, 'Ayarlar');
+    await t.ensureVisible(find.text('Sesli yönlendirme'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Sesli yönlendirme'));
     await t.pumpAndSettle();
     Ayarlar.ornek.yukle(k);
