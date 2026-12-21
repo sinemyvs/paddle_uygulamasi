@@ -56,6 +56,7 @@ class RenkliDugme extends StatelessWidget {
   final bool mesgul;
   final bool parmakla; // dokunuşu üst öğe izler (giriş ekranında parmak gezdirme); [dokun] VoiceOver içindir
   final bool secili;
+  final bool dikey; // dar yer: simge üstte, yazı altta
   const RenkliDugme({
     super.key,
     required this.simge,
@@ -67,6 +68,7 @@ class RenkliDugme extends StatelessWidget {
     this.mesgul = false,
     this.parmakla = false,
     this.secili = false,
+    this.dikey = false,
   });
 
   @override
@@ -102,7 +104,16 @@ class RenkliDugme extends StatelessWidget {
             onTap: parmakla ? null : dokun,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: buyuk ? 24 : 14, vertical: buyuk ? 30 : 14),
-              child: Row(
+              child: dikey
+                  ? Column(mainAxisSize: MainAxisSize.min, children: [
+                      if (mesgul)
+                        SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3, color: yaziRengi))
+                      else
+                        Icon(simge, size: 28, color: yaziRengi),
+                      const SizedBox(height: 4),
+                      FittedBox(fit: BoxFit.scaleDown, child: baslik),
+                    ])
+                  : Row(
                 children: [
                   if (mesgul)
                     SizedBox.square(

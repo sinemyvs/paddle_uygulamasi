@@ -2,28 +2,48 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paddle_ocr/ses/ozet_cumlesi.dart';
+import 'package:paddle_ocr/soru/soru_cevap.dart';
 import 'package:paddle_ocr/urun_kayitlari.dart';
+import 'package:paddle_ocr/ses/ozet_cumlesi.dart';
 
 Map<String, (String, bool)> _satir(Map<String, String> m) => {for (final e in m.entries) e.key: (e.value, true)};
 
 void main() {
+  setUp(() => simdikiZaman = () => DateTime(2026, 11, 1));
+  tearDown(() => simdikiZaman = DateTime.now);
+  test('ürün adı söylenir; marka iki kez geçmez; uzun karışık yazı ad sayılmaz', () {
+    String bas(String m, String a) => ozetCumlesi(_satir({'marka': m, 'urun_adi': a, 'gramaj': '60 g'})).split('.').first;
+    expect(bas('Knorr', 'DOMATES ÇORBASI'), 'Knorr, domates çorbası, 60 g');
+    expect(bas('İçim', 'ICIM RAHAT SÜT'), 'ıcım rahat süt, 60 g');
+    expect(bas('Eti', 'Etimek'), 'Eti, Etimek, 60 g');
+    expect(ozetCumlesi(_satir({'marka': 'X', 'urun_adi': 'a b c d e f g h i'})), contains('Ürün adını'));
+    expect(ozetCumlesi({'urun_adi': ('KDV DAHİLDİR', false)}), startsWith('Ürün adını'));
+    expect(ozetCumlesi(_satir({'urun_adi': 'TETT 30.07.2027'})), startsWith('Ürün adını'));
+  });
+  test('tarih uyarısı özette ve cevapta', () {
+    String o(String t) => ozetCumlesi(_satir({'skt': t}));
+    expect(o('31/10/2026'), contains('31/10/2026. Dikkat, okuduğum tarihe göre son kullanma tarihi geçmiş.'));
+    expect(o('01/11/2026'), contains('Dikkat, bugün son gün.'));
+    expect(o('03/11/2026'), contains('2 gün kaldı.'));
+    expect(o('03/2027'), isNot(contains('kaldı')));
+    expect(cevapla('son kullanma tarihi ne zaman', _satir({'skt': '10/2026'})).metin, contains('geçmiş'));
+  });
   test('tam özet', () {
     expect(
         ozetCumlesi(_satir({'marka': 'UNO', 'gramaj': '450 g', 'fiyat': '101,50', 'skt': '22/12/2026', 'kalori': '239'})),
-        'uno, 450 g. Fiyatı 101,50 TL. Son kullanma tarihi 22/12/2026.');
+        'uno, 450 g. Fiyatı 101,50 TL. Son kullanma tarihi 22/12/2026. Ürün adını okuyamadım.');
   });
   test('okunamayanlar söylenir; birim ve ay/yıl tarihi', () {
     expect(ozetCumlesi(_satir({'marka': 'Pınar', 'gramaj': '0.06 kg', 'skt': '03/2027'})),
-        'Pınar, 60 g. Son kullanma tarihi Mart 2027. Fiyatı okuyamadım.');
+        'Pınar, 60 g. Son kullanma tarihi Mart 2027. Ürün adını ve fiyatı okuyamadım.');
     expect(ozetCumlesi(_satir({'gramaj': '1 l'})),
-        '1 L. Markayı, fiyatı ve son kullanma tarihini okuyamadım.');
-    expect(ozetCumlesi(_satir({})), 'Markayı, miktarı, fiyatı ve son kullanma tarihini okuyamadım.');
+        '1 L. Ürün adını, markayı, fiyatı ve son kullanma tarihini okuyamadım.');
+    expect(ozetCumlesi(_satir({})), 'Ürün adını, markayı, miktarı, fiyatı ve son kullanma tarihini okuyamadım.');
   });
   test('emin olunmayanlar adıyla söylenir', () {
     expect(
         ozetCumlesi({'marka': ('uno', true), 'gramaj': ('450 g', false), 'fiyat': ('10', true), 'skt': ('03/2027', false)}),
-        'uno, 450 g. Fiyatı 10 TL. Son kullanma tarihi Mart 2027. '
+        'uno, 450 g. Fiyatı 10 TL. Son kullanma tarihi Mart 2027. Ürün adını okuyamadım. '
         'Şunlardan emin değilim: miktar ve son kullanma tarihi.');
     expect(ayrintiCumlesi({'icindekiler_ilk5': ('un; su', true), 'tuz': ('1 g', false)}),
         endsWith('tuz 1 g. Şundan emin değilim: tuz.'));

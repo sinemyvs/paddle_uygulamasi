@@ -2,7 +2,7 @@
 // Tanıma denemesi: stt_dene/komutlar.py (yapay ses, 12 komut x 12 okuma, yarısı 10 dB gürültülü: 144/144).
 import '../soru/soru_cevap.dart' show katla;
 
-enum Komut { urunOku, urunlerim, yardim, ayarlar, anaSayfa, dinle, kaydet, soruSor, yanlis, soyle }
+enum Komut { urunOku, urunlerim, yardim, ayarlar, anaSayfa, dinle, kaydet, soruSor, yanlis, yeniUrun, tekrar, eksik, isikAc, isikKapat, soyle }
 
 List<String> _kelimeler(String metin) => katla(metin).split(' ');
 
@@ -26,7 +26,18 @@ Komut? kameraKomutu(String metin) {
   final soz = k.join(' ');
   bool bas(String s) => k.any((w) => w.startsWith(s));
   if (bas('yanlis')) return Komut.yanlis;
+  if (RegExp(r'^(yeni|sonraki|siradaki|baska) urun').hasMatch(soz)) return Komut.yeniUrun;
   if (bas('kaydet')) return Komut.kaydet;
+  if (RegExp(r'^(tekrar|tekrarla|tekrar (soyle|et|oku|dinle)\w*|bir daha (soyle|oku|dinle)\w*)$').hasMatch(soz)) {
+    return Komut.tekrar;
+  }
+  if (bas('eksik')) return Komut.eksik;
+  // "Işığı aç" çoğu kez "üşü aç" diye tanınıyor (12 denemenin 9'u). Bu ekranda açılıp kapanan tek şey ışık
+  // olduğundan iki kelimelik "… aç" / "… kapat" ışık sayılır.
+  final kapat = k.any((w) => RegExp(r'^(kapat|sondur)').hasMatch(w));
+  if (k.any((w) => RegExp(r'^(isi$|isi[kg]|fener)').hasMatch(w)) || (k.length == 2 && (k.last == 'ac' || k.last == 'kapat'))) {
+    return kapat ? Komut.isikKapat : Komut.isikAc;
+  }
   if (soz.startsWith('ana sayfa')) return Komut.anaSayfa;
   if (k.length <= 2 && bas('soru')) return Komut.soruSor;
   if (k.first == 'dinle' || soz == 'ozeti dinle') return Komut.dinle;

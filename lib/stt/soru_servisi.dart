@@ -60,7 +60,7 @@ class SoruServisi {
 
   /// Dinlemeye başlar. Mikrofon izni yoksa false döner. Kullanıcı susunca (ya da 5 sn hiç konuşmazsa,
   /// ya da 10 sn dolunca) [kendiBitti] çağrılır; o zaman [bitir] çağrılmalı.
-  /// [amac] kayda yazılır: soru ya da menu.
+  /// [amac] kayda yazılır: soru, menu ya da devam (uygulama kendiliğinden açtı).
   Future<bool> baslat({VoidCallback? kendiBitti, String amac = 'soru'}) async {
     await kapaniyor;
     if (dinliyor.value) return true;
@@ -185,7 +185,8 @@ class SoruServisi {
       String iki(int x) => x.toString().padLeft(2, '0');
       final ad = 'soru_${z.year}${iki(z.month)}${iki(z.day)}_${iki(z.hour)}${iki(z.minute)}${iki(z.second)}.wav';
       final pcm = _ham.takeBytes();
-      final sakla = Ayarlar.ornek.sesSakla;
+      // Kendiliğinden açılıp hiç konuşulmayan dinlemenin sesi saklanmaz (yer kaplamasın).
+      final sakla = Ayarlar.ornek.sesSakla && !(_amac == 'devam' && sonDurum == BekciDurumu.sessiz);
       if (sakla) await File('${klasor.path}/$ad').writeAsBytes(_wav16k(pcm));
       await File('${klasor.path}/soru_log.jsonl').writeAsString(
           '${jsonEncode({

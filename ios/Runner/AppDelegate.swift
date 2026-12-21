@@ -33,6 +33,9 @@ class Telefon {
       case "acilis":  // uygulama Siri ile mi açıldı?
         sonuc(self?.bekleyen)
         self?.bekleyen = nil
+      case "ekranAcik":  // kamera açıkken ekran kendiliğinden kilitlenmesin
+        UIApplication.shared.isIdleTimerDisabled = cagri.arguments as? Bool ?? false
+        sonuc(nil)
       case "izin":
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { oldu, _ in
           DispatchQueue.main.async { sonuc(oldu) }

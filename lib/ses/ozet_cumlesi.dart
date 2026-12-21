@@ -1,7 +1,9 @@
 // Kaydedilen ürün satırından sesli okunacak cümleler.
-//   ozetCumlesi    : marka, miktar, fiyat, son kullanma tarihi; okunamayanlar açıkça söylenir.
+//   ozetCumlesi    : marka, ürün adı, miktar, fiyat, son kullanma tarihi; okunamayanlar açıkça söylenir.
 //   ayrintiCumlesi : içindekiler ve besin değerleri (istenince okunur; hepsini baştan okumak çok uzun).
 // Değer hazırlığı tts_dene/seslendir.py'deki dinleme denemesiyle aynı.
+import '../soru/soru_cevap.dart' show katla;
+import '../urun_kayitlari.dart' show sktUyarisi;
 import 'metin_duzelt.dart';
 
 const _aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim',
@@ -18,7 +20,15 @@ String ozetCumlesi(Map<String, (String, bool)> satir) {
   final parca = <String>[];
   final eksik = <String>[];
   final marka = _kucukse(d('marka')), g = _okunurGramaj(d('gramaj'));
-  if (marka.isNotEmpty || g.isNotEmpty) parca.add('${[marka, g].where((s) => s.isNotEmpty).join(', ')}.');
+  // Emin olunmayan ad söylenmez: market kaydında bunlar hep paketteki başka yazılardı ("KDV dahildir" gibi).
+  // Çok uzun ya da tarih / parti numarası içeren yazı da ad değildir.
+  final hamAd = d('urun_adi');
+  final adOlur = (satir['urun_adi']?.$2 ?? false) && hamAd.split(RegExp(r'\s+')).length <= 8 && !RegExp(r'\d{4}').hasMatch(hamAd);
+  final ad = adOlur ? _kucukse(hamAd) : '';
+  final adda = marka.isNotEmpty && ' ${katla(ad)} '.contains(' ${katla(marka)} '); // marka iki kez söylenmesin
+  final bas = [if (!adda) marka, ad, g].where((s) => s.isNotEmpty).join(', ');
+  if (bas.isNotEmpty) parca.add('$bas.');
+  if (ad.isEmpty) eksik.add('ürün adını');
   if (marka.isEmpty) eksik.add('markayı');
   if (g.isEmpty) eksik.add('miktarı');
   if (d('fiyat').isNotEmpty) {
@@ -27,7 +37,7 @@ String ozetCumlesi(Map<String, (String, bool)> satir) {
     eksik.add('fiyatı');
   }
   if (d('skt').isNotEmpty) {
-    parca.add('Son kullanma tarihi ${_okunurTarih(d('skt'))}.');
+    parca.add('Son kullanma tarihi ${_okunurTarih(d('skt'))}.${sktUyarisi(d('skt'))}');
   } else {
     eksik.add('son kullanma tarihini');
   }

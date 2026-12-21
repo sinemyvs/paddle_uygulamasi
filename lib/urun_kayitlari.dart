@@ -40,6 +40,17 @@ DateTime? sktSonGun(String skt) {
   return gun < 1 || gun > ayinSonu.day ? null : DateTime(yil, ay, gun);
 }
 
+/// Şu an (testte sabitlenir).
+DateTime Function() simdikiZaman = DateTime.now;
+
+/// Tarihin ardından söylenecek uyarı; gerek yoksa ''.
+String sktUyarisi(String skt) => switch (sktDurumu(skt, simdikiZaman())) {
+      null => '',
+      'Tarihi geçmiş' => ' Dikkat, okuduğum tarihe göre son kullanma tarihi geçmiş.',
+      'Bugün son gün' => ' Dikkat, bugün son gün.',
+      final s => ' $s.',
+    };
+
 /// Listede uyarı: tarihi geçmiş ya da en çok [yakin] gün kalmış ürün; değilse null.
 String? sktDurumu(String skt, DateTime simdi, {int yakin = 30}) {
   final son = sktSonGun(skt);
@@ -107,6 +118,28 @@ List<UrunKaydi> kayitlariOku(Directory klasor) {
     for (final r in s.skip(1).toList().reversed)
       UrunKaydi({for (var i = 0; i < baslik.length && i < r.length; i++) baslik[i]: r[i]}),
   ];
+}
+
+/// Kayıttan sonra okunup kayıtta olmayan (ya da değişen) kesin bilgi var mı? Malzeme listesi her karede biraz
+/// değiştiği için yalnız kayıtta hiç yoksa sayılır; ürün adı da öyle.
+bool kayittanSonraYeni(Map<String, (String, bool)> kayit, Map<String, (String, bool)> simdi) {
+  for (final a in alanlar) {
+    final eski = kayit[a]?.$1 ?? '';
+    final (yeni, kesin) = simdi[a] ?? ('', false);
+    if (yeni.isEmpty || !kesin || yeni == eski) continue;
+    if (eski.isEmpty || !const {'urun_adi', 'icindekiler', 'icindekiler_ilk5'}.contains(a)) return true;
+  }
+  return false;
+}
+
+/// [no] numaralı satırın yerine yenisini yazar; satır silinmişse false.
+bool satiriDegistir(File csv, String no, List<String> hucreler) {
+  final s = csvCoz(csv.readAsStringSync());
+  final i = s.indexWhere((r) => r.first == no);
+  if (i < 1) return false;
+  s[i] = hucreler;
+  csv.writeAsStringSync('\ufeff${s.map((r) => r.map(_csvAlan).join(';')).join('\n')}\n');
+  return true;
 }
 
 /// Bu barkodla kaydedilmiş en yeni ürün.

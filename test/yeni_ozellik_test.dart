@@ -34,6 +34,25 @@ void main() {
     expect(karsilastir(a, UrunKaydi({'marka': 'X'})), contains('karşılaştıramıyorum'));
   });
 
+  test('kayıttan sonra yeni bilgi: boşken okunan ya da değişen kesin değer', () {
+    final k = {'marka': ('Pınar', true), 'fiyat': ('', false), 'icindekiler': ('süt', true)};
+    expect(kayittanSonraYeni(k, k), isFalse);
+    expect(kayittanSonraYeni(k, {...k, 'fiyat': ('40,00', false)}), isFalse); // tek karede okundu
+    expect(kayittanSonraYeni(k, {...k, 'fiyat': ('40,00', true)}), isTrue);
+    expect(kayittanSonraYeni(k, {...k, 'marka': ('Sütaş', true)}), isTrue);
+    expect(kayittanSonraYeni(k, {...k, 'icindekiler': ('süt; tuz', true)}), isFalse);
+  });
+
+  test('aynı kayıt güncellenir, ikinci satır oluşmaz', () {
+    final d = Directory.systemTemp.createTempSync('kayit');
+    final f = File('${d.path}/urun_tablosu.csv')..writeAsStringSync('\ufeffurun_no;marka;foto\n1;A;a.jpg\n2;B;\n');
+    expect(satiriDegistir(f, '1', ['1', 'A; "yeni"', 'b.jpg']), isTrue);
+    expect(satiriDegistir(f, '9', ['9', '', '']), isFalse);
+    final l = kayitlariOku(d);
+    expect([for (final k in l) (k.no, k.deger['marka'])], [('2', 'B'), ('1', 'A; "yeni"')]);
+    d.deleteSync(recursive: true);
+  });
+
   test('barkoddan tanıma', () {
     expect(barkodlaBul([b, a], '8690504117858'), a);
     expect(barkodlaBul([b, a], '1'), isNull);

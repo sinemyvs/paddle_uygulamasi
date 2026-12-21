@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import '../alan_cikar.dart' show trKucuk;
 import '../ses/ozet_cumlesi.dart';
+import '../urun_kayitlari.dart' show sktUyarisi;
 import 'yonetmelik.dart';
 
 class Cevap {
@@ -142,7 +143,7 @@ Cevap cevapla(String soru, Map<String, (String, bool)> satir) {
   // 2. Alan kalıpları
   if (q.contains('son kullanma') || q.contains('ne zaman') || kelime(['tarih', 'skt', 'yenebilir', 'tuket', 'bozul', 'bayat'])) {
     final t = d('skt');
-    return Cevap('skt', t.isEmpty ? 'Son kullanma tarihini okuyamadım.' : 'Son kullanma tarihi ${okunurTarih(t)}.${emin('skt')}');
+    return Cevap('skt', t.isEmpty ? 'Son kullanma tarihini okuyamadım.' : 'Son kullanma tarihi ${okunurTarih(t)}.${sktUyarisi(t)}${emin('skt')}');
   }
   if (!kimlik && kelime(['pisir', 'pisiyor', 'pisme', 'mikrodalga', 'firin', 'hazirla', 'kaynat'])) {
     final p = d('pisirme');

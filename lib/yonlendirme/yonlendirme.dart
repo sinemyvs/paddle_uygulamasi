@@ -36,7 +36,7 @@ class KareOzeti {
   }
 }
 
-enum SozTuru { bitti, okundu, yaziYok, tasiyor, sola, saga, netDegil, eksik }
+enum SozTuru { bitti, takildi, okundu, yaziYok, tasiyor, sola, saga, netDegil, eksik }
 
 class Soz {
   final SozTuru tur;
@@ -51,6 +51,10 @@ class Yonlendirme {
   static const enCokTekrar = 3; // aynı öneri ürün başına en çok (sürekli konuşmasın)
   static const yaziYokMs = 4000;
   static const ilerlemeYokMs = 8000; // bu kadar süre yeni bilgi okunmazsa eksikler söylenir
+  /// Bu kadar süre yeni bilgi gelmezse okunanlar ve eksikler özetlenir, söz kullanıcıya bırakılır. Marketteki
+  /// 32 kaydın 20'sinde bilgilerin hepsi okunamamıştı; "Ürün okundu" beklenirse mikrofon hiç açılmazdı.
+  static const takilmaMs = 20000;
+  static const enCokTakilma = 2;
   static const titresimMs = 2000; // bu kadar aradan sonra yeniden yazı görülünce titrer
   static const dusukGuven = 0.6;
   static const pencere = 3; // görüntü sorunu son bu kadar karenin hepsinde görülmeli
@@ -71,6 +75,8 @@ class Yonlendirme {
   int _sonYazi = -1 << 40;
   int _sonIlerleme = 0;
   bool _bitti = false;
+  int _takilma = 0;
+  int? _takilanIlerleme; // aynı duraklama bir kez söylenir
 
   bool get bitti => _bitti;
 
@@ -82,6 +88,23 @@ class Yonlendirme {
     _ipucu.clear();
     _bas = null;
     _bitti = false;
+    _takilma = 0;
+    _takilanIlerleme = null;
+  }
+
+  /// Ürün kaydedildi: artık eksik ve kadraj önerisi verilmez.
+  void tamam() {
+    _bitti = true;
+    _soylenecek.clear();
+  }
+
+  /// "Ne eksik?": okunanlar ve eksikler.
+  static String durum(Map<String, (String, bool)> satir) {
+    final okunan = okunanGruplar(satir);
+    final var_ = [for (final g in _ad.keys) if (okunan.contains(g)) _ad[g]!];
+    final yok = [for (final g in zorunlu) if (!okunan.contains(g)) _ad[g]!];
+    if (var_.isEmpty) return 'Henüz bir bilgi okuyamadım.';
+    return 'Okuduklarım: ${_birlestir(var_)}. ${yok.isEmpty ? 'Eksik yok.' : 'Eksik olanlar: ${_birlestir(yok)}.'}';
   }
 
   /// Bilgi silindi ("Yanlış okudu"): yeniden eksik sayılır.
@@ -124,14 +147,14 @@ class Yonlendirme {
         _sonIlerleme = ms;
       }
     }
-    final soz = konusabilir ? _sec(ms) : null;
+    final soz = konusabilir ? _sec(ms, satir) : null;
     if (soz != null) _sonSoz = ms;
     return (soz: soz, titre: titre);
   }
 
   bool _hepsi(bool Function(KareOzeti) f) => _son.length == pencere && _son.every(f);
 
-  Soz? _sec(int ms) {
+  Soz? _sec(int ms, Map<String, (String, bool)> satir) {
     if (ms - _sonSoz < sozArasiMs) return null;
     if (!_bitti && zorunlu.every(_okunan.contains)) {
       _bitti = true;
@@ -142,6 +165,12 @@ class Yonlendirme {
       final s = _birlestir([for (final g in _soylenecek) _ad[g]!]);
       _soylenecek.clear();
       return Soz(SozTuru.okundu, '${_buyuk(s)} okundu.');
+    }
+    if (!_bitti && _okunan.isNotEmpty && ms - _sonIlerleme >= takilmaMs && _takilanIlerleme != _sonIlerleme &&
+        _takilma < enCokTakilma) {
+      _takilanIlerleme = _sonIlerleme;
+      _takilma++;
+      return Soz(SozTuru.takildi, durum(satir));
     }
     if (_bitti || ms - _sonSoz < ipucuArasiMs) return null;
     if (ms - (_sonYazi > _bas! ? _sonYazi : _bas!) >= yaziYokMs) {
@@ -184,4 +213,28 @@ class Yonlendirme {
       l.length == 1 ? l.first : '${l.sublist(0, l.length - 1).join(', ')} ve ${l.last}';
 
   static String _buyuk(String s) => (s[0] == 'i' ? 'İ' : s[0].toUpperCase()) + s.substring(1);
+}
+
+/// Ortam karanlık mı? Görmeyen kullanıcı bunu bilemez; ışık bir kez kendiliğinden açılır.
+/// Eşik: üç market denemesinin 455 kanıt karesinde ortalama parlaklık en az 68, tek karanlık kare (3 kopya) 18-19.
+class KaranlikBekcisi {
+  static const esik = 45.0;
+  static const sureMs = 2500; // kamera açılırken ilk kareler de karanlık
+  int? _bas;
+  bool _bitti = false;
+
+  /// Işığa kullanıcı karar verdi: artık karışılmaz.
+  void birak() => _bitti = true;
+
+  /// Işık şimdi açılmalı mı?
+  bool kare(int ms, double parlaklik) {
+    if (_bitti) return false;
+    if (parlaklik >= esik) {
+      _bas = null;
+      return false;
+    }
+    _bas ??= ms;
+    if (ms - _bas! < sureMs) return false;
+    return _bitti = true;
+  }
 }

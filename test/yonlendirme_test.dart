@@ -75,6 +75,36 @@ void main() {
     expect(s!.metin, 'İçindekiler ve besin değerleri henüz okunmadı. Ürünü yavaşça çevirin.');
   });
 
+  test('yeni bilgi gelmezse okunanlar ve eksikler bir kez özetlenir; en çok iki kez', () {
+    final y = Yonlendirme();
+    List<String> git(int bas, int son, List<String> kesin) => [
+          for (var t = bas; t < son; t += 500)
+            if (y.kare(t, _iyi, _s(kesin)).soz case final s? when s.tur == SozTuru.takildi) s.metin,
+        ];
+    expect(git(0, 90000, ['marka', 'fiyat']), ['Okuduklarım: ürün adı ve fiyat. '
+        'Eksik olanlar: son kullanma tarihi, içindekiler, besin değerleri ve miktar.']);
+    expect(git(90000, 150000, ['marka', 'fiyat', 'skt']), hasLength(1));
+    expect(git(150000, 210000, ['marka', 'fiyat', 'skt', 'gramaj']), isEmpty);
+    y.sifirla();
+    expect(git(300000, 340000, ['marka']), hasLength(1));
+    y.sifirla();
+    y.tamam(); // kaydedildi: öneri de özet de yok
+    for (var t = 400000; t < 460000; t += 500) {
+      expect(y.kare(t, _bos, const {}).soz, isNull);
+    }
+    expect(Yonlendirme.durum(const {}), 'Henüz bir bilgi okuyamadım.');
+    expect(Yonlendirme.durum(_s(_hepsi)), endsWith('Eksik yok.'));
+  });
+
+  test('karanlık: 2,5 sn sürerse bir kez; aydınlanınca süre baştan; kullanıcı karar verdiyse hiç', () {
+    final k = KaranlikBekcisi();
+    expect([k.kare(0, 20), k.kare(2000, 20), k.kare(2200, 90), k.kare(3000, 20), k.kare(5000, 20)], everyElement(isFalse));
+    expect(k.kare(5500, 20), isTrue);
+    expect(k.kare(9000, 20), isFalse);
+    final b = KaranlikBekcisi()..birak();
+    expect([b.kare(0, 5), b.kare(9000, 5)], everyElement(isFalse));
+  });
+
   test('kare özeti: kenardan taşma', () {
     Satir s(int a, int b) => Satir('yazı', 0.9, [a, 0, b, 20]);
     expect(KareOzeti.satirlardan([s(0, 500), s(2, 600), s(400, 999), s(500, 1000)], 1000).tasiyor, isTrue);

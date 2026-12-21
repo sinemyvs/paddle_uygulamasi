@@ -162,6 +162,7 @@ void main() {
       }
       expect(t.takeException(), isNull);
       expect(find.text('Kaydet'), findsOneWidget);
+      expect(find.text('Yeni ürün'), findsOneWidget);
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
       await _cek(t, 'kamera_$yazi');
       s.dispose();
@@ -238,6 +239,50 @@ void main() {
     await _acBekleme(t, k);
     expect(s.sozler, isEmpty);
     expect(find.text('Kaydet'), findsOneWidget);
+  });
+
+  testWidgets('kamera ekranı: parmak gezdirince düğme adları; üst yarı Konuş; boş ürün kaydedilmez', (t) async {
+    final telefon = <String>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.llfbandit.record/messages'), (_) async => null);
+    final s = _sahte([]);
+    final k = _klasor();
+    await _ac(t, k);
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('urun_okuyucu/telefon'), (c) async {
+      if (c.method == 'ekranAcik') telefon.add('${c.arguments}');
+      return null;
+    });
+    await t.tap(find.text('Ürün oku'));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(telefon, ['true']); // ekran kilitlenmez
+    s.sozler.clear();
+    final g = await t.startGesture(const Offset(196, 200));
+    await t.pump(const Duration(milliseconds: 400));
+    for (final ad in ['Soru sor', 'Dinle', 'Yeni ürün', 'Kaydet']) {
+      await g.moveTo(t.getCenter(find.text(ad)));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    expect(s.sozler, ['Konuş', 'Soru sor', 'Dinle', 'Yeni ürün', 'Kaydet']);
+    final once = File('${k.path}/urun_tablosu.csv').readAsStringSync();
+    await g.up();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(File('${k.path}/urun_tablosu.csv').readAsStringSync(), once);
+    expect(t.takeException(), isNull);
+    // Listenin üstünde başlayan dokunuş düğme sayılmaz.
+    s.sozler.clear();
+    final l = await t.startGesture(t.getCenter(find.text('0 / 6 bilgi okundu')));
+    await t.pump(const Duration(milliseconds: 400));
+    await l.moveTo(t.getCenter(find.text('Kaydet')));
+    await t.pump(const Duration(milliseconds: 400));
+    await l.up();
+    expect(s.sozler, isEmpty);
+    await t.tap(find.byTooltip('Ana sayfa'));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(telefon, ['true', 'false']);
   });
 
   testWidgets('en alttaki Söyleyerek seç: mikrofon açılır, konuşulmazsa yeri hatırlatılır', (t) async {

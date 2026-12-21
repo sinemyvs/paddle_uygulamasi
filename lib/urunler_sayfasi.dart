@@ -197,7 +197,7 @@ class UrunKarti extends StatelessWidget {
     void oku() => _seslendir(context, urunOzeti(k.satir));
     final uyari = alerjiUyarisi(alerjiBul(k.satir, Ayarlar.ornek.alerjiler));
     return Semantics(
-      label: '${uyari.isEmpty ? '' : '$uyari '}${durum == null ? '' : '$durum. '}${ozetCumlesi(k.satir)}',
+      label: '${uyari.isEmpty ? '' : '$uyari '}${ozetCumlesi(k.satir)}',
       button: true,
       onTap: dokun,
       customSemanticsActions: {const CustomSemanticsAction(label: 'Özeti oku'): oku},

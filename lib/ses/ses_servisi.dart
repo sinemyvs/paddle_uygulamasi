@@ -24,6 +24,9 @@ class SesServisi {
   /// Hazır ses dosyaları: yönlendirme sözleri hep aynı, her seferinde yeniden hesaplanmasın.
   final Map<String, File> _onbellek = {};
 
+  /// En son okunan cevap ya da özet ("tekrar söyle"); hazır yönlendirme sözleri sayılmaz.
+  String sonMetin = '';
+
   /// Şu an ses çalıyor mu?
   bool get caliyor => _calar?.value.isPlaying ?? false;
 
@@ -35,6 +38,7 @@ class SesServisi {
   /// [sakla]: kısa, tekrarlanan sözler için ses dosyası saklanır.
   Future<void> oku(String metin, {IOSink? log, bool sakla = false}) {
     if (metin.isEmpty) return Future.value();
+    if (!sakla) sonMetin = metin;
     final istek = ++_istek;
     final is_ = _sira.then((_) => _oku(metin, istek, log, sakla));
     _sira = is_.catchError((_) {});

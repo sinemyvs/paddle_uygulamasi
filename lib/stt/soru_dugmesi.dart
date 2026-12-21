@@ -13,6 +13,7 @@ import '../ses/ses_servisi.dart';
 import '../soru/soru_cevap.dart';
 import '../soru/yapay_zeka.dart';
 import 'konusma_bekcisi.dart';
+import 'sesli_secim.dart';
 import 'soru_servisi.dart';
 
 class SoruDugmesi extends StatefulWidget {
@@ -27,7 +28,12 @@ class SoruDugmesi extends StatefulWidget {
 
   /// Söz bir komutsa ("kaydet") yapıp true döner; false ise söz sorudur.
   final Future<bool> Function(String metin)? komut;
-  const SoruDugmesi({super.key, required this.urun, this.cevaplandi, this.hemen = false, this.komut});
+
+  /// Parmak gezdirmede ([ParmakGezdirme]) düğmenin yeri; verilirse dokunuşu üst öğe izler.
+  final GlobalKey? parmakYeri;
+  final bool secili;
+  const SoruDugmesi({super.key, required this.urun, this.cevaplandi, this.hemen = false, this.komut,
+      this.parmakYeri, this.secili = false});
 
   @override
   State<SoruDugmesi> createState() => SoruDugmesiState();
@@ -37,6 +43,8 @@ class SoruDugmesiState extends State<SoruDugmesi> {
   final _soru = SoruServisi.ornek;
   bool _anliyor = false;
   bool _kendiliginden = false; // mikrofonu uygulama açtı: konuşulmazsa sessizce kapanır
+  bool _devam = false; // cevap verildi: okununca mikrofon yeniden açılsın
+  int _anlasilmayan = 0; // art arda; gürültüde "anlayamadım" döngüsü olmasın
   bool _basliyor = false; // model yüklenirken ikinci dokunuş yeni dinleme başlatmasın
   String? _hata;
   String? _cevap;
@@ -73,6 +81,25 @@ class SoruDugmesiState extends State<SoruDugmesi> {
     await _dokun();
   }
 
+  /// Kullanıcı dokundu: dinlemeyi başlatır, dinliyorsa bitirir.
+  Future<void> dokun() {
+    if (!_soru.dinliyor.value) {
+      _kendiliginden = false;
+      _anlasilmayan = 0;
+    }
+    return _dokun();
+  }
+
+  /// Söz okunup bitince mikrofon yeniden açılır; konuşulmazsa sessizce kapanır.
+  Future<void> _sohbet() async {
+    if (!_devam) return;
+    _devam = false;
+    if (!mounted || !SesliSecim.acik(context)) return;
+    if (await SesServisi.ornek.bitmesiniBekle() && mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      await kendiligindenDinle();
+    }
+  }
+
   Future<void> _dokun() async {
     if (_anliyor || _basliyor) return;
     _basliyor = true;
@@ -87,7 +114,7 @@ class SoruDugmesiState extends State<SoruDugmesi> {
     try {
       if (!_soru.dinliyor.value) {
         _basliyor = true;
-        final izin = await _soru.baslat(kendiBitti: _dokun);
+        final izin = await _soru.baslat(kendiBitti: _dokun, amac: _kendiliginden ? 'devam' : 'soru');
         _basliyor = false;
         if (!izin) {
           const soz = 'Mikrofon izni yok. iPhone Ayarlarında Sesli Etiket bölümünden mikrofonu açın.';
@@ -106,6 +133,7 @@ class SoruDugmesiState extends State<SoruDugmesi> {
     } finally {
       _basliyor = false;
       if (mounted) setState(() => _anliyor = false);
+      _sohbet(); // beklenmez
     }
   }
 
@@ -128,8 +156,14 @@ class SoruDugmesiState extends State<SoruDugmesi> {
     _kendiliginden = false;
     if (metin == null && kendiliginden) return;
     if (metin == null) return _soyle('Sizi duyamadım, lütfen tekrar sorun.');
-    if (metin.isEmpty) return _soyle('Anlayamadım, lütfen tekrar sorun.');
-    if (await widget.komut?.call(metin) ?? false) return;
+    if (metin.isEmpty) {
+      _devam = ++_anlasilmayan < 2;
+      return _soyle('Anlayamadım, lütfen tekrar sorun.');
+    }
+    if (await widget.komut?.call(metin) ?? false) {
+      _anlasilmayan = 0;
+      return;
+    }
     if (!mounted) return;
     final urun = widget.urun();
     var cevap = cevapla(metin, urun.$1);
@@ -156,6 +190,8 @@ class SoruDugmesiState extends State<SoruDugmesi> {
     }
     final soz = '${urun.$2}${cevap.metin}';
     widget.cevaplandi?.call(metin, soz);
+    _anlasilmayan = cevap.tur == 'anlasilmadi' ? _anlasilmayan + 1 : 0;
+    _devam = _anlasilmayan < 2;
     await _soyle(soz);
   }
 
@@ -194,6 +230,8 @@ class SoruDugmesiState extends State<SoruDugmesi> {
         ? '${urun.$2}${oneri.cevap(urun.$1).metin}'
         : 'Peki. Sorunuzu başka kelimelerle yeniden sorabilirsiniz.';
     widget.cevaplandi?.call('$soru (${oneri.tur}: ${evet ? 'evet' : 'hayır'})', soz);
+    _anlasilmayan = 0;
+    _devam = true;
     await _soyle(soz);
   }
 
@@ -203,6 +241,7 @@ class SoruDugmesiState extends State<SoruDugmesi> {
     try {
       if (_soru.dinliyor.value) await _soru.bitir();
       await _onayla(evet);
+      _sohbet(); // beklenmez
     } catch (e) {
       if (mounted) setState(() => _hata = 'Seslendirilemedi: $e');
     }
@@ -221,11 +260,14 @@ class SoruDugmesiState extends State<SoruDugmesi> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           RenkliDugme(
+            key: widget.parmakYeri,
+            parmakla: widget.parmakYeri != null,
+            secili: widget.secili,
             simge: dinliyor ? Icons.stop : Icons.mic,
             yazi: _anliyor ? 'Anlıyorum…' : (dinliyor ? 'Dinliyorum, sorunuzu söyleyin' : 'Soru sor'),
             renkler: dinliyor ? Renk.dinliyor : Renk.sor,
             mesgul: _anliyor,
-            dokun: _anliyor ? null : _dokun,
+            dokun: _anliyor ? null : dokun,
           ),
           ValueListenableBuilder<String>(
             valueListenable: _soru.canliMetin,

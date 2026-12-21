@@ -37,6 +37,17 @@ void main() {
     for (final s in ['fiyatı ne kadar', 'içinde fındık var mı', 'son kullanma tarihi ne zaman', 'içindekileri oku', '']) {
       expect(kameraKomutu(s), isNull, reason: s);
     }
+    expect(kameraKomutu('yeni ürün'), Komut.yeniUrun);
+    expect(kameraKomutu('sonraki ürüne geç'), Komut.yeniUrun);
+    for (final (s, k) in [
+      ('tekrar söyle', Komut.tekrar), ('tekrar', Komut.tekrar), ('bir daha söyle', Komut.tekrar),
+      ('ne eksik', Komut.eksik), ('eksik ne var', Komut.eksik),
+      ('ışığı aç', Komut.isikAc), ('ışığı kapat', Komut.isikKapat), ('feneri söndür', Komut.isikKapat),
+      ('üşü aç', Komut.isikAc), ('üşü kapat', Komut.isikKapat), ('kapağı nasıl açılır', null),
+      ('tekrar içindekileri oku', null), ('içinde süt var mı', null), ('kaç kalori', null),
+    ]) {
+      expect(kameraKomutu(s), k, reason: s);
+    }
     expect(girisKomutu('hava nasıl'), isNull);
     expect(girisKomutu(''), isNull);
   });

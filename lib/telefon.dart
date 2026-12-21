@@ -50,6 +50,13 @@ class Telefon {
     }
   }
 
+  /// Ürün tutulurken ekrana dokunulmaz; [acik] iken iPhone ekranı kendiliğinden kilitlemez.
+  static Future<void> ekranAcik(bool acik) async {
+    try {
+      await _kanal.invokeMethod<void>('ekranAcik', acik);
+    } catch (_) {}
+  }
+
   static Future<bool> bildirimIzni() async {
     try {
       return await _kanal.invokeMethod<bool>('izin') ?? false;
