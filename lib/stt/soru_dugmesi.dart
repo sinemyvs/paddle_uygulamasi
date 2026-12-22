@@ -32,8 +32,11 @@ class SoruDugmesi extends StatefulWidget {
   /// Parmak gezdirmede ([ParmakGezdirme]) düğmenin yeri; verilirse dokunuşu üst öğe izler.
   final GlobalKey? parmakYeri;
   final bool secili;
+
+  /// Ana düğme gizlenir (kamera ekranında üst yarı aynı işi yapar); anlaşılan söz ve Evet / Hayır görünür.
+  final bool dugmeGizli;
   const SoruDugmesi({super.key, required this.urun, this.cevaplandi, this.hemen = false, this.komut,
-      this.parmakYeri, this.secili = false});
+      this.parmakYeri, this.secili = false, this.dugmeGizli = false});
 
   @override
   State<SoruDugmesi> createState() => SoruDugmesiState();
@@ -259,7 +262,7 @@ class SoruDugmesiState extends State<SoruDugmesi> {
       builder: (context, dinliyor, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RenkliDugme(
+          if (!widget.dugmeGizli) RenkliDugme(
             key: widget.parmakYeri,
             parmakla: widget.parmakYeri != null,
             secili: widget.secili,

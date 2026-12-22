@@ -16,7 +16,7 @@ class YardimBolumu {
 
 const yardimBolumleri = [
   YardimBolumu('Ürün okuma', Icons.photo_camera, Renk.oku, [
-    'Ana sayfada sol üstteki Ürün oku düğmesine dokunun ya da ürün oku deyin.',
+    'Ana sayfada sol üstteki Ürün oku düğmesine iki kez dokunun ya da ürün oku deyin.',
     'Ürünü kameradan yaklaşık 25 santimetre uzakta tutun.',
     'Paketi yavaşça çevirin. Uygulama neyin okunduğunu ve neyin eksik kaldığını söyler.',
     'Konuşmak için ekranın üst yarısına bir kez dokunun, telefon titreyince söyleyin.',
@@ -24,13 +24,13 @@ const yardimBolumleri = [
     'Ortam karanlıksa uygulama ışığı kendisi açar ve söyler.',
     'Bir bilgi yanlışsa Yanlış okudu düğmesine dokunup onu seçin. Uygulama yeniden okur.',
     'Okuma bitince ya da uzun süre yeni bilgi gelmezse telefon titrer ve sizi dinler.',
-    'En altta soldan sağa Dinle, Kaydet ve Yeni ürün düğmeleri vardır. Parmağınızı gezdirince adları söylenir.',
+    'En altta soldan sağa Dinle, Kaydet ve Yeni ürün düğmeleri vardır. Parmağınızı gezdirince adları söylenir, seçmek için iki kez dokunun.',
     'Kaydedince bilgiler silinmez, soru sormaya devam edebilirsiniz. Başka ürüne geçerken yeni ürün deyin.',
   ]),
   YardimBolumu('Sesli menü', Icons.record_voice_over, Renk.sor, [
     'Ana sayfada dört köşede dört düğme vardır: Ürün oku, Ürünlerim, Yardım ve Ayarlar.',
     'Ekranın en altında, boydan boya Söyleyerek seç düğmesi vardır. Mikrofonu yeniden açar.',
-    'Parmağınızı ekranda gezdirin: altındaki düğmenin adı söylenir, kaldırınca o düğme açılır.',
+    'Parmağınızı ekranda gezdirin: altındaki düğmenin adı söylenir. Seçmek için iki kez hızlıca dokunun.',
     'Siri ile de açabilirsiniz. Hey Siri, Sesli Etiket ile ürün oku deyin.',
     'Telefon titreyince düğmenin adını söyleyin. Ekrana dokunursanız konuşma hemen kesilir.',
     'Her bölümde sol üstteki düğme ana sayfaya döner.',

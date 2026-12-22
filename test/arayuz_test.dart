@@ -100,13 +100,20 @@ Future<void> _cek(WidgetTester t, String ad) async {
   });
 }
 
+/// Büyük düğmeler iki kez dokununca çalışır.
+Future<void> _cift(WidgetTester t, Finder f) async {
+  await t.tap(f);
+  await t.pump(const Duration(milliseconds: 80));
+  await t.tap(f);
+}
+
 Future<void> _sekme(WidgetTester t, String ad) async {
   if (find.byTooltip('Ana sayfa').evaluate().isNotEmpty) {
     await t.tap(find.byTooltip('Ana sayfa'));
     await t.pumpAndSettle(const Duration(milliseconds: 500));
   }
   if (ad == 'Ana sayfa') return;
-  await t.tap(find.text(ad));
+  await _cift(t, find.text(ad));
   await t.pumpAndSettle();
 }
 
@@ -155,7 +162,7 @@ void main() {
       await t.pumpAndSettle();
       // Testte kamera yok: ekran hata yazısıyla açılır, düzen yine denetlenir.
       await _sekme(t, 'Ana sayfa');
-      await t.tap(find.text('Ürün oku'));
+      await _cift(t, find.text('Ürün oku'));
       for (var i = 0; i < 20; i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await t.pump(const Duration(milliseconds: 100));
@@ -190,7 +197,7 @@ void main() {
   testWidgets('anlaşılmayan söz bir kez daha sorulur, sonra düğmeler hatırlatılır', (t) async {
     final s = _sahte(['hava nasıl', 'bilmem']);
     await _ac(t, _klasor(), acilis: AcilisSozu.kisa);
-    expect(s.sozler, [kisaKarsilama, anlasilmadi, 'Anlayamadım. Ekrandaki düğmelere dokunabilirsiniz.']);
+    expect(s.sozler, [kisaKarsilama, anlasilmadi, 'Anlayamadım. Ekrandaki düğmelere iki kez dokunarak seçebilirsiniz.']);
   });
 
   testWidgets('Ürünlerim son ürünü sorar; söylenmezse sessiz kalır', (t) async {
@@ -199,34 +206,48 @@ void main() {
     expect(s.sozler.last, '3 kayıtlı ürününüz var. Son ürün Örnek C, 65 g. Dinlemek ister misiniz?');
   });
 
-  testWidgets('parmak gezdirince düğmenin adı söylenir, kaldırınca açılır', (t) async {
+  testWidgets('parmak gezdirince ad söylenir, kaldırınca açılmaz; çift dokununca adı duyulan açılır', (t) async {
     final s = _sahte([]);
     await _ac(t, _klasor(), acilis: AcilisSozu.kisa);
     s.sozler.clear();
     final g = await t.startGesture(t.getCenter(find.text('Ürün oku')));
     await t.pump(const Duration(milliseconds: 400));
-    await g.moveTo(t.getCenter(find.text('Yardım')));
-    await t.pump(const Duration(milliseconds: 400));
-    await g.moveTo(t.getCenter(find.text('Ayarlar')));
-    await t.pump(const Duration(milliseconds: 400));
-    expect(s.sozler, ['Ürün oku', 'Yardım', 'Ayarlar']);
+    for (final ad in ['Yardım', 'Söyleyerek seç', 'Ayarlar']) {
+      await g.moveTo(t.getCenter(find.text(ad)));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    expect(s.sozler, ['Ürün oku', 'Yardım', 'Söyleyerek seç', 'Ayarlar']);
     await _cek(t, 'parmak');
-    await g.moveTo(t.getCenter(find.text('Söyleyerek seç')));
-    await t.pump(const Duration(milliseconds: 400));
-    expect(s.sozler.last, 'Söyleyerek seç');
-    await g.moveTo(t.getCenter(find.text('Ayarlar')));
     await g.up();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Alerjilerim'), findsNothing);
+    await _cift(t, find.text('Söyleyerek seç')); // başka yere denk gelse de adı duyulan seçilir
     await t.pumpAndSettle();
     expect(find.text('Alerjilerim'), findsOneWidget);
+    expect(s.sozler, isNot(contains('')));
   });
 
-  testWidgets('parmak düğmelerin dışında kalkarsa bir şey açılmaz', (t) async {
-    await _ac(t, _klasor());
+  testWidgets('tek dokunuş yalnız adı söyler; seçim 10 sn sonra düşer; mikrofona çift dokunuş bir sayılır', (t) async {
+    final s = _sahte([]);
+    await _ac(t, _klasor(), acilis: AcilisSozu.kisa);
+    s.sozler.clear();
+    await t.tap(find.text('Yardım'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(s.sozler, ['Yardım. Seçmek için iki kez dokunun.']);
+    expect(find.text('Ürün okuma'), findsNothing);
+    await t.pump(const Duration(seconds: 11));
+    s.sozler.clear();
+    await _cift(t, find.text('Söyleyerek seç'));
+    await t.pump(const Duration(seconds: 1));
+    expect(s.sozler, ['']); // mikrofon bir kez açıldı
+    // Gezdirip dışarıda bırakınca seçim kalmaz.
     final g = await t.startGesture(t.getCenter(find.text('Yardım')));
+    await t.pump(const Duration(milliseconds: 400));
     await g.moveTo(const Offset(1, 1));
     await g.up();
+    await _cift(t, find.text('Ayarlar'));
     await t.pumpAndSettle();
-    expect(find.text('Söyleyerek seç'), findsOneWidget);
+    expect(find.text('Alerjilerim'), findsOneWidget);
   });
 
   testWidgets('Siri ile açılınca karşılama yok, doğrudan kamera', (t) async {
@@ -252,7 +273,7 @@ void main() {
       if (c.method == 'ekranAcik') telefon.add('${c.arguments}');
       return null;
     });
-    await t.tap(find.text('Ürün oku'));
+    await _cift(t, find.text('Ürün oku'));
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -260,13 +281,16 @@ void main() {
     s.sozler.clear();
     final g = await t.startGesture(const Offset(196, 200));
     await t.pump(const Duration(milliseconds: 400));
-    for (final ad in ['Soru sor', 'Dinle', 'Yeni ürün', 'Kaydet']) {
+    expect(find.text('Soru sor'), findsNothing); // VoiceOver kapalı: üst yarı aynı işi yapar
+    for (final ad in ['Dinle', 'Yeni ürün', 'Kaydet']) {
       await g.moveTo(t.getCenter(find.text(ad)));
       await t.pump(const Duration(milliseconds: 400));
     }
-    expect(s.sozler, ['Konuş', 'Soru sor', 'Dinle', 'Yeni ürün', 'Kaydet']);
+    expect(s.sozler, ['Konuş', 'Dinle', 'Yeni ürün', 'Kaydet']);
     final once = File('${k.path}/urun_tablosu.csv').readAsStringSync();
     await g.up();
+    await t.pump(const Duration(milliseconds: 400));
+    await _cift(t, find.text('Kaydet'));
     await t.pump(const Duration(milliseconds: 400));
     expect(File('${k.path}/urun_tablosu.csv').readAsStringSync(), once);
     expect(t.takeException(), isNull);
@@ -291,6 +315,7 @@ void main() {
     await t.tap(find.text('Söyleyerek seç'));
     await t.pumpAndSettle();
     expect(s.sozler, ['', duyulmadi]);
+    await t.pump(const Duration(milliseconds: 500));
     await t.tapAt(const Offset(196, 838)); // ekranın en altı
     await t.pumpAndSettle();
     expect(find.text('Ürün okuma'), findsOneWidget);

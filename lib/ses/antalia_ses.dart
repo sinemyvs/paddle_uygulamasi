@@ -43,19 +43,29 @@ class AntaliaSes {
   /// Aynı metin ve tohum her zaman aynı sesi verir (Python Antalia.say(metin, seed=tohum) ile aynı).
   Future<Seslendirme> seslendir(String metin, {int tohum = 0}) async {
     final sw = Stopwatch()..start();
-    final mm = modelMetni(metin);
-    final parcalar = parcala(mm);
+    final out = BytesBuilder(copy: false);
+    await for (final w in akis(metin, tohum: tohum)) {
+      out.add(w.buffer.asUint8List(w.offsetInBytes, w.lengthInBytes));
+    }
+    final b = out.takeBytes();
+    return Seslendirme(b.buffer.asFloat32List(b.offsetInBytes, b.length ~/ 4), modelMetni(metin), sw.elapsedMilliseconds);
+  }
+
+  /// Sesi parça parça verir: ilk parça (en çok 80 harf) hazır olunca çalınmaya başlanabilir. Parçalar art arda
+  /// eklenince [seslendir] ile aynı sesi verir.
+  Stream<Float32List> akis(String metin, {int tohum = 0}) async* {
+    final parcalar = parcala(modelMetni(metin));
     final rastgele = TorchRastgele(tohum);
     final zincir = CikisZinciri();
-    final out = BytesBuilder(copy: false);
     for (var i = 0; i < parcalar.length; i++) {
       var w = await _parca(parcalar[i], rastgele);
       if (i < parcalar.length - 1) w = Float32List.fromList([...w, ...sessizlik(parcalar[i])]);
-      out.add(zincir(w).buffer.asUint8List());
+      yield zincir(w);
     }
-    final b = out.takeBytes();
-    return Seslendirme(b.buffer.asFloat32List(b.offsetInBytes, b.length ~/ 4), mm, sw.elapsedMilliseconds);
   }
+
+  /// Metin kaç parçada seslendirilir.
+  static int parcaSayisi(String metin) => parcala(modelMetni(metin)).length;
 
   Future<Float32List> _parca(String parca, TorchRastgele rastgele) async {
     final g = parcaGirdisi(parca);

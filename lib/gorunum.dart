@@ -81,7 +81,7 @@ class RenkliDugme extends StatelessWidget {
             ? Colors.white
             : Renk.yazi;
     final baslik = Text(yazi,
-        style: TextStyle(fontSize: buyuk ? 28 : 17, fontWeight: FontWeight.w700, color: yaziRengi));
+        style: TextStyle(fontSize: buyuk ? 28 : 20, fontWeight: FontWeight.w700, color: yaziRengi));
     return Semantics(
       button: true,
       enabled: acik,
@@ -103,13 +103,13 @@ class RenkliDugme extends StatelessWidget {
             borderRadius: BorderRadius.circular(buyuk ? 28 : 18),
             onTap: parmakla ? null : dokun,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: buyuk ? 24 : 14, vertical: buyuk ? 30 : 14),
+              padding: EdgeInsets.symmetric(horizontal: buyuk ? 24 : 16, vertical: buyuk ? 30 : dikey ? 26 : 20),
               child: dikey
                   ? Column(mainAxisSize: MainAxisSize.min, children: [
                       if (mesgul)
-                        SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3, color: yaziRengi))
+                        SizedBox.square(dimension: 40, child: CircularProgressIndicator(strokeWidth: 3, color: yaziRengi))
                       else
-                        Icon(simge, size: 28, color: yaziRengi),
+                        Icon(simge, size: 40, color: yaziRengi),
                       const SizedBox(height: 4),
                       FittedBox(fit: BoxFit.scaleDown, child: baslik),
                     ])
@@ -117,10 +117,10 @@ class RenkliDugme extends StatelessWidget {
                 children: [
                   if (mesgul)
                     SizedBox.square(
-                        dimension: buyuk ? 52 : 28,
+                        dimension: buyuk ? 52 : 32,
                         child: CircularProgressIndicator(strokeWidth: 3, color: yaziRengi))
                   else
-                    Icon(simge, size: buyuk ? 52 : 28, color: yaziRengi),
+                    Icon(simge, size: buyuk ? 52 : 32, color: yaziRengi),
                   SizedBox(width: buyuk ? 20 : 10),
                   Expanded(
                     child: Column(
@@ -129,7 +129,7 @@ class RenkliDugme extends StatelessWidget {
                         // Tek kelime büyük yazıda ortadan bölünmesin: sığmazsa küçülür.
                         if (yazi.contains(' ')) baslik else FittedBox(fit: BoxFit.scaleDown, child: baslik),
                         if (aciklama != null)
-                          Text(aciklama!, style: TextStyle(fontSize: buyuk ? 16 : 14, color: yaziRengi)),
+                          Text(aciklama!, style: TextStyle(fontSize: buyuk ? 16 : 15, color: yaziRengi)),
                       ],
                     ),
                   ),

@@ -1028,8 +1028,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
       ),
       body: ParmakGezdirme(
         bolgeler: [
-          ParmakBolgesi(_kameraYeri, 'Konuş', _konus),
-          ParmakBolgesi(_soruYeri, 'Soru sor', _konus),
+          ParmakBolgesi(_kameraYeri, 'Konuş', _konus, tek: true),
+          ParmakBolgesi(_soruYeri, 'Soru sor', _konus, tek: true),
           ParmakBolgesi(_dinleYeri, 'Dinle', () => _dugme(_dinle)),
           ParmakBolgesi(_kaydetYeri, 'Kaydet', () => _dugme(_kaydet)),
           ParmakBolgesi(_yeniYeri, 'Yeni ürün', () => _dugme(_yeniUrun)),
@@ -1090,13 +1090,21 @@ class _CanliSayfaState extends State<CanliSayfa> {
                               children: [
                                 Align(
                                   alignment: Alignment.bottomCenter,
-                                  child: Container(
-                                    margin: const EdgeInsets.all(8),
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                        color: Colors.black87, borderRadius: BorderRadius.circular(12)),
-                                    child: const Text('Konuşmak için dokunun',
-                                        style: TextStyle(fontSize: 16, color: Colors.white)),
+                                  child: ValueListenableBuilder<bool>(
+                                    valueListenable: SoruServisi.ornek.dinliyor,
+                                    builder: (context, dinliyor, _) => Container(
+                                      margin: const EdgeInsets.all(8),
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                      decoration: BoxDecoration(
+                                          color: dinliyor ? Renk.dinliyor.first : Colors.black87,
+                                          borderRadius: BorderRadius.circular(14)),
+                                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                        Icon(dinliyor ? Icons.stop : Icons.mic, color: Colors.white, size: 26),
+                                        const SizedBox(width: 6),
+                                        Text(dinliyor ? 'Dinliyorum' : 'Konuşmak için dokunun',
+                                            style: const TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w600)),
+                                      ]),
+                                    ),
                                   ),
                                 ),
                                 if (_cerceveAcik)
@@ -1150,8 +1158,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SoruDugmesi(key: _soruDugmesi, parmakYeri: _soruYeri, secili: secili == _soruYeri, komut: _komut, urun: _sorulanUrun, cevaplandi: _cevapKaydet),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SoruDugmesi(key: _soruDugmesi, dugmeGizli: !MediaQuery.accessibleNavigationOf(context), parmakYeri: _soruYeri, secili: secili == _soruYeri, komut: _komut, urun: _sorulanUrun, cevaplandi: _cevapKaydet),
               const SizedBox(height: 8),
               Row(
                 children: [
