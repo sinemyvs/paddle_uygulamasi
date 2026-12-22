@@ -265,6 +265,7 @@ class SoruDugmesiState extends State<SoruDugmesi> {
           if (!widget.dugmeGizli) RenkliDugme(
             key: widget.parmakYeri,
             parmakla: widget.parmakYeri != null,
+            tek: true,
             secili: widget.secili,
             simge: dinliyor ? Icons.stop : Icons.mic,
             yazi: _anliyor ? 'Anlıyorum…' : (dinliyor ? 'Dinliyorum, sorunuzu söyleyin' : 'Soru sor'),

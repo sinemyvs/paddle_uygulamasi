@@ -11,13 +11,18 @@ class AlerjiSayfasi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = Ayarlar.ornek;
-    Widget kutu(String anahtar, String ad) => CheckboxListTile(
-          title: Text(ad[0] == 'i' ? 'İ${ad.substring(1)}' : ad[0].toUpperCase() + ad.substring(1)),
-          value: a.alerjiler.contains(anahtar),
-          onChanged: (v) => a.degistir((a) => v! ? a.alerjiler.add(anahtar) : a.alerjiler.remove(anahtar)),
-        );
+    Widget kutu(String anahtar, String ad) {
+      final yazi = ad[0] == 'i' ? 'İ${ad.substring(1)}' : ad[0].toUpperCase() + ad.substring(1);
+      final secili = a.alerjiler.contains(anahtar);
+      return Cift(
+        ad: '$yazi, ${secili ? 'seçili' : 'seçili değil'}',
+        acik: secili,
+        dokun: () => a.degistir((a) => secili ? a.alerjiler.remove(anahtar) : a.alerjiler.add(anahtar)),
+        child: CheckboxListTile(title: Text(yazi), value: secili, onChanged: (_) {}),
+      );
+    }
     return Scaffold(
-      appBar: AppBar(title: const Text('Alerjilerim')),
+      appBar: AppBar(leading: const GeriDugmesi(), title: const Text('Alerjilerim')),
       body: ListenableBuilder(
         listenable: a,
         builder: (context, _) => ListView(

@@ -127,6 +127,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
   String _isikSozu = '';
   final _kameraYeri = GlobalKey(), _soruYeri = GlobalKey(), _dinleYeri = GlobalKey();
   final _kaydetYeri = GlobalKey(), _yeniYeri = GlobalKey();
+  final _menu = GlobalKey<PopupMenuButtonState<String>>();
   Map<String, (String, bool)>? _kayitli; // bu ürünün kaydedilen hali; henüz kaydedilmediyse null
   int? _kayitNo;
   bool _duzeltildi = false; // kayıttan sonra "yanlış okudu" dendi
@@ -289,7 +290,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
                     dokun: () => Navigator.pop(c, g),
                   ),
                 ),
-              TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+              Cift(ad: 'Vazgeç', dokun: () => Navigator.pop(c), child: TextButton(onPressed: () {}, child: const Text('Vazgeç'))),
             ],
           ),
         ),
@@ -746,8 +747,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
         title: const Text('Kaydedilsin mi?'),
         content: Text(soru),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Kaydetme')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Kaydet')),
+          Cift(ad: 'Kaydetme', dokun: () => Navigator.pop(c, false), child: TextButton(onPressed: () {}, child: const Text('Kaydetme'))),
+          Cift(ad: 'Kaydet', dokun: () => Navigator.pop(c, true), child: FilledButton(onPressed: () {}, child: const Text('Kaydet'))),
         ],
         ));
       },
@@ -978,22 +979,26 @@ class _CanliSayfaState extends State<CanliSayfa> {
         leading: const AnaSayfaDugmesi(),
         title: const Text('Ürün oku'),
         actions: [
-          IconButton(
-            tooltip: _isik ? 'Işığı kapat' : 'Işığı aç',
-            icon: Icon(_isik ? Icons.flashlight_on : Icons.flashlight_off),
-            onPressed: k == null ? null : _isigiDegistir,
+          CiftSimge(
+            ad: _isik ? 'Işığı kapat' : 'Işığı aç',
+            simge: _isik ? Icons.flashlight_on : Icons.flashlight_off,
+            dokun: k == null ? null : _isigiDegistir,
           ),
-          IconButton(
-            tooltip: 'Ürünlerim',
-            icon: const Icon(Icons.inventory_2_outlined),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => UrunlerSayfasi(klasor: _klasor, kameradan: true))),
+          CiftSimge(
+            ad: 'Ürünlerim',
+            simge: Icons.inventory_2_outlined,
+            dokun: () => Navigator.push(context, MaterialPageRoute(builder: (_) => UrunlerSayfasi(klasor: _klasor, kameradan: true))),
           ),
           if (_gonderiliyor)
             const Padding(
               padding: EdgeInsets.all(14),
               child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             ),
-          PopupMenuButton<String>(
+          Cift(
+            ad: 'Diğer',
+            dokun: () => _menu.currentState?.showButtonMenu(),
+            child: PopupMenuButton<String>(
+            key: _menu,
             tooltip: 'Diğer',
             onSelected: (v) => setState(() {
               switch (v) {
@@ -1023,7 +1028,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
                 const PopupMenuItem(value: 'sifirla', child: Text('Süre özetini sıfırla')),
               ],
             ],
-          ),
+          )),
         ],
       ),
       body: ParmakGezdirme(

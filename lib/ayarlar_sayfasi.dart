@@ -62,8 +62,8 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
         title: const Text('Ses kayıtları silinsin mi?'),
         content: Text('${l.length} soru kaydı kalıcı olarak silinir. Ürünleriniz silinmez.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Sil')),
+          Cift(ad: 'Vazgeç', dokun: () => Navigator.pop(c, false), child: TextButton(onPressed: () {}, child: const Text('Vazgeç'))),
+          Cift(ad: 'Sil', dokun: () => Navigator.pop(c, true), child: FilledButton(onPressed: () {}, child: const Text('Sil'))),
         ],
       ),
     );
@@ -109,11 +109,15 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 4, children: [
               for (final e in l.entries)
-                ChoiceChip(
-                  label: Text(e.value),
-                  selected: e.key == secili,
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  onSelected: (_) => sec(e.key),
+                Cift(
+                  ad: '$ad: ${e.value}${e.key == secili ? ', seçili' : ''}',
+                  dokun: () => sec(e.key),
+                  child: ChoiceChip(
+                    label: Text(e.value),
+                    selected: e.key == secili,
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onSelected: (_) {},
+                  ),
                 ),
             ]),
           ],
@@ -135,26 +139,33 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
             const Baslik('Alerji uyarısı'),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: ListTile(
+              child: Cift(
+                ad: 'Alerjilerim',
+                dokun: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AlerjiSayfasi())),
+                child: ListTile(
                 leading: const Icon(Icons.warning_amber_rounded),
                 title: const Text('Alerjilerim'),
                 subtitle: Text(_a.alerjiler.isEmpty
                     ? 'Seçerseniz üründe geçince uygulama uyarır'
                     : _a.alerjiler.map(alerjiAdi).join(', ')),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AlerjiSayfasi())),
-              ),
+                onTap: () {},
+              )),
             ),
             const Baslik('Hatırlatma'),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: SwitchListTile(
+              child: Cift(
+                  ad: 'Son kullanma tarihi bildirimi, ${_a.tarihBildirimi ? 'açık' : 'kapalı'}',
+                  acik: _a.tarihBildirimi,
+                  dokun: () => _tarihBildirimi(!_a.tarihBildirimi),
+                  child: SwitchListTile(
                 secondary: const Icon(Icons.notifications_outlined),
                 title: const Text('Son kullanma tarihi bildirimi'),
                 subtitle: const Text('Kayıtlı ürünler için 2 gün önce ve son gün saat 10.00'),
                 value: _a.tarihBildirimi,
-                onChanged: _tarihBildirimi,
-              ),
+                onChanged: (_) {},
+              )),
             ),
             const Baslik('Ses'),
             Card(
@@ -171,26 +182,44 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
                     },
                     _a.acilis,
                     (v) => _a.degistir((a) => a.acilis = v)),
-                SwitchListTile(
+                Cift(
+                  ad: 'Sesli yönlendirme, ${_a.yonlendirme ? 'açık' : 'kapalı'}',
+                  acik: _a.yonlendirme,
+                  dokun: () => (() {
+                    final v = !_a.yonlendirme; _a.degistir((a) => a.yonlendirme = v);
+                  })(),
+                  child: SwitchListTile(
                   secondary: const Icon(Icons.record_voice_over_outlined),
                   title: const Text('Sesli yönlendirme'),
                   subtitle: const Text('Okurken neyin okunduğunu, neyin eksik kaldığını söyler'),
                   value: _a.yonlendirme,
-                  onChanged: (v) => _a.degistir((a) => a.yonlendirme = v),
-                ),
-                SwitchListTile(
+                  onChanged: (_) {},
+                )),
+                Cift(
+                  ad: 'Kaydedince özeti oku, ${_a.kayittaOku ? 'açık' : 'kapalı'}',
+                  acik: _a.kayittaOku,
+                  dokun: () => (() {
+                    final v = !_a.kayittaOku; _a.degistir((a) => a.kayittaOku = v);
+                  })(),
+                  child: SwitchListTile(
                   secondary: const Icon(Icons.volume_up_outlined),
                   title: const Text('Kaydedince özeti oku'),
                   value: _a.kayittaOku,
-                  onChanged: (v) => _a.degistir((a) => a.kayittaOku = v),
-                ),
-                SwitchListTile(
+                  onChanged: (_) {},
+                )),
+                Cift(
+                  ad: 'Okurken bip sesi, ${_a.bip ? 'açık' : 'kapalı'}',
+                  acik: _a.bip,
+                  dokun: () => (() {
+                    final v = !_a.bip; _a.degistir((a) => a.bip = v);
+                  })(),
+                  child: SwitchListTile(
                   secondary: const Icon(Icons.graphic_eq),
                   title: const Text('Okurken bip sesi'),
                   subtitle: const Text('Yazı ne kadar net görünüyorsa o kadar sık çalar'),
                   value: _a.bip,
-                  onChanged: (v) => _a.degistir((a) => a.bip = v),
-                ),
+                  onChanged: (_) {},
+                )),
                 _secenekler('Konuşma hızı', Icons.speed, Ayarlar.hizlar, _a.hiz, (v) {
                   _a.degistir((a) => a.hiz = v);
                   _dene();
@@ -200,13 +229,19 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
             const Baslik('Soru sorma'),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: SwitchListTile(
+              child: Cift(
+                  ad: 'Yapay zekâ yardımı, ${_a.yapayZeka ? 'açık' : 'kapalı'}',
+                  acik: _a.yapayZeka,
+                  dokun: () => (() {
+                    final v = !_a.yapayZeka; _a.degistir((a) => a.yapayZeka = v);
+                  })(),
+                  child: SwitchListTile(
                 secondary: const Icon(Icons.psychology_outlined),
                 title: const Text('Yapay zekâ yardımı'),
                 subtitle: const Text('Soru anlaşılmazsa tahmin eder ve "Fiyatını mı sordunuz?" gibi sorar'),
                 value: _a.yapayZeka,
-                onChanged: (v) => _a.degistir((a) => a.yapayZeka = v),
-              ),
+                onChanged: (_) {},
+              )),
             ),
             const Baslik('Kamera'),
             Card(
@@ -231,59 +266,80 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
             const Baslik('Kayıtlar'),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: ListTile(
+              child: Cift(
+                ad: 'Dosyaları gönder',
+                dokun: _gonderiliyor ? null : _gonder,
+                child: ListTile(
                 leading: const Icon(Icons.ios_share),
                 title: const Text('Dosyaları gönder'),
                 subtitle: const Text('Ürün tablosu, fotoğraflar, sorular ve ses kayıtları tek dosyada'),
                 trailing: _gonderiliyor
                     ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.chevron_right),
-                onTap: _gonderiliyor ? null : _gonder,
-              ),
+                onTap: _gonderiliyor ? null : () {},
+              )),
             ),
             const SizedBox(height: 8),
             Card(
               clipBehavior: Clip.antiAlias,
               child: Column(children: [
-                SwitchListTile(
+                Cift(
+                  ad: 'Sorularımın sesini sakla, ${_a.sesSakla ? 'açık' : 'kapalı'}',
+                  acik: _a.sesSakla,
+                  dokun: () => (() {
+                    final v = !_a.sesSakla; _a.degistir((a) => a.sesSakla = v);
+                  })(),
+                  child: SwitchListTile(
                   secondary: const Icon(Icons.mic_none),
                   title: const Text('Sorularımın sesini sakla'),
                   subtitle: const Text('Yalnız bu telefonda durur; siz göndermedikçe çıkmaz'),
                   value: _a.sesSakla,
-                  onChanged: (v) => _a.degistir((a) => a.sesSakla = v),
-                ),
-                ListTile(
+                  onChanged: (_) {},
+                )),
+                Cift(
+                ad: 'Ses kayıtlarını sil',
+                dokun: sesler.isEmpty ? null : () => _sesleriSil(sesler),
+                child: ListTile(
                   leading: const Icon(Icons.delete_outline),
                   title: const Text('Ses kayıtlarını sil'),
                   subtitle: Text(sesler.isEmpty
                       ? 'Kayıt yok'
                       : '${sesler.length} kayıt, ${mb.toStringAsFixed(1).replaceAll('.', ',')} MB'),
-                  onTap: sesler.isEmpty ? null : () => _sesleriSil(sesler),
-                ),
+                  onTap: sesler.isEmpty ? null : () {},
+                )),
               ]),
             ),
             const Baslik('Uygulama'),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: ListTile(
+              child: Cift(
+                ad: 'Hakkında',
+                dokun: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HakkindaSayfasi())),
+                child: ListTile(
                 leading: const Icon(Icons.info_outline),
                 title: const Text('Hakkında'),
                 subtitle: const Text('Gizlilik, kullanılan modeller ve lisanslar'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HakkindaSayfasi())),
-              ),
+                onTap: () {},
+              )),
             ),
             const Baslik('Geliştirici'),
             Card(
               clipBehavior: Clip.antiAlias,
               child: Column(children: [
-                SwitchListTile(
+                Cift(
+                  ad: 'Geliştirici görünümü, ${_a.gelistirici ? 'açık' : 'kapalı'}',
+                  acik: _a.gelistirici,
+                  dokun: () => (() {
+                    final v = !_a.gelistirici; _a.degistir((a) => a.gelistirici = v);
+                  })(),
+                  child: SwitchListTile(
                   secondary: const Icon(Icons.developer_mode),
                   title: const Text('Geliştirici görünümü'),
                   subtitle: const Text('Kamera ekranında süre ölçümü ve model seçimi'),
                   value: _a.gelistirici,
-                  onChanged: (v) => _a.degistir((a) => a.gelistirici = v),
-                ),
+                  onChanged: (_) {},
+                )),
                 ListTile(
                   leading: const Icon(Icons.timer_outlined),
                   title: const Text('Hız denemesi'),

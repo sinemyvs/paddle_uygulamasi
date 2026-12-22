@@ -1,5 +1,5 @@
-// Ürünlerim: kaydedilen ürünler (en yenisi üstte). Dokununca ayrıntı sayfası açılır: bütün alanlar,
-// kanıt fotoğrafları, "Özeti oku" ve "Ayrıntıları oku" düğmeleri, silme.
+// Ürünlerim: kaydedilen ürünler (en yenisi üstte). Dokununca ürün sayfası açılır: dört büyük düğme ve
+// açılıp kapanan bölümler (bütün alanlar, pişirme, kanıt fotoğrafları), silme.
 // Görme engelli kullanıcı için: satırlar büyük, her satır VoiceOver'da özetiyle okunur.
 import 'dart:io';
 
@@ -14,10 +14,12 @@ import 'ses/ozet_cumlesi.dart';
 import 'ses/ses_servisi.dart';
 import 'soru/alerji.dart';
 import 'soru/karsilastir.dart';
-import 'soru/soru_cevap.dart' show katla;
+import 'soru/soru_cevap.dart' show katla, malzemeler;
 import 'soru/yapay_zeka.dart' show evetMi;
 import 'stt/sesli_secim.dart';
 import 'stt/soru_dugmesi.dart';
+import 'stt/soru_servisi.dart';
+import 'parmak.dart';
 import 'telefon.dart';
 import 'urun_kayitlari.dart';
 import 'yardim_sayfasi.dart' show SusturDugmesi;
@@ -99,7 +101,7 @@ class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
     return DokununcaSus(
         child: Scaffold(
       appBar: AppBar(
-          leading: widget.kameradan ? null : const AnaSayfaDugmesi(),
+          leading: widget.kameradan ? const GeriDugmesi() : const AnaSayfaDugmesi(),
           title: Text('Ürünlerim (${_kayitlar.length})'),
           actions: const [SusturDugmesi()]),
       body: _klasor == null
@@ -147,16 +149,12 @@ class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
                     ),
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, children: [
-                      ChoiceChip(
-                        label: const Text('En yeni'),
-                        selected: !_tariheGore,
-                        onSelected: (_) => setState(() => _tariheGore = false),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Tarihi en yakın'),
-                        selected: _tariheGore,
-                        onSelected: (_) => setState(() => _tariheGore = true),
-                      ),
+                      for (final (yazi, tarih) in [('En yeni', false), ('Tarihi en yakın', true)])
+                        Cift(
+                          ad: 'Sırala: $yazi${_tariheGore == tarih ? ', seçili' : ''}',
+                          dokun: () => setState(() => _tariheGore = tarih),
+                          child: ChoiceChip(label: Text(yazi), selected: _tariheGore == tarih, onSelected: (_) {}),
+                        ),
                     ]),
                     const SizedBox(height: 8),
                     if (l.isEmpty)
@@ -205,7 +203,9 @@ class UrunKarti extends StatelessWidget {
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: dokun,
+          // Bir kez dokununca kısa adı, iki kez dokununca ürün açılır.
+          onTap: () => Cift.adiniSoyle(k.baslik.replaceAll(' · ', ', ')),
+          onDoubleTap: dokun,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -251,7 +251,8 @@ class UrunKarti extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(tooltip: 'Özeti oku', icon: Icon(Icons.volume_up, color: renk.primary), onPressed: oku),
+                Cift(ad: 'Özeti oku', dokun: oku,
+                    child: IconButton(tooltip: 'Özeti oku', icon: Icon(Icons.volume_up, color: renk.primary), onPressed: oku)),
               ],
             ),
           ),
@@ -273,21 +274,90 @@ Future<void> _seslendir(BuildContext context, String metin) async {
 String _tarih(DateTime z) =>
     '${z.day.toString().padLeft(2, '0')}.${z.month.toString().padLeft(2, '0')} ${z.hour.toString().padLeft(2, '0')}:${z.minute.toString().padLeft(2, '0')}';
 
-class UrunAyrintiSayfasi extends StatelessWidget {
+/// Ürün sayfası, ana sayfa gibi: dört büyük düğme ekranı doldurur (gezdirince adı söylenir, iki kez dokununca
+/// çalışır; Soru sor tek dokunuşla açılır). Altta boydan boya "Ayrıntılar": açınca bütün bilgiler, içindekiler,
+/// besin değerleri, pişirme ve fotoğraflar alta açılır, düğmeler küçülür; yeniden basınca kapanır.
+class UrunAyrintiSayfasi extends StatefulWidget {
   final UrunKaydi kayit;
   final Directory klasor;
-  final bool hemenSor; // açılınca mikrofon başlasın
+  final bool hemenSor; // "Son ürüne sor": sayfa açılınca dinlemeye başlar
   const UrunAyrintiSayfasi({super.key, required this.kayit, required this.klasor, this.hemenSor = false});
 
-  Widget _alan(String a) {
-    final (deger, kesin) = kayit.satir[a]!;
-    return AlanSatiri(alan: a, deger: deger, kesin: kesin);
+  @override
+  State<UrunAyrintiSayfasi> createState() => _UrunAyrintiSayfasiState();
+}
+
+class _UrunAyrintiSayfasiState extends State<UrunAyrintiSayfasi> {
+  final _soru = GlobalKey<SoruDugmesiState>();
+  final _ozetYeri = GlobalKey(), _ayrintiYeri = GlobalKey(), _soruYeri = GlobalKey(), _karsiYeri = GlobalKey();
+  final _acYeri = GlobalKey();
+  bool _acik = false;
+
+  UrunKaydi get kayit => widget.kayit;
+  Directory get klasor => widget.klasor;
+  Map<String, (String, bool)> get _satir => kayit.satir;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.hemenSor) WidgetsBinding.instance.addPostFrameCallback((_) => _karsila());
+  }
+
+  Future<void> _karsila() async {
+    if (!mounted || !SesliSecim.acik(context)) return;
+    await SesliSecim.ornek.soyle('${kayit.baslik.replaceAll(' · ', ', ')}. '
+        'Özeti dinle, ayrıntıyı dinle ya da karşılaştır diyebilir, soru da sorabilirsiniz.');
+    await _sonraDinle();
+  }
+
+  /// Söz bitince mikrofon açılır (kamera ekranındaki gibi); konuşulmazsa kapanır.
+  Future<void> _sonraDinle() async {
+    if (!mounted || !SesliSecim.acik(context)) return;
+    if (await SesServisi.ornek.bitmesiniBekle() && mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      await _soru.currentState?.kendiligindenDinle();
+    }
+  }
+
+  Future<void> _soyle(String metin, {bool dinle = true}) async {
+    await _seslendir(context, metin);
+    if (dinle) _sonraDinle();
+  }
+
+  /// Mikrofona söylenen kısa söz bir düğmenin adıysa o yapılır; değilse sorudur.
+  Future<bool> _komut(String metin) async {
+    final k = katla(metin).split(' ');
+    if (k.length > 4) return false;
+    bool var_(String s) => k.any((w) => w.startsWith(s));
+    if (var_('ayrinti')) {
+      await _soyle(ayrintiCumlesi(_satir));
+    } else if (var_('ozet') || k.first == 'dinle') {
+      await _soyle(urunOzeti(_satir));
+    } else if (var_('karsilastir')) {
+      await _karsilastir();
+    } else if (kameraKomutu(metin) == Komut.tekrar) {
+      await _soyle(SesServisi.ornek.sonMetin.isEmpty ? urunOzeti(_satir) : SesServisi.ornek.sonMetin);
+    } else if (kameraKomutu(metin) == Komut.anaSayfa || (k.length == 1 && var_('geri'))) {
+      if (mounted) Navigator.maybePop(context);
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /// Alttaki düğmelerden biri: mikrofon açıksa önce kapanır.
+  Future<void> _dugme(Future<void> Function() yap) async {
+    if (SoruServisi.ornek.dinliyor.value) {
+      try {
+        await SoruServisi.ornek.bitir();
+      } catch (_) {}
+    }
+    if (mounted) await yap();
   }
 
   /// İkinci ürün seçilir, fark okunur ve ekranda yazılır.
-  Future<void> _karsilastir(BuildContext context) async {
+  Future<void> _karsilastir() async {
     final digerleri = [for (final k in kayitlariOku(klasor)) if (k.no != kayit.no) k];
-    if (digerleri.isEmpty) return _seslendir(context, 'Karşılaştırmak için en az iki kayıtlı ürün gerekir.');
+    if (digerleri.isEmpty) return _soyle('Karşılaştırmak için en az iki kayıtlı ürün gerekir.');
     final secilen = await showModalBottomSheet<UrunKaydi>(
       context: context,
       showDragHandle: true,
@@ -311,7 +381,7 @@ class UrunAyrintiSayfasi extends StatelessWidget {
         ),
       ),
     );
-    if (secilen == null || !context.mounted) return;
+    if (secilen == null || !mounted) return;
     final metin = karsilastir(kayit, secilen);
     _seslendir(context, metin);
     await showDialog<void>(
@@ -319,29 +389,51 @@ class UrunAyrintiSayfasi extends StatelessWidget {
       builder: (c) => AlertDialog(
         title: const Text('Karşılaştırma'),
         content: SingleChildScrollView(child: Text(metin)),
-        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Tamam'))],
+        actions: [Cift(ad: 'Tamam', dokun: () => Navigator.pop(c), child: FilledButton(onPressed: () {}, child: const Text('Tamam')))],
       ),
     );
     SesServisi.ornek.durdur();
   }
 
-  Future<void> _sil(BuildContext context) async {
+  Future<void> _sil() async {
     final evet = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Ürün silinsin mi?'),
         content: Text('${kayit.baslik}\n\nListeden kalkar; kayıt silinenler.csv dosyasında saklanır.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Sil')),
+          Cift(ad: 'Vazgeç', dokun: () => Navigator.pop(c, false), child: TextButton(onPressed: () {}, child: const Text('Vazgeç'))),
+          Cift(ad: 'Sil', dokun: () => Navigator.pop(c, true), child: FilledButton(onPressed: () {}, child: const Text('Sil'))),
         ],
       ),
     );
-    if (evet != true || !context.mounted) return;
+    if (evet != true || !mounted) return;
     kaydiSil(klasor, kayit);
     Telefon.bildirimleriYenile(klasor);
     Navigator.pop(context, true);
   }
+
+  Widget _alan(String a) {
+    final (deger, kesin) = _satir[a]!;
+    return AlanSatiri(alan: a, deger: deger, kesin: kesin);
+  }
+
+  void _ayrintilar(List<String> bolumler) {
+    setState(() => _acik = !_acik);
+    SesServisi.ornek.durdur();
+    if (SesliSecim.acik(context)) {
+      SesliSecim.ornek.soyle(_acik ? 'Ayrıntılar açıldı: ${bolumler.join(', ')}.' : 'Ayrıntılar kapandı.');
+    }
+  }
+
+  Widget _buyuk(GlobalKey yer, IconData simge, String yazi, List<Color> renkler, VoidCallback dokun, GlobalKey? secili) =>
+      Expanded(
+        child: Padding(
+          key: yer,
+          padding: const EdgeInsets.all(5),
+          child: KoseDugmesi(simge: simge, yazi: yazi, renkler: renkler, secili: yer == secili, dokun: dokun),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -349,80 +441,134 @@ class UrunAyrintiSayfasi extends StatelessWidget {
       for (final f in kayit.fotolar)
         if (File('${klasor.path}/$f').existsSync()) File('${klasor.path}/$f'),
     ];
-    final ses = SesServisi.ornek;
+    final icAlan = icindekilerAlani(_satir);
+    final malzeme = malzemeler(_satir).length;
+    final pisirme = kayit.deger['pisirme'] ?? '';
+    final durum = sktDurumu(kayit.deger['skt'] ?? '', DateTime.now());
+    final bolumler = [
+      'ürün bilgileri', 'içindekiler', 'besin değerleri',
+      if (pisirme.isNotEmpty) 'pişirme',
+      if (fotolar.isNotEmpty) 'fotoğraflar',
+    ];
+    void ozet() => _dugme(() => _soyle(urunOzeti(_satir)));
+    void ayrinti() => _dugme(() => _soyle(ayrintiCumlesi(_satir)));
+    void sor() => _soru.currentState?.dokun();
+    void karsi() => _dugme(_karsilastir);
+    void ac() => _dugme(() async => _ayrintilar(bolumler));
     return DokununcaSus(
         child: Scaffold(
       appBar: AppBar(
+        leading: const GeriDugmesi(),
         title: Text(kayit.baslik, overflow: TextOverflow.ellipsis),
         actions: [
           const SusturDugmesi(),
-          IconButton(tooltip: 'Sil', icon: const Icon(Icons.delete_outline), onPressed: () => _sil(context)),
+          CiftSimge(ad: 'Ürünü sil', simge: Icons.delete_outline, dokun: _sil),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          AlerjiBandi(alerjiUyarisi(alerjiBul(kayit.satir, Ayarlar.ornek.alerjiler))),
-          ValueListenableBuilder<bool>(
-            valueListenable: ses.hazirlaniyor,
-            builder: (context, mesgul, _) => Row(
-              children: [
-                Expanded(
-                  child: RenkliDugme(
-                    simge: Icons.volume_up,
-                    yazi: 'Özeti oku',
-                    renkler: Renk.dinle,
-                    dokun: mesgul ? null : () => _seslendir(context, urunOzeti(kayit.satir)),
+      body: ParmakGezdirme(
+        bolgeler: [
+          ParmakBolgesi(_ozetYeri, 'Özeti dinle', ozet),
+          ParmakBolgesi(_ayrintiYeri, 'Ayrıntıyı dinle', ayrinti),
+          ParmakBolgesi(_soruYeri, 'Soru sor', sor, tek: true),
+          ParmakBolgesi(_karsiYeri, 'Karşılaştır', karsi),
+          ParmakBolgesi(_acYeri, _acik ? 'Ayrıntıları kapat' : 'Ayrıntılar', ac),
+        ],
+        yap: (secili) {
+          final dugmeler = Padding(
+            padding: const EdgeInsets.fromLTRB(7, 7, 7, 0),
+            child: Column(children: [
+              Expanded(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _buyuk(_ozetYeri, Icons.volume_up, 'Özeti dinle', Renk.dinle, ozet, secili),
+                  _buyuk(_ayrintiYeri, Icons.record_voice_over, 'Ayrıntıyı dinle', Renk.oku, ayrinti, secili),
+                ]),
+              ),
+              Expanded(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: SoruServisi.ornek.dinliyor,
+                      builder: (context, dinliyor, _) => Padding(
+                        key: _soruYeri,
+                        padding: const EdgeInsets.all(5),
+                        child: KoseDugmesi(
+                            simge: dinliyor ? Icons.stop : Icons.mic,
+                            yazi: dinliyor ? 'Dinliyorum' : 'Soru sor',
+                            renkler: Renk.sor,
+                            secili: dinliyor || secili == _soruYeri,
+                            dokun: sor),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: RenkliDugme(
-                    simge: Icons.list_alt,
-                    yazi: 'Ayrıntıyı oku',
-                    renkler: Renk.oku,
-                    dokun: mesgul ? null : () => _seslendir(context, ayrintiCumlesi(kayit.satir)),
-                  ),
-                ),
-              ],
+                  _buyuk(_karsiYeri, Icons.compare_arrows, 'Karşılaştır', Renk.urunler, karsi, secili),
+                ]),
+              ),
+            ]),
+          );
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: AlerjiBandi(alerjiUyarisi(alerjiBul(_satir, Ayarlar.ornek.alerjiler))),
             ),
-          ),
-          const SizedBox(height: 8),
-          SoruDugmesi(urun: () => (kayit.satir, ''), hemen: hemenSor),
-          const SizedBox(height: 8),
-          RenkliDugme(
-            simge: Icons.compare_arrows,
-            yazi: 'Karşılaştır',
-            aciklama: 'Kayıtlı başka bir ürünle',
-            renkler: Renk.urunler,
-            dokun: () => _karsilastir(context),
-          ),
-          const SizedBox(height: 8),
-          for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat']) _alan(a),
-          _alan(icindekilerAlani(kayit.satir)),
-          const Baslik('Besin değerleri (100 g / 100 ml)'),
-          for (final a in ['kalori', ...besinAlanlari]) _alan(a),
-          if ((kayit.deger['pisirme'] ?? '').isNotEmpty) ...[
-            const Baslik('Pişirmeyle ilgili okunanlar'),
-            Text(kayit.deger['pisirme']!, style: const TextStyle(fontSize: 16, height: 1.35)),
-          ],
-          if (fotolar.isNotEmpty) ...[
-            const Baslik('Fotoğraflar'),
-            for (final f in fotolar)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.file(f, cacheWidth: 900, semanticLabel: 'Ürün fotoğrafı'),
+            // Kapalıyken düğmeler ekranı doldurur; ayrıntı açılınca küçülür.
+            if (_acik) SizedBox(height: 250, child: dugmeler) else Expanded(child: dugmeler),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: SoruDugmesi(
+                  key: _soru, dugmeGizli: true, urun: () => (_satir, ''), komut: _komut, hemen: widget.hemenSor),
+            ),
+            Padding(
+              key: _acYeri,
+              padding: const EdgeInsets.fromLTRB(12, 5, 12, 8),
+              child: RenkliDugme(
+                parmakla: true,
+                secili: secili == _acYeri,
+                simge: _acik ? Icons.expand_less : Icons.expand_more,
+                yazi: _acik ? 'Ayrıntıları kapat' : 'Ayrıntılar',
+                aciklama: _acik ? null : 'Bilgiler, içindekiler, besin değerleri, resimler',
+                renkler: Renk.yardim,
+                dokun: ac,
+              ),
+            ),
+            if (_acik)
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                  children: [
+                    const Baslik('Ürün bilgileri'),
+                    if (durum != null)
+                      Text(durum, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    for (final a in ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat']) _alan(a),
+                    Baslik(malzeme == 0 ? 'İçindekiler' : 'İçindekiler ($malzeme malzeme)'),
+                    _alan(icAlan),
+                    const Baslik('Besin değerleri (100 g / 100 ml)'),
+                    for (final a in ['kalori', ...besinAlanlari]) _alan(a),
+                    if (pisirme.isNotEmpty) ...[
+                      const Baslik('Pişirmeyle ilgili okunanlar'),
+                      Text(pisirme, style: const TextStyle(fontSize: 17, height: 1.35)),
+                    ],
+                    if (fotolar.isNotEmpty) ...[
+                      Baslik('Fotoğraflar (${fotolar.length})'),
+                      for (final f in fotolar)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(f, cacheWidth: 900, semanticLabel: 'Ürün fotoğrafı'),
+                          ),
+                        ),
+                    ],
+                    if (kayit.zaman != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text('Kaydedildi: ${_tarih(kayit.zaman!)}',
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      ),
+                  ],
                 ),
               ),
-          ],
-          if (kayit.zaman != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text('Kaydedildi: ${_tarih(kayit.zaman!)}', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            ),
-        ],
+          ]);
+        },
       ),
     ));
   }

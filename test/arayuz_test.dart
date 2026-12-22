@@ -109,7 +109,7 @@ Future<void> _cift(WidgetTester t, Finder f) async {
 
 Future<void> _sekme(WidgetTester t, String ad) async {
   if (find.byTooltip('Ana sayfa').evaluate().isNotEmpty) {
-    await t.tap(find.byTooltip('Ana sayfa'));
+    await _cift(t, find.byTooltip('Ana sayfa'));
     await t.pumpAndSettle(const Duration(milliseconds: 500));
   }
   if (ad == 'Ana sayfa') return;
@@ -151,14 +151,18 @@ void main() {
       await t.scrollUntilVisible(find.textContaining('Örnek A'), 200, scrollable: find.byType(Scrollable).first);
       await t.ensureVisible(find.textContaining('Örnek A'));
       await t.pumpAndSettle();
-      await t.tap(find.textContaining('Örnek A'));
+      await _cift(t, find.textContaining('Örnek A'));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      await t.scrollUntilVisible(find.textContaining('kakao'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.textContaining('kakao'), findsNothing); // ayrıntılar kapalı
+      await _cift(t, find.text('Ayrıntılar'));
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(find.textContaining('kakao'), 200, scrollable: find.byType(Scrollable).last);
       expect(find.textContaining('kakao'), findsOneWidget); // listenin tamamı
+      expect(find.text('İçindekiler (4 malzeme)'), findsOneWidget);
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
       await _cek(t, 'ayrinti_$yazi');
-      await t.pageBack();
+      await _cift(t, find.byTooltip('Geri'));
       await t.pumpAndSettle();
       // Testte kamera yok: ekran hata yazısıyla açılır, düzen yine denetlenir.
       await _sekme(t, 'Ana sayfa');
@@ -183,7 +187,7 @@ void main() {
     expect(s.sozler.first, '$uzunKarsilama$mikrofonNotu');
     expect(find.text('Alerjilerim'), findsOneWidget);
     expect(s.sozler.last, startsWith('Ayarlar.'));
-    await t.tap(find.byTooltip('Ana sayfa'));
+    await _cift(t, find.byTooltip('Ana sayfa'));
     await t.pumpAndSettle(const Duration(milliseconds: 500));
     expect(s.sozler.last, 'Ana sayfa. $kisaKarsilama');
     Ayarlar.ornek.degistir((a) => a.acilisSayisi = 3);
@@ -302,7 +306,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await l.up();
     expect(s.sozler, isEmpty);
-    await t.tap(find.byTooltip('Ana sayfa'));
+    await _cift(t, find.byTooltip('Ana sayfa'));
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -321,16 +325,63 @@ void main() {
     expect(find.text('Ürün okuma'), findsOneWidget);
   });
 
+  testWidgets('ürün sayfası: sesli karşılama; tek dokunuş adı söyler; Ayrıntılar açılıp kapanır; Ayarlar çift dokunuşlu', (t) async {
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('com.llfbandit.record/messages'), (_) async => null);
+    await _ac(t, _klasor(), acilis: AcilisSozu.kisa);
+    final s = _sahte([]);
+    await _sekme(t, 'Ürünlerim');
+    await t.ensureVisible(find.textContaining('Örnek A'));
+    await t.pumpAndSettle();
+    await _cift(t, find.textContaining('Örnek A'));
+    await t.pumpAndSettle();
+    expect(s.sozler.last, 'Örnek A, 150 g. Özeti dinle, ayrıntıyı dinle ya da karşılaştır diyebilir, soru da sorabilirsiniz.');
+    await _cek(t, 'urun_kapali');
+    await t.tap(find.text('Karşılaştır'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(s.sozler.last, 'Karşılaştır. Seçmek için iki kez dokunun.');
+    expect(find.text('Hangi ürünle karşılaştırılsın?'), findsNothing);
+    expect(find.text('Fındık'), findsNothing);
+    await t.tap(find.text('Ayrıntılar'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(s.sozler.last, 'Ayrıntılar. Seçmek için iki kez dokunun.');
+    expect(find.text('20 g'), findsNothing);
+    await _cift(t, find.text('Ayrıntılar'));
+    await t.pumpAndSettle();
+    expect(s.sozler.last, 'Ayrıntılar açıldı: ürün bilgileri, içindekiler, besin değerleri.');
+    await _cek(t, 'urun_acik');
+    await t.scrollUntilVisible(find.text('20 g'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text('20 g'), findsOneWidget);
+    await _cift(t, find.text('Ayrıntıları kapat'));
+    await t.pumpAndSettle();
+    expect(find.text('20 g'), findsNothing);
+    // Ayarlar'da tek dokunuş yalnız söyler, iki kez dokununca değişir.
+    await _cift(t, find.byTooltip('Geri'));
+    await t.pumpAndSettle();
+    await _sekme(t, 'Ayarlar');
+    final once = Ayarlar.ornek.bip;
+    await t.ensureVisible(find.text('Okurken bip sesi'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Okurken bip sesi'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(Ayarlar.ornek.bip, once);
+    expect(s.sozler.last, 'Okurken bip sesi, ${once ? 'açık' : 'kapalı'}. Seçmek için iki kez dokunun.');
+    await _cift(t, find.text('Okurken bip sesi'));
+    await t.pumpAndSettle();
+    expect(Ayarlar.ornek.bip, !once);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('iki ürün karşılaştırılır', (t) async {
     await _ac(t, _klasor());
     await _sekme(t, 'Ürünlerim');
     await t.ensureVisible(find.textContaining('Örnek A'));
     await t.pumpAndSettle();
-    await t.tap(find.textContaining('Örnek A'));
+    await _cift(t, find.textContaining('Örnek A'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Karşılaştır'));
+    await _cift(t, find.text('Karşılaştır'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Örnek B · 750 g').last);
+    await _cift(t, find.text('Örnek B · 750 g').last);
     await t.pumpAndSettle();
     expect(find.textContaining('Az olan Örnek A'), findsOneWidget);
   });
@@ -356,7 +407,7 @@ void main() {
     await _sekme(t, 'Ürünlerim');
     double y(String s) => t.getTopLeft(find.textContaining(s)).dy;
     expect(y('Örnek C') < y('Örnek A'), isTrue); // en yeni üstte
-    await t.tap(find.text('Tarihi en yakın'));
+    await _cift(t, find.text('Tarihi en yakın'));
     await t.pumpAndSettle();
     expect(y('Örnek A') < y('Örnek C') && y('Örnek C') < y('Örnek B'), isTrue);
     await t.enterText(find.byType(TextField), 'FINDIK');
@@ -373,9 +424,9 @@ void main() {
     await t.scrollUntilVisible(find.text('1 kayıt, 2,0 MB'), 200, scrollable: find.byType(Scrollable).first);
     await t.ensureVisible(find.text('Ses kayıtlarını sil'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Ses kayıtlarını sil'));
+    await _cift(t, find.text('Ses kayıtlarını sil'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Sil'));
+    await _cift(t, find.text('Sil'));
     await t.pumpAndSettle();
     expect(wav.existsSync(), isFalse);
     expect(File('${k.path}/urun_tablosu.csv').existsSync(), isTrue);
@@ -383,7 +434,7 @@ void main() {
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Hakkında'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Hakkında'));
+    await _cift(t, find.text('Hakkında'));
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     expect(find.textContaining('Sesli Etiket $surum'), findsOneWidget);
@@ -396,19 +447,19 @@ void main() {
     final k = _klasor();
     await _ac(t, k);
     await _sekme(t, 'Ayarlar');
-    await t.tap(find.text('Alerjilerim'));
+    await _cift(t, find.text('Alerjilerim'));
     await t.pumpAndSettle();
     await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
     await t.scrollUntilVisible(find.text('Fındık'), 300, scrollable: find.byType(Scrollable).first);
     await t.ensureVisible(find.text('Fındık'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Fındık'));
+    await _cift(t, find.text('Fındık'));
     await t.pumpAndSettle();
     await _cek(t, 'alerjilerim');
     Ayarlar.ornek.yukle(k);
     expect(Ayarlar.ornek.alerjiler, {'fındık'});
-    await t.pageBack();
+    await _cift(t, find.byTooltip('Geri'));
     await t.pumpAndSettle();
     await _sekme(t, 'Ürünlerim');
     await t.scrollUntilVisible(find.text('Alerji uyarısı'), 200, scrollable: find.byType(Scrollable).first);
@@ -416,7 +467,7 @@ void main() {
     await _cek(t, 'alerji_liste');
     await t.ensureVisible(find.textContaining('Örnek A'));
     await t.pumpAndSettle();
-    await t.tap(find.textContaining('Örnek A'));
+    await _cift(t, find.textContaining('Örnek A'));
     await t.pumpAndSettle();
     expect(find.textContaining('Dikkat! Alerji listenizden fındık bulundu'), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -430,7 +481,7 @@ void main() {
     await _sekme(t, 'Ayarlar');
     await t.ensureVisible(find.text('Sesli yönlendirme'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Sesli yönlendirme'));
+    await _cift(t, find.text('Sesli yönlendirme'));
     await t.pumpAndSettle();
     Ayarlar.ornek.yukle(k);
     expect(Ayarlar.ornek.yonlendirme, isFalse);

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'alan_cikar.dart';
+import 'stt/sesli_secim.dart';
 
 abstract final class Renk {
   static const oku = [Color(0xFFB5EAD7), Color(0xFFBFDDF8)];
@@ -45,6 +46,60 @@ ThemeData temaYap(Brightness b) {
   );
 }
 
+/// Uygulamanın her yerindeki dokunma kuralı: bir kez dokununca adı söylenir, iki kez dokununca çalışır (yanlışlıkla
+/// basılmasın). VoiceOver açıkken onun kendi çift dokunuşu doğrudan çalıştırır. [ad] durumu da taşır ("…, açık").
+/// [dokun] null ise (kapalı düğme) içteki görünüm olduğu gibi kalır.
+class Cift extends StatelessWidget {
+  final String ad;
+  final VoidCallback? dokun;
+  final Widget child;
+  final bool? acik; // anahtar ya da seçim kutusu
+  const Cift({super.key, required this.ad, required this.dokun, required this.child, this.acik});
+
+  static void adiniSoyle(String ad) => SesliSecim.ornek.soyle('$ad. Seçmek için iki kez dokunun.');
+
+  @override
+  Widget build(BuildContext context) {
+    final f = dokun;
+    if (f == null) return child;
+    return Semantics(
+      container: true,
+      button: acik == null,
+      toggled: acik,
+      label: ad,
+      onTap: f,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => adiniSoyle(ad),
+        onDoubleTap: f,
+        child: AbsorbPointer(child: child),
+      ),
+    );
+  }
+}
+
+/// Üst şeritteki simge düğmesi, çift dokunuşlu.
+class CiftSimge extends StatelessWidget {
+  final String ad;
+  final IconData simge;
+  final VoidCallback? dokun;
+  const CiftSimge({super.key, required this.ad, required this.simge, required this.dokun});
+
+  @override
+  Widget build(BuildContext context) =>
+      Cift(ad: ad, dokun: dokun, child: IconButton(tooltip: ad, iconSize: 30, icon: Icon(simge), onPressed: dokun));
+}
+
+/// Geri düğmesi (sayfanın sol üstü).
+class GeriDugmesi extends StatelessWidget {
+  const GeriDugmesi({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CiftSimge(ad: 'Geri', simge: Icons.arrow_back, dokun: () => Navigator.maybePop(context));
+}
+
 /// Renk geçişli büyük düğme. VoiceOver tek öğe olarak "yazı. açıklama, düğme" okur.
 class RenkliDugme extends StatelessWidget {
   final IconData simge;
@@ -57,6 +112,7 @@ class RenkliDugme extends StatelessWidget {
   final bool parmakla; // dokunuşu üst öğe izler (giriş ekranında parmak gezdirme); [dokun] VoiceOver içindir
   final bool secili;
   final bool dikey; // dar yer: simge üstte, yazı altta
+  final bool tek; // tek dokunuşla çalışır (mikrofon); diğerleri iki kez dokununca ([Cift])
   const RenkliDugme({
     super.key,
     required this.simge,
@@ -69,6 +125,7 @@ class RenkliDugme extends StatelessWidget {
     this.parmakla = false,
     this.secili = false,
     this.dikey = false,
+    this.tek = false,
   });
 
   @override
@@ -101,7 +158,8 @@ class RenkliDugme extends StatelessWidget {
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(buyuk ? 28 : 18),
-            onTap: parmakla ? null : dokun,
+            onTap: parmakla ? null : tek ? dokun : (dokun == null ? null : () => Cift.adiniSoyle(yazi)),
+            onDoubleTap: parmakla || tek ? null : dokun,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: buyuk ? 24 : 16, vertical: buyuk ? 30 : dikey ? 26 : 20),
               child: dikey
@@ -288,10 +346,6 @@ class AnaSayfaDugmesi extends StatelessWidget {
   const AnaSayfaDugmesi({super.key});
 
   @override
-  Widget build(BuildContext context) => IconButton(
-        tooltip: 'Ana sayfa',
-        iconSize: 30,
-        icon: const Icon(Icons.home),
-        onPressed: () => Navigator.maybePop(context),
-      );
+  Widget build(BuildContext context) =>
+      CiftSimge(ad: 'Ana sayfa', simge: Icons.home, dokun: () => Navigator.maybePop(context));
 }
