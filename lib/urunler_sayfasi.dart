@@ -60,7 +60,7 @@ class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
         'Son ürün ${son.baslik.replaceAll(' · ', ', ')}. Dinlemek ister misiniz?');
     if (metin == null || !mounted) return;
     if (evetMi(metin) == true) return _seslendir(context, urunOzeti(son.satir));
-    if (kameraKomutu(metin) == Komut.anaSayfa) Navigator.maybePop(context);
+    if (kameraKomutu(metin) == Komut.anaSayfa) anaSayfayaDon(context);
   }
 
   Future<void> _yukle() async {
@@ -100,6 +100,7 @@ class _UrunlerSayfasiState extends State<UrunlerSayfasi> {
     final l = _gorunen;
     return DokununcaSus(
         child: Scaffold(
+      bottomNavigationBar: const AnaSayfaCubugu(),
       appBar: AppBar(
           leading: widget.kameradan ? const GeriDugmesi() : const AnaSayfaDugmesi(),
           title: Text('Ürünlerim (${_kayitlar.length})'),
@@ -289,7 +290,7 @@ class UrunAyrintiSayfasi extends StatefulWidget {
 
 class _UrunAyrintiSayfasiState extends State<UrunAyrintiSayfasi> {
   final _soru = GlobalKey<SoruDugmesiState>();
-  final _ozetYeri = GlobalKey(), _ayrintiYeri = GlobalKey(), _soruYeri = GlobalKey(), _karsiYeri = GlobalKey();
+  final _ozetYeri = GlobalKey(), _ayrintiYeri = GlobalKey(), _soruYeri = GlobalKey(), _anaYeri = GlobalKey();
   final _acYeri = GlobalKey();
   bool _acik = false;
 
@@ -336,7 +337,9 @@ class _UrunAyrintiSayfasiState extends State<UrunAyrintiSayfasi> {
       await _karsilastir();
     } else if (kameraKomutu(metin) == Komut.tekrar) {
       await _soyle(SesServisi.ornek.sonMetin.isEmpty ? urunOzeti(_satir) : SesServisi.ornek.sonMetin);
-    } else if (kameraKomutu(metin) == Komut.anaSayfa || (k.length == 1 && var_('geri'))) {
+    } else if (kameraKomutu(metin) == Komut.anaSayfa) {
+      if (mounted) anaSayfayaDon(context);
+    } else if (k.length == 1 && var_('geri')) {
       if (mounted) Navigator.maybePop(context);
     } else {
       return false;
@@ -453,7 +456,7 @@ class _UrunAyrintiSayfasiState extends State<UrunAyrintiSayfasi> {
     void ozet() => _dugme(() => _soyle(urunOzeti(_satir)));
     void ayrinti() => _dugme(() => _soyle(ayrintiCumlesi(_satir)));
     void sor() => _soru.currentState?.dokun();
-    void karsi() => _dugme(_karsilastir);
+    void ana() => anaSayfayaDon(context);
     void ac() => _dugme(() async => _ayrintilar(bolumler));
     return DokununcaSus(
         child: Scaffold(
@@ -470,8 +473,8 @@ class _UrunAyrintiSayfasiState extends State<UrunAyrintiSayfasi> {
           ParmakBolgesi(_ozetYeri, 'Özeti dinle', ozet),
           ParmakBolgesi(_ayrintiYeri, 'Ayrıntıyı dinle', ayrinti),
           ParmakBolgesi(_soruYeri, 'Soru sor', sor, tek: true),
-          ParmakBolgesi(_karsiYeri, 'Karşılaştır', karsi),
           ParmakBolgesi(_acYeri, _acik ? 'Ayrıntıları kapat' : 'Ayrıntılar', ac),
+          ParmakBolgesi(_anaYeri, 'Ana sayfa', ana),
         ],
         yap: (secili) {
           final dugmeler = Padding(
@@ -500,7 +503,6 @@ class _UrunAyrintiSayfasiState extends State<UrunAyrintiSayfasi> {
                       ),
                     ),
                   ),
-                  _buyuk(_karsiYeri, Icons.compare_arrows, 'Karşılaştır', Renk.urunler, karsi, secili),
                 ]),
               ),
             ]),
@@ -567,6 +569,14 @@ class _UrunAyrintiSayfasiState extends State<UrunAyrintiSayfasi> {
                   ],
                 ),
               ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                key: _anaYeri,
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: AnaSayfaCubugu(ic: true, parmakla: true, secili: secili == _anaYeri),
+              ),
+            ),
           ]);
         },
       ),

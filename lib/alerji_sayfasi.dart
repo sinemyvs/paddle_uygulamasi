@@ -22,6 +22,7 @@ class AlerjiSayfasi extends StatelessWidget {
       );
     }
     return Scaffold(
+      bottomNavigationBar: const AnaSayfaCubugu(),
       appBar: AppBar(leading: const GeriDugmesi(), title: const Text('Alerjilerim')),
       body: ListenableBuilder(
         listenable: a,

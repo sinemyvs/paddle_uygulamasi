@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'gorunum.dart';
 
-const surum = '1.2.3'; // pubspec.yaml ile aynı (test/arayuz_test.dart)
+const surum = '1.2.4'; // pubspec.yaml ile aynı (test/arayuz_test.dart)
 
 /// (iş, model, hazırlayan, lisans, değişiklik)
 const _modeller = [
@@ -36,6 +36,7 @@ class HakkindaSayfasi extends StatelessWidget {
           ),
         );
     return Scaffold(
+      bottomNavigationBar: const AnaSayfaCubugu(),
       appBar: AppBar(leading: const GeriDugmesi(), title: const Text('Hakkında')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),

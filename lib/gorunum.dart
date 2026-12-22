@@ -14,6 +14,7 @@ abstract final class Renk {
   static const yazi = Color(0xFF26224A); // pastel zemindeki koyu yazı
   static const dinliyor = [Color(0xFFB91C1C), Color(0xFFB91C1C)]; // mikrofon açık: bilerek güçlü, beyaz yazılı
   static const hepsi = [oku, sor, urunler, dinle, yardim];
+  static const ana = [Color(0xFFE4E0F7), Color(0xFFD3CEF4)]; // Ana sayfa çubuğu: her sayfada aynı
 }
 
 ThemeData temaYap(Brightness b) {
@@ -92,6 +93,35 @@ class CiftSimge extends StatelessWidget {
 }
 
 /// Geri düğmesi (sayfanın sol üstü).
+/// Ana sayfaya döner (aradaki bütün sayfalar kapanır).
+void anaSayfayaDon(BuildContext context) => Navigator.of(context).popUntil((r) => r.isFirst);
+
+/// Her sayfanın en altında, hep aynı yerde duran boydan boya "Ana sayfa" düğmesi. Ana sayfadaki
+/// "Söyleyerek seç" çubuğuyla aynı yer: görmeyen kullanıcı yeri bir kez öğrenince her sayfada bulur.
+/// Bir dokunuş adını söyler, iki dokunuş ana sayfaya döner. [ic]: sayfanın kendi alt boşluğu içinde (kenar boşluğu yok).
+class AnaSayfaCubugu extends StatelessWidget {
+  final bool parmakla, secili, ic;
+  const AnaSayfaCubugu({super.key, this.parmakla = false, this.secili = false, this.ic = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = RenkliDugme(
+        simge: Icons.home_rounded,
+        yazi: 'Ana sayfa',
+        renkler: Renk.ana,
+        parmakla: parmakla,
+        secili: secili,
+        dokun: () => anaSayfayaDon(context));
+    if (ic) return d;
+    // Alt çubuk yeri (bottomNavigationBar) yükseklik sınırı vermez: düğme kendi boyunda kalsın.
+    return SafeArea(
+        top: false,
+        child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [d])));
+  }
+}
+
 class GeriDugmesi extends StatelessWidget {
   const GeriDugmesi({super.key});
 

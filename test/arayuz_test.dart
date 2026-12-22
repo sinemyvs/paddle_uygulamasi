@@ -286,11 +286,11 @@ void main() {
     final g = await t.startGesture(const Offset(196, 200));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Soru sor'), findsNothing); // VoiceOver kapalı: üst yarı aynı işi yapar
-    for (final ad in ['Dinle', 'Yeni ürün', 'Kaydet']) {
+    for (final ad in ['Dinle', 'Yeni ürün', 'Ana sayfa', 'Kaydet']) {
       await g.moveTo(t.getCenter(find.text(ad)));
       await t.pump(const Duration(milliseconds: 400));
     }
-    expect(s.sozler, ['Konuş', 'Dinle', 'Yeni ürün', 'Kaydet']);
+    expect(s.sozler, ['Konuş', 'Dinle', 'Yeni ürün', 'Ana sayfa', 'Kaydet']);
     final once = File('${k.path}/urun_tablosu.csv').readAsStringSync();
     await g.up();
     await t.pump(const Duration(milliseconds: 400));
@@ -306,11 +306,14 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await l.up();
     expect(s.sozler, isEmpty);
-    await _cift(t, find.byTooltip('Ana sayfa'));
+    // En alttaki Ana sayfa çubuğu: iki kez dokununca ana sayfaya döner.
+    await t.pump(const Duration(milliseconds: 500));
+    await _cift(t, find.text('Ana sayfa'));
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(telefon, ['true', 'false']);
+    expect(find.text('Ürün oku'), findsOneWidget);
   });
 
   testWidgets('en alttaki Söyleyerek seç: mikrofon açılır, konuşulmazsa yeri hatırlatılır', (t) async {
@@ -337,10 +340,11 @@ void main() {
     await t.pumpAndSettle();
     expect(s.sozler.last, 'Örnek A, 150 g. Özeti dinle, ayrıntıyı dinle ya da karşılaştır diyebilir, soru da sorabilirsiniz.');
     await _cek(t, 'urun_kapali');
-    await t.tap(find.text('Karşılaştır'));
+    expect(find.text('Karşılaştır'), findsNothing); // sesle "karşılaştır" denince çalışır, düğmesi yok
+    await t.tap(find.text('Ana sayfa'));
     await t.pump(const Duration(milliseconds: 500));
-    expect(s.sozler.last, 'Karşılaştır. Seçmek için iki kez dokunun.');
-    expect(find.text('Hangi ürünle karşılaştırılsın?'), findsNothing);
+    expect(s.sozler.last, 'Ana sayfa. Seçmek için iki kez dokunun.');
+    expect(find.text('Ürün oku'), findsNothing);
     expect(find.text('Fındık'), findsNothing);
     await t.tap(find.text('Ayrıntılar'));
     await t.pump(const Duration(milliseconds: 500));
@@ -355,10 +359,14 @@ void main() {
     await _cift(t, find.text('Ayrıntıları kapat'));
     await t.pumpAndSettle();
     expect(find.text('20 g'), findsNothing);
-    // Ayarlar'da tek dokunuş yalnız söyler, iki kez dokununca değişir.
-    await _cift(t, find.byTooltip('Geri'));
+    // Ana sayfa çubuğu ürün listesini de kapatıp doğrudan ana sayfaya döner.
+    await t.pump(const Duration(milliseconds: 500));
+    await _cift(t, find.text('Ana sayfa'));
     await t.pumpAndSettle();
+    expect(find.text('Ürün oku'), findsOneWidget);
+    // Ayarlar'da tek dokunuş yalnız söyler, iki kez dokununca değişir.
     await _sekme(t, 'Ayarlar');
+    expect(find.text('Ana sayfa'), findsOneWidget);
     final once = Ayarlar.ornek.bip;
     await t.ensureVisible(find.text('Okurken bip sesi'));
     await t.pumpAndSettle();
@@ -372,18 +380,16 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('iki ürün karşılaştırılır', (t) async {
+  testWidgets('her bölümün altında Ana sayfa çubuğu var, iki dokunuşta ana sayfaya döner', (t) async {
     await _ac(t, _klasor());
-    await _sekme(t, 'Ürünlerim');
-    await t.ensureVisible(find.textContaining('Örnek A'));
-    await t.pumpAndSettle();
-    await _cift(t, find.textContaining('Örnek A'));
-    await t.pumpAndSettle();
-    await _cift(t, find.text('Karşılaştır'));
-    await t.pumpAndSettle();
-    await _cift(t, find.text('Örnek B · 750 g').last);
-    await t.pumpAndSettle();
-    expect(find.textContaining('Az olan Örnek A'), findsOneWidget);
+    for (final b in ['Ürünlerim', 'Yardım', 'Ayarlar']) {
+      await _sekme(t, b);
+      expect(find.text('Ürün oku'), findsNothing);
+      await t.pump(const Duration(milliseconds: 500));
+      await _cift(t, find.text('Ana sayfa'));
+      await t.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(find.text('Ürün oku'), findsOneWidget, reason: b);
+    }
   });
 
   testWidgets('VoiceOver açıkken uygulama kendiliğinden konuşmaz', (t) async {

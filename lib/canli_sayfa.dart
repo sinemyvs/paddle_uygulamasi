@@ -37,6 +37,7 @@ import 'stt/sesli_secim.dart';
 import 'stt/soru_dugmesi.dart';
 import 'stt/soru_servisi.dart';
 import 'telefon.dart';
+import 'yonlendirme/arama.dart';
 import 'urun_kayitlari.dart' show barkodlaBul, csvCoz, kayitlariOku, kayittanSonraYeni, satiriDegistir;
 import 'urunler_sayfasi.dart';
 import 'yonlendirme/komut.dart';
@@ -44,7 +45,9 @@ import 'yonlendirme/yeniden_okuma.dart';
 import 'yonlendirme/yonlendirme.dart';
 
 class CanliSayfa extends StatefulWidget {
-  const CanliSayfa({super.key});
+  /// Ana sayfada "süt bul" denince açılışta aranacak söz.
+  final String? aranan;
+  const CanliSayfa({super.key, this.aranan});
 
   @override
   State<CanliSayfa> createState() => _CanliSayfaState();
@@ -127,12 +130,15 @@ class _CanliSayfaState extends State<CanliSayfa> {
   final KaranlikBekcisi _karanlik = KaranlikBekcisi();
   String _isikSozu = '';
   final _kameraYeri = GlobalKey(), _soruYeri = GlobalKey(), _dinleYeri = GlobalKey();
-  final _kaydetYeri = GlobalKey(), _yeniYeri = GlobalKey();
+  final _kaydetYeri = GlobalKey(), _yeniYeri = GlobalKey(), _anaYeri = GlobalKey();
   final _menu = GlobalKey<PopupMenuButtonState<String>>();
   Map<String, (String, bool)>? _kayitli; // bu ürünün kaydedilen hali; henüz kaydedilmediyse null
   int? _kayitNo;
   bool _duzeltildi = false; // kayıttan sonra "yanlış okudu" dendi
   String _taninan = ''; // barkoddan tanınan kayıtlı ürün için söylenecek söz
+  Arama? _arama; // "süt bul" sürerken
+  Arama? _dogrulanacak; // bulunan ürün okunurken aranan söz denetlenir
+  int _dogrulamaBasi = 0;
   Timer? _bipSaati;
   int? _bipMs;
   final Set<String> _uyarilan = {}; // bu üründe sesli uyarılan alerjenler
@@ -155,7 +161,9 @@ class _CanliSayfaState extends State<CanliSayfa> {
       _ocr = await PaddleOcr.yukle(_boy, limit: _limit, saglayici: _saglayici);
       await _kamerayiAc();
       HapticFeedback.mediumImpact(); // kamera hazır (yönlendirme kapalıyken de anlaşılsın)
-      if (mounted && Ayarlar.ornek.yonlendirme) {
+      if (mounted && widget.aranan != null) {
+        await _aramaBaslat(widget.aranan!);
+      } else if (mounted && Ayarlar.ornek.yonlendirme) {
         _oku('Kamera hazır. Ürünü bir karış uzakta tutun, yavaşça çevirin.'
             '${SesliSecim.acik(context) ? ' Konuşmak için ekranın üst yarısına dokunun.' : ''}', sakla: true);
       }
@@ -446,7 +454,13 @@ class _CanliSayfaState extends State<CanliSayfa> {
         final oldu = await _isikYap(ac);
         await _oku(!oldu ? 'Işığı değiştiremedim.' : (ac ? 'Işığı açtım.' : 'Işığı kapattım.'), sakla: true);
       case Komut.anaSayfa:
-        if (mounted) Navigator.maybePop(context);
+        if (mounted) anaSayfayaDon(context);
+      case Komut.bul:
+        await _aramaBaslat(aramaSozu(metin)!);
+      case Komut.aramaBitir:
+        if (_arama == null) return false;
+        _aramaBitir();
+        await _oku('Aramayı bitirdim.', sakla: true);
       default:
         return false;
     }
@@ -551,7 +565,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
         final ortanca = sirali.isEmpty ? 0.0 : sirali[sirali.length ~/ 2];
         _sonHareketler.add(hareket);
         if (_sonHareketler.length > 30) _sonHareketler.removeAt(0);
-        if (sirali.length >= 5 && hareket > hareketEsik && hareket > hareketKat * ortanca) {
+        if (_arama == null && sirali.length >= 5 && hareket > hareketEsik && hareket > hareketKat * ortanca) {
           _log?.writeln(jsonEncode({
             'zaman': DateTime.now().toIso8601String(),
             'atlandi': true,
@@ -564,6 +578,12 @@ class _CanliSayfaState extends State<CanliSayfa> {
       }
       final cevirme = sw.elapsedMilliseconds;
       final satirlar = await ocr.oku(g);
+      // Arama sırasında raftaki yazılar ürün tablosuna yazılmaz.
+      if (_arama != null) {
+        _aramaKaresi(satirlar, g);
+        return;
+      }
+      _dogrula(satirlar, g);
       final barkod = barkodOku(g);
       _barkodGeldi(barkod);
       // Farklı ürünün karesi bu ürünün tablosuna yazılmaz; önce sorulur.
@@ -703,7 +723,79 @@ class _CanliSayfaState extends State<CanliSayfa> {
   }
 
   /// Ekran yalnız burada sıfırlanır; kaydedilmemiş bilgi varsa önce sorulur.
+  /// "Süt bul": okunan ürün varsa önce kaydedilsin mi diye sorulur, sonra ekran boşaltılıp arama başlar.
+  Future<void> _aramaBaslat(String soz) async {
+    if (_kaydedilmemis) {
+      final kaydet = await _kaydedilsinMi();
+      if (kaydet == null || !mounted) return;
+      if (kaydet) await _kaydet(oku: false);
+      if (!mounted) return;
+    }
+    _takip.bitir();
+    _urunBasa();
+    setState(() {
+      _kanit.clear();
+      _satir = _tablo.satir();
+      _arama = Arama(soz, DateTime.now().millisecondsSinceEpoch);
+      _dogrulanacak = null;
+    });
+    HapticFeedback.mediumImpact();
+    _log?.writeln(jsonEncode({'zaman': DateTime.now().toIso8601String(), 'arama_basladi': soz}));
+    await _oku('$soz arıyorum. Telefonu rafa doğru tutup yavaşça sağa sola gezdirin. Bitirmek için dur deyin.',
+        sakla: true);
+  }
+
+  void _aramaBitir() {
+    if (_arama == null) return;
+    _log?.writeln(jsonEncode({'zaman': DateTime.now().toIso8601String(), 'arama_bitti': _arama!.soz}));
+    if (mounted) setState(() => _arama = null);
+  }
+
+  /// Arama karesi: yazı görülünce titreşim ve tık sesi, yöne göre kısa söz; yeterince yakınsa arama biter.
+  void _aramaKaresi(List<Satir> satirlar, RgbGoruntu g) {
+    final a = _arama;
+    if (a == null || !mounted) return;
+    final konusabilir = !SoruServisi.ornek.dinliyor.value && !_ses.caliyor && !_ses.hazirlaniyor.value;
+    final r = a.kare(DateTime.now().millisecondsSinceEpoch, satirlar, g.genislik, g.yukseklik, konusabilir: konusabilir);
+    if (r.goruldu) {
+      HapticFeedback.selectionClick();
+      if (konusabilir) SystemSound.play(SystemSoundType.click);
+    }
+    _log?.writeln(jsonEncode({
+      'zaman': DateTime.now().toIso8601String(),
+      'arama': a.soz,
+      'goruldu': r.goruldu,
+      if (r.soz != null) 'soz': r.soz,
+      'okunan': [for (final s in satirlar) s.metin],
+      'cihaz': cihazAdi,
+    }));
+    if (r.bitti) {
+      _aramaBitir();
+      if (r.bulundu) {
+        _dogrulanacak = a;
+        _dogrulamaBasi = DateTime.now().millisecondsSinceEpoch;
+        HapticFeedback.heavyImpact();
+      }
+    }
+    if (r.soz != null) _oku(r.soz!, sakla: r.bitti);
+  }
+
+  /// Bulunan ürün okunurken üzerindeki yazıda aranan söz yine görülürse bir kez söylenir (en çok 60 sn).
+  void _dogrula(List<Satir> satirlar, RgbGoruntu g) {
+    final a = _dogrulanacak;
+    if (a == null) return;
+    if (DateTime.now().millisecondsSinceEpoch - _dogrulamaBasi > 60000) {
+      _dogrulanacak = null;
+      return;
+    }
+    final p = a.konum(satirlar, g.genislik, g.yukseklik);
+    if (p == null || p.boy < Arama.yakinBoy) return;
+    _dogrulanacak = null;
+    _oku('Üzerinde ${a.soz} yazıyor. Aradığınız ürün bu olabilir.');
+  }
+
   Future<void> _yeniUrun() async {
+    _aramaBitir();
     if (_kaydedilmemis) {
       final kaydet = await _kaydedilsinMi();
       if (kaydet == null || !mounted) return;
@@ -1040,6 +1132,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
           ParmakBolgesi(_dinleYeri, 'Dinle', () => _dugme(_dinle)),
           ParmakBolgesi(_kaydetYeri, 'Kaydet', () => _dugme(_kaydet)),
           ParmakBolgesi(_yeniYeri, 'Yeni ürün', () => _dugme(_yeniUrun)),
+          ParmakBolgesi(_anaYeri, 'Ana sayfa', () => anaSayfayaDon(context)),
         ],
         yap: (secili) => Column(
         children: [
@@ -1114,6 +1207,17 @@ class _CanliSayfaState extends State<CanliSayfa> {
                                     ),
                                   ),
                                 ),
+                                if (_arama != null)
+                                  Align(
+                                    alignment: Alignment.topCenter,
+                                    child: Container(
+                                      margin: const EdgeInsets.all(8),
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                      decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(14)),
+                                      child: Text('Aranıyor: ${_arama!.soz}',
+                                          style: const TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.w700)),
+                                    ),
+                                  ),
                                 if (_cerceveAcik)
                                   Positioned(
                                     left: cerceve.left * alan.maxWidth,
@@ -1202,6 +1306,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              AnaSayfaCubugu(key: _anaYeri, ic: true, parmakla: true, secili: secili == _anaYeri),
               ]),
             ),
           ),

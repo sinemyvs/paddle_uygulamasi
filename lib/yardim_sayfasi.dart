@@ -28,13 +28,20 @@ final yardimBolumleri = [
     'En altta soldan sağa Dinle, Kaydet ve Yeni ürün düğmeleri vardır. Parmağınızı gezdirince adları söylenir, seçmek için iki kez dokunun.',
     'Kaydedince bilgiler silinmez, soru sormaya devam edebilirsiniz. Başka ürüne geçerken yeni ürün deyin.',
   ]),
+  YardimBolumu('Rafta ürün bulma', Icons.search, Renk.oku, [
+    'Aradığınız ürünün adını ve bul sözünü söyleyin. Örneğin süt bul, ya da Ülker bisküvi bul. Ana sayfada da, kamera ekranında da olur.',
+    'Telefonu rafa doğru tutup yavaşça sağa sola gezdirin. Yazı görününce telefon titrer ve tık sesi gelir.',
+    'Uygulama yazının yerine göre biraz sola, biraz sağa, yukarı, aşağı ya da tam önünüzde der.',
+    'Yeterince yaklaşınca buldum der. Ürünü alıp kameraya yakın tutun, uygulama okumaya başlar ve üzerinde aradığınız söz yazıyorsa söyler.',
+    'Aramayı bitirmek için dur deyin ya da Yeni ürün düğmesine dokunun. Uygulama yalnız yazıyı arar; resmi ya da rengi tanımaz.',
+  ]),
   YardimBolumu('Sesli menü', Icons.record_voice_over, Renk.sor, [
     'Ana sayfada dört köşede dört düğme vardır: Ürün oku, Ürünlerim, Yardım ve Ayarlar.',
     'Ekranın en altında, boydan boya Söyleyerek seç düğmesi vardır. Mikrofonu yeniden açar.',
     'Parmağınızı ekranda gezdirin: altındaki düğmenin adı söylenir. Seçmek için iki kez hızlıca dokunun.',
     if (!androidMi) 'Siri ile de açabilirsiniz. Hey Siri, Sesli Etiket ile ürün oku deyin.',
     'Telefon titreyince düğmenin adını söyleyin. Ekrana dokunursanız konuşma hemen kesilir.',
-    'Her bölümde sol üstteki düğme ana sayfaya döner.',
+    'Her sayfanın en altında boydan boya Ana sayfa düğmesi vardır. İki kez dokununca ana sayfaya dönersiniz. Ana sayfa demek de olur.',
     'Açılış konuşmasını Ayarlar bölümünden kısaltabilir ya da kapatabilirsiniz.',
   ]),
   YardimBolumu('Soru sorma', Icons.mic, Renk.sor, [
@@ -92,7 +99,7 @@ class _YardimSayfasiState extends State<YardimSayfasi> {
     final metin = await SesliSecim.ornek.sor('Yardım. Hangisini dinlemek istersiniz? ${basliklar.join(', ')}.');
     if (metin == null || metin.isEmpty || !mounted) return;
     if (kameraKomutu(metin) == Komut.anaSayfa) {
-      Navigator.maybePop(context);
+      anaSayfayaDon(context);
       return;
     }
     final i = baslikBul(metin, basliklar);
@@ -113,6 +120,7 @@ class _YardimSayfasiState extends State<YardimSayfasi> {
   Widget build(BuildContext context) {
     return DokununcaSus(
         child: Scaffold(
+      bottomNavigationBar: const AnaSayfaCubugu(),
       appBar: AppBar(leading: const AnaSayfaDugmesi(), title: const Text('Yardım'), actions: const [SusturDugmesi()]),
       body: ListView(
         padding: const EdgeInsets.all(16),

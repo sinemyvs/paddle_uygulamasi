@@ -15,6 +15,7 @@ import 'stt/sesli_secim.dart';
 import 'telefon.dart';
 import 'urunler_sayfasi.dart';
 import 'yardim_sayfasi.dart';
+import 'yonlendirme/arama.dart' show aramaSozu;
 import 'yonlendirme/komut.dart';
 
 const uzunKarsilama = 'Sesli Etiket açıldı. Ekranda dört büyük düğme var. Sol üstte Ürün oku, sağ üstte Ürünlerim, '
@@ -78,20 +79,21 @@ class _AnaSayfaState extends State<AnaSayfa> {
       final metin = await SesliSecim.ornek.sor(i == 0 ? soz : anlasilmadi);
       if (metin == null || !mounted || _acildi) return;
       if (metin.isEmpty) return SesliSecim.ornek.soyle(duyulmadi);
+      if (aramaSozu(metin) case final a?) return _ac(Komut.urunOku, aranan: a); // "süt bul"
       final k = girisKomutu(metin);
       if (k != null) return _ac(k);
     }
     await SesliSecim.ornek.soyle('Anlayamadım. Ekrandaki düğmelere iki kez dokunarak seçebilirsiniz.');
   }
 
-  Future<void> _ac(Komut k) async {
+  Future<void> _ac(Komut k, {String? aranan}) async {
     if (_acildi) return;
     _acildi = true;
     await Navigator.push(
         context,
         MaterialPageRoute<void>(
             builder: (_) => switch (k) {
-                  Komut.urunOku => const CanliSayfa(),
+                  Komut.urunOku => CanliSayfa(aranan: aranan),
                   Komut.urunlerim => UrunlerSayfasi(klasor: widget.klasor),
                   Komut.yardim => const YardimSayfasi(),
                   _ => AyarlarSayfasi(klasor: widget.klasor),

@@ -1,8 +1,9 @@
 // Sesli menü komutları: düğmelerin adları söylenince tanınır. Kısa sözlerdir; anlaşılmayan söz null döner.
 // Tanıma denemesi: stt_dene/komutlar.py (yapay ses, 12 komut x 12 okuma, yarısı 10 dB gürültülü: 144/144).
 import '../soru/soru_cevap.dart' show katla;
+import 'arama.dart' show aramaSozu;
 
-enum Komut { urunOku, urunlerim, yardim, ayarlar, anaSayfa, dinle, kaydet, soruSor, yanlis, yeniUrun, tekrar, eksik, isikAc, isikKapat, soyle }
+enum Komut { urunOku, urunlerim, yardim, ayarlar, anaSayfa, dinle, kaydet, soruSor, yanlis, yeniUrun, tekrar, eksik, isikAc, isikKapat, soyle, bul, aramaBitir }
 
 List<String> _kelimeler(String metin) => katla(metin).split(' ');
 
@@ -25,6 +26,10 @@ Komut? kameraKomutu(String metin) {
   if (k.length > 4) return null;
   final soz = k.join(' ');
   bool bas(String s) => k.any((w) => w.startsWith(s));
+  if (aramaSozu(metin) != null) return Komut.bul; // "süt bul", "ülker bisküvi ara"
+  if (const {'dur', 'vazgec', 'iptal', 'bitir'}.contains(soz) || RegExp(r'^aramayi (bitir|birak|durdur|kes)').hasMatch(soz)) {
+    return Komut.aramaBitir;
+  }
   if (bas('yanlis')) return Komut.yanlis;
   if (RegExp(r'^(yeni|sonraki|siradaki|baska) urun').hasMatch(soz)) return Komut.yeniUrun;
   if (bas('kaydet')) return Komut.kaydet;

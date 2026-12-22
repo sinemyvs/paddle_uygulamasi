@@ -131,6 +131,7 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
     final mb = sesler.fold(0, (t, f) => t + f.lengthSync()) / 1e6;
     return DokununcaSus(
         child: Scaffold(
+      bottomNavigationBar: const AnaSayfaCubugu(),
       appBar: AppBar(leading: const AnaSayfaDugmesi(), title: const Text('Ayarlar')),
       body: ListenableBuilder(
         listenable: _a,
