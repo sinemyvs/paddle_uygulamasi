@@ -1,6 +1,7 @@
 // Yardım sekmesi: kullanım adımları ve sorulabilecek sorular; her bölüm sesli dinlenebilir.
 import 'package:flutter/material.dart';
 
+import 'cihaz.dart';
 import 'gorunum.dart';
 import 'ses/ses_servisi.dart';
 import 'stt/sesli_secim.dart';
@@ -14,7 +15,7 @@ class YardimBolumu {
   const YardimBolumu(this.baslik, this.simge, this.renkler, this.maddeler);
 }
 
-const yardimBolumleri = [
+final yardimBolumleri = [
   YardimBolumu('Ürün okuma', Icons.photo_camera, Renk.oku, [
     'Ana sayfada sol üstteki Ürün oku düğmesine iki kez dokunun ya da ürün oku deyin.',
     'Ürünü kameradan yaklaşık 25 santimetre uzakta tutun.',
@@ -31,7 +32,7 @@ const yardimBolumleri = [
     'Ana sayfada dört köşede dört düğme vardır: Ürün oku, Ürünlerim, Yardım ve Ayarlar.',
     'Ekranın en altında, boydan boya Söyleyerek seç düğmesi vardır. Mikrofonu yeniden açar.',
     'Parmağınızı ekranda gezdirin: altındaki düğmenin adı söylenir. Seçmek için iki kez hızlıca dokunun.',
-    'Siri ile de açabilirsiniz. Hey Siri, Sesli Etiket ile ürün oku deyin.',
+    if (!androidMi) 'Siri ile de açabilirsiniz. Hey Siri, Sesli Etiket ile ürün oku deyin.',
     'Telefon titreyince düğmenin adını söyleyin. Ekrana dokunursanız konuşma hemen kesilir.',
     'Her bölümde sol üstteki düğme ana sayfaya döner.',
     'Açılış konuşmasını Ayarlar bölümünden kısaltabilir ya da kapatabilirsiniz.',

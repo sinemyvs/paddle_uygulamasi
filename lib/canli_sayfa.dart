@@ -22,6 +22,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'alan_cikar.dart';
 import 'ayarlar.dart';
+import 'cihaz.dart';
 import 'barkod.dart';
 import 'gonder.dart';
 import 'gorunum.dart';
@@ -162,7 +163,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
       if (!mounted) return;
       final izin = e is CameraException && e.code.startsWith('CameraAccess');
       setState(() => _hata = izin
-          ? 'Kamera izni yok. iPhone Ayarlarında Sesli Etiket bölümünden kamerayı açın.'
+          ? 'Kamera izni yok. $ayarYeri kamerayı açın.'
           : 'Kamera başlatılamadı: $e');
       await _oku(izin ? _hata : 'Kamera başlatılamadı. Geri dönüp yeniden deneyin.');
     }
@@ -490,7 +491,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
       arka,
       _cozunurlukler[_cozunurluk]!,
       enableAudio: false,
-      imageFormatGroup: ImageFormatGroup.bgra8888,
+      // iPhone BGRA verir; Android kamerası (CameraX) BGRA desteklemez, YUV ister.
+      imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.yuv420 : ImageFormatGroup.bgra8888,
     );
     await k.initialize();
     try {
@@ -555,7 +557,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
             'atlandi': true,
             'hareket': double.parse(hareket.toStringAsFixed(1)),
             'hareket_ortanca': double.parse(ortanca.toStringAsFixed(1)),
-            'cihaz': 'iPhone 15',
+            'cihaz': cihazAdi,
           }));
           return;
         }
@@ -615,7 +617,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
           'hareket': double.parse(hareket.toStringAsFixed(1)),
           'parlaklik': parlaklik.round(),
           'isik': _isik,
-          'cihaz': 'iPhone 15',
+          'cihaz': cihazAdi,
           // Okunan yazı ve konumu: kurallar sonradan bütün karelerle yeniden denenebilsin.
           'okunan': [
             for (final s in satirlar)
@@ -1209,12 +1211,34 @@ class _CanliSayfaState extends State<CanliSayfa> {
   }
 }
 
-/// Kameradan gelen BGRA kareyi dik (portre) RGB görüntüye çevirir; istenirse yalnız çerçeve bölgesini alır.
-/// iPhone arka kamerası kareyi yatay verir (sensör yönü 90°), saat yönünde 90° döndürülür.
+/// Kameradan gelen kareyi (iPhone: BGRA, Android: YUV420 ya da NV21) dik (portre) RGB görüntüye çevirir;
+/// istenirse yalnız çerçeve bölgesini alır.
+/// Arka kamera kareyi yatay verirse (sensör yönü 90°) saat yönünde 90° döndürülür.
 RgbGoruntu kareyiCevir(CameraImage k, int donus, Rect? bolge) {
   final p = k.planes.first;
   final b = p.bytes, adim = p.bytesPerRow;
   final w = k.width, h = k.height;
+  final yuv = k.format.group == ImageFormatGroup.yuv420 || k.format.group == ImageFormatGroup.nv21;
+  // YUV: U ve V düzlemleri yarım çözünürlükte. NV21 tek düzlemde gelirse Y'nin ardından V,U sırayla dizilir.
+  late final Uint8List ub, vb;
+  late final int uvAdim, uvPiksel, uBas, vBas;
+  if (yuv) {
+    if (k.planes.length >= 3) {
+      ub = k.planes[1].bytes;
+      vb = k.planes[2].bytes;
+      uvAdim = k.planes[1].bytesPerRow;
+      uvPiksel = k.planes[1].bytesPerPixel ?? 1;
+      uBas = 0;
+      vBas = 0;
+    } else {
+      ub = b;
+      vb = b;
+      uvAdim = adim;
+      uvPiksel = 2;
+      vBas = adim * h;
+      uBas = vBas + 1;
+    }
+  }
   // iOS kamera eklentisi kareyi zaten dik (portre) veriyor; sensör yönü yine 90° görünüyor.
   // Dik kareyi bir daha döndürmek yazıyı yan yatırıyordu (iPhone denemesi: içindekiler okunamadı).
   if (h > w) donus = 0;
@@ -1248,6 +1272,16 @@ RgbGoruntu kareyiCevir(CameraImage k, int donus, Rect? bolge) {
         default:
           sx = px;
           sy = py;
+      }
+      if (yuv) {
+        final yy = b[sy * adim + sx];
+        final j = (sy >> 1) * uvAdim + (sx >> 1) * uvPiksel;
+        final u = ub[uBas + j] - 128, v = vb[vBas + j] - 128;
+        // BT.601 (tam aralık), tam sayıyla: R = Y + 1.402 V, G = Y - 0.344 U - 0.714 V, B = Y + 1.772 U
+        c[o++] = (yy + ((1436 * v) >> 10)).clamp(0, 255);
+        c[o++] = (yy - ((352 * u + 731 * v) >> 10)).clamp(0, 255);
+        c[o++] = (yy + ((1815 * u) >> 10)).clamp(0, 255);
+        continue;
       }
       final i = sy * adim + sx * 4; // B, G, R, A
       c[o++] = b[i + 2];

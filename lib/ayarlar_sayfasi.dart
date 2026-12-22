@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'alerji_sayfasi.dart';
+import 'cihaz.dart';
 import 'ayarlar.dart';
 import 'deneme_sayfasi.dart';
 import 'gonder.dart';
@@ -81,7 +82,7 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
 
   Future<void> _tarihBildirimi(bool ac) async {
     if (ac && !await Telefon.bildirimIzni()) {
-      if (mounted) _bildir('Bildirim izni yok. iPhone Ayarlarında Sesli Etiket bölümünden açabilirsiniz.');
+      if (mounted) _bildir('Bildirim izni yok. $ayarYeri açabilirsiniz.');
       return;
     }
     _a.degistir((a) => a.tarihBildirimi = ac);

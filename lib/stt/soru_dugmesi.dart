@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../ayarlar.dart';
+import '../cihaz.dart';
 import '../gorunum.dart';
 import '../ses/ses_servisi.dart';
 import '../soru/soru_cevap.dart';
@@ -120,7 +121,7 @@ class SoruDugmesiState extends State<SoruDugmesi> {
         final izin = await _soru.baslat(kendiBitti: _dokun, amac: _kendiliginden ? 'devam' : 'soru');
         _basliyor = false;
         if (!izin) {
-          const soz = 'Mikrofon izni yok. iPhone Ayarlarında Sesli Etiket bölümünden mikrofonu açın.';
+          final soz = 'Mikrofon izni yok. $ayarYeri mikrofonu açın.';
           if (mounted) setState(() => _hata = soz);
           await SesServisi.ornek.oku(soz);
         }

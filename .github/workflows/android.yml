@@ -1,0 +1,55 @@
+# Android için .apk üretir. Her push'ta ya da Actions sekmesinden "Run workflow" ile çalışır.
+# Çıkan dosya: Actions > son çalışma > Artifacts > sesli_etiket_apk (zip içinde sesli_etiket.apk).
+# Yükleme: apk'yı telefona kopyalayıp açın; "bilinmeyen kaynaklardan yükleme" izni istenir.
+# Mac gerekmez: Linux makinede derlenir, iPhone derlemesindeki Mac sırası beklenmez.
+name: Android apk
+
+on:
+  push:
+  workflow_dispatch:
+
+# Yeni push gelince sırada bekleyen eski derleme iptal edilir (iPhone derlemesinden ayrı grup).
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9   # bilgisayardaki sürümle aynı
+          cache: true
+
+      - run: flutter pub get
+
+      # Yalnız 64 bit ARM (bugünkü telefonların hemen hepsi): dosya küçük kalır.
+      - name: Derle
+        run: |
+          set -o pipefail
+          flutter build apk --release --target-platform android-arm64 2>&1 | tee build.log
+
+      # Hata olursa kaydın sonunu not (annotation) olarak yaz: notlar giriş yapmadan da okunabiliyor.
+      - name: Hata özeti
+        if: failure()
+        run: |
+          grep -nE "error:|Error|rror \(|failed|Failed|FAILURE" build.log | tail -40 > ozet.txt || true
+          echo "::error title=hata satirlari::$(sed -e 's/%/%25/g' -e 's/\r//g' ozet.txt | awk '{printf "%s%%0A", $0}')"
+          echo "::error title=kayit sonu::$(tail -60 build.log | sed -e 's/%/%25/g' -e 's/\r//g' | awk '{printf "%s%%0A", $0}')"
+
+      - run: cp build/app/outputs/flutter-apk/app-release.apk sesli_etiket.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sesli_etiket_apk
+          path: sesli_etiket.apk
+          retention-days: 14

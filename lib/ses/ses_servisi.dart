@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../ayarlar.dart';
+import '../cihaz.dart';
 import 'antalia_ses.dart';
 import 'ses_hesap.dart';
 
@@ -122,7 +123,7 @@ class SesServisi {
         'hesap_ms': sw.elapsedMilliseconds,
         'ilk_ses_ms': ilkMs, // konuşmanın başlaması (ilk parça hazır)
         'parca': parca,
-        'cihaz': 'iPhone 15',
+        'cihaz': cihazAdi,
       }));
     } finally {
       _zincir = false;

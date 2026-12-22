@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../ayarlar.dart';
+import '../cihaz.dart';
 import '../ses/ses_servisi.dart';
 import 'konusma_bekcisi.dart';
 import 'seda_hesap.dart';
@@ -202,7 +203,7 @@ class SoruServisi {
             'hesap_ms': a.hesapMs, // toplam model süresi
             'parca': a.parcaSayisi,
             'model': 'seda-v0.2-tiny c32 greedy + silero vad v6',
-            'cihaz': 'iPhone 15',
+            'cihaz': cihazAdi,
           })}\n',
           mode: FileMode.append);
     } catch (_) {
