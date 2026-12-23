@@ -44,6 +44,21 @@ class SoruServisi {
   /// Uygulama onay bekliyor ("Fiyatını mı sordunuz?"): bu sırada yönlendirme konuşmasın.
   bool onayBekliyor = false;
 
+  /// Soru anlaşılıp cevabı hazırlanırken true (soru düğmesi açıp kapatır).
+  bool cevaplaniyor = false;
+
+  /// Son dinlemenin bittiği an (ms). Cevap okunurken kamera kareleri okunmasın diye canlı ekran bakar.
+  int sonBitis = 0;
+
+  /// Kamera okuması beklesin mi? Dinlerken, cevap hazırlanırken ve cevap okunurken (dinlemeden sonraki
+  /// 20 sn içinde ses çalıyorsa) işlemci konuşmaya kalır. Canlı ekranda mikrofon açılınca kareler okunmaya devam
+  /// edince ekran donuyor, ses geç işlendiği için soru anlaşılmıyordu (iPhone denemesi, 23 Aralık 2026).
+  bool get kameraBeklesin =>
+      dinliyor.value ||
+      cevaplaniyor ||
+      _bitiyor != null ||
+      (SesServisi.ornek.caliyor && DateTime.now().millisecondsSinceEpoch - sonBitis < 20000);
+
   /// Dinlerken o ana kadar anlaşılan yazı.
   final canliMetin = ValueNotifier<String>('');
 
@@ -172,6 +187,7 @@ class SoruServisi {
       await _vad?.kapat();
       _akis = null;
       _vad = null;
+      sonBitis = DateTime.now().millisecondsSinceEpoch;
       dinliyor.value = false;
     }
     canliMetin.value = metin;

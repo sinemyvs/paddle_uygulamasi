@@ -80,6 +80,9 @@ class _CanliSayfaState extends State<CanliSayfa> {
   double _zoomMin = 1.0, _zoomMax = 1.0;
   bool _cerceveAcik = false;
   bool _metinGoster = false;
+  /// Bilgiler (okunanlar, içindekiler, besin değerleri) Ürünlerim'deki gibi alta açılır; kapalıyken kamera
+  /// ekranı doldurur.
+  bool _bilgiAcik = false;
 
   CameraController? _kamera;
   PaddleOcr? _ocr;
@@ -130,7 +133,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
   final KaranlikBekcisi _karanlik = KaranlikBekcisi();
   String _isikSozu = '';
   final _kameraYeri = GlobalKey(), _soruYeri = GlobalKey(), _dinleYeri = GlobalKey();
-  final _kaydetYeri = GlobalKey(), _yeniYeri = GlobalKey(), _anaYeri = GlobalKey();
+  final _kaydetYeri = GlobalKey(), _yeniYeri = GlobalKey(), _anaYeri = GlobalKey(), _bilgiYeri = GlobalKey();
   final _menu = GlobalKey<PopupMenuButtonState<String>>();
   Map<String, (String, bool)>? _kayitli; // bu ürünün kaydedilen hali; henüz kaydedilmediyse null
   int? _kayitNo;
@@ -540,6 +543,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
     if (_mesgul || _ses.hazirlaniyor.value || ocr == null || kamera == null) return;
     // Üstte başka sayfa ya da pencere varken okunmaz (pil; o sırada görülen başka yazılar ürüne karışmasın).
     if (_soruluyor || !mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    // Dinlerken ve cevap verilirken kare okunmaz: işlemci konuşma tanımaya ve sese kalsın (donma vardı).
+    if (SoruServisi.ornek.kameraBeklesin) return;
     _mesgul = true;
     try {
       final sw = Stopwatch()..start();
@@ -1024,22 +1029,39 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   Widget _alanSatiri(String a) => AlanSatiri(alan: a, deger: _satir[a]!.$1, kesin: _satir[a]!.$2);
 
-  Widget _tabloGorunumu() {
-    final ana = ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', icindekilerAlani(_satir)];
+  List<String> get _anaAlanlar => ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', icindekilerAlani(_satir)];
+
+  /// Kamera altında hep görünen kısa durum: alerji uyarısı ve kaç bilginin okunduğu.
+  Widget _durumSatiri() {
+    final ana = _anaAlanlar;
     final okunan = ana.where((a) => _satir[a]!.$1.isNotEmpty).length;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      children: [
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         AlerjiBandi(alerjiUyarisi(alerjiBul(_satir, Ayarlar.ornek.alerjiler))),
-        Text('$okunan / ${ana.length} bilgi okundu',
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        ExcludeSemantics(
-          child: LinearProgressIndicator(
-              value: okunan / ana.length, minHeight: 8, borderRadius: BorderRadius.circular(4)),
-        ),
-        if (_okunanVar) ...[
-          const SizedBox(height: 8),
+        Row(children: [
+          Flexible(
+            flex: 3,
+            child: Text('$okunan / ${ana.length} bilgi okundu', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 1,
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(value: okunan / ana.length, minHeight: 8, borderRadius: BorderRadius.circular(4)),
+            ),
+          ),
+        ]),
+      ]),
+    );
+  }
+
+  /// Açılan bilgi listesi: Yanlış okudu, okunanlar, besin değerleri.
+  Widget _tabloGorunumu() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      children: [
+        if (_okunanVar)
           RenkliDugme(
             simge: Icons.refresh,
             yazi: 'Yanlış okudu',
@@ -1047,13 +1069,35 @@ class _CanliSayfaState extends State<CanliSayfa> {
             renkler: Renk.urunler,
             dokun: _yanlisOkudu,
           ),
-        ],
-        for (final a in ana) _alanSatiri(a),
+        const Baslik('Ürün bilgileri'),
+        for (final a in _anaAlanlar) _alanSatiri(a),
         const Baslik('Besin değerleri (100 g / 100 ml)'),
         for (final a in ['kalori', ...besinAlanlari]) _alanSatiri(a),
       ],
     );
   }
+
+  void _bilgiDegistir() {
+    setState(() => _bilgiAcik = !_bilgiAcik);
+    HapticFeedback.selectionClick();
+    _oku(_bilgiAcik ? 'Bilgiler açıldı.' : 'Bilgiler kapandı.', sakla: true);
+  }
+
+  /// Kamera görüntüsü alanı boydan boya doldurur (kenarları kırpılır); alan büyüyüp küçülse de görüntü
+  /// yaklaşıp uzaklaşmış gibi görünmez. Okuma kırpılmamış karenin tamamından yapılır.
+  Widget _doluGoruntu(CameraController k) {
+    final oran = k.value.isInitialized ? k.value.aspectRatio : 16 / 9;
+    return ClipRect(
+      child: SizedBox.expand(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(width: 1000, height: 1000 * oran, child: CameraPreview(k)),
+        ),
+      ),
+    );
+  }
+
+  bool get _okuyucuAcik => MediaQuery.accessibleNavigationOf(context);
 
   @override
   Widget build(BuildContext context) {
@@ -1129,6 +1173,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
         bolgeler: [
           ParmakBolgesi(_kameraYeri, 'Konuş', _konus, tek: true),
           ParmakBolgesi(_soruYeri, 'Soru sor', _konus, tek: true),
+          ParmakBolgesi(_bilgiYeri, _bilgiAcik ? 'Bilgileri kapat' : 'Bilgiler', () => _dugme(() async => _bilgiDegistir())),
           ParmakBolgesi(_dinleYeri, 'Dinle', () => _dugme(_dinle)),
           ParmakBolgesi(_kaydetYeri, 'Kaydet', () => _dugme(_kaydet)),
           ParmakBolgesi(_yeniYeri, 'Yeni ürün', () => _dugme(_yeniUrun)),
@@ -1173,7 +1218,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
           ),
           Expanded(
             key: _kameraYeri,
-            flex: 5,
+            flex: 4,
             // Üst yarının tamamı "Konuş" düğmesidir: görmeden bulunabilen en kolay yer. VoiceOver'a kapalı, orada
             // Soru sor düğmesi kullanılır. Odak ve pozlama kameranın kendi sürekli ayarına bırakılır.
             child: ExcludeSemantics(
@@ -1182,18 +1227,22 @@ class _CanliSayfaState extends State<CanliSayfa> {
               color: Colors.transparent,
               child: k == null
                   ? Center(child: _hata.isEmpty ? const CircularProgressIndicator() : Text(_hata))
-                  : Center(
-                      child: CameraPreview(
-                        k,
-                        child: LayoutBuilder(
+                  : LayoutBuilder(
                           builder: (context, alan) => Stack(
                               children: [
+                                Positioned.fill(child: _doluGoruntu(k)),
                                 Align(
                                   alignment: Alignment.bottomCenter,
-                                  child: ValueListenableBuilder<bool>(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                  // Anlaşılan soru ve cevap kameranın üstünde yazılır: alt kısım büyüyüp kamerayı küçültmesin.
+                                  if (!_okuyucuAcik)
+                                    SoruDugmesi(key: _soruDugmesi, dugmeGizli: true, kutulu: true, komut: _komut, urun: _sorulanUrun, cevaplandi: _cevapKaydet),
+                                  Center(child: ValueListenableBuilder<bool>(
                                     valueListenable: SoruServisi.ornek.dinliyor,
                                     builder: (context, dinliyor, _) => Container(
-                                      margin: const EdgeInsets.all(8),
+                                      margin: const EdgeInsets.only(top: 8),
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                       decoration: BoxDecoration(
                                           color: dinliyor ? Renk.dinliyor.first : Colors.black87,
@@ -1205,6 +1254,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
                                             style: const TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w600)),
                                       ]),
                                     ),
+                                  )),
+                                    ]),
                                   ),
                                 ),
                                 if (_arama != null)
@@ -1234,8 +1285,6 @@ class _CanliSayfaState extends State<CanliSayfa> {
                               ],
                             ),
                         ),
-                      ),
-                    ),
               ),
             ),
           ),
@@ -1256,22 +1305,40 @@ class _CanliSayfaState extends State<CanliSayfa> {
               padding: const EdgeInsets.all(6),
               child: Text(_hata, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
             ),
-          Expanded(
-            flex: 3,
-            child: _metinGoster
-                ? SingleChildScrollView(
-                    padding: const EdgeInsets.all(8),
-                    child: Text(_metin.isEmpty ? '(metin yok)' : _metin, style: const TextStyle(fontSize: 15)),
-                  )
-                : _tabloGorunumu(),
+          _durumSatiri(),
+          Padding(
+            key: _bilgiYeri,
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+            child: RenkliDugme(
+              parmakla: true,
+              secili: secili == _bilgiYeri,
+              simge: _bilgiAcik ? Icons.expand_less : Icons.expand_more,
+              yazi: _bilgiAcik ? 'Bilgileri kapat' : 'Bilgiler',
+              aciklama: _bilgiAcik ? null : 'Okunanlar, içindekiler, besin değerleri',
+              renkler: Renk.yardim,
+              dokun: () => _dugme(() async => _bilgiDegistir()),
+            ),
           ),
+          if (_bilgiAcik || _metinGoster)
+            Expanded(
+              flex: 5,
+              child: _metinGoster
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(_metin.isEmpty ? '(metin yok)' : _metin, style: const TextStyle(fontSize: 15)),
+                    )
+                  : _tabloGorunumu(),
+            ),
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SoruDugmesi(key: _soruDugmesi, dugmeGizli: !MediaQuery.accessibleNavigationOf(context), parmakYeri: _soruYeri, secili: secili == _soruYeri, komut: _komut, urun: _sorulanUrun, cevaplandi: _cevapKaydet),
-              const SizedBox(height: 8),
+              // VoiceOver / TalkBack açıkken Soru sor düğmesi burada görünür (kamera alanı onlara kapalı).
+              if (_okuyucuAcik) ...[
+                SoruDugmesi(key: _soruDugmesi, dugmeGizli: false, parmakYeri: _soruYeri, secili: secili == _soruYeri, komut: _komut, urun: _sorulanUrun, cevaplandi: _cevapKaydet),
+                const SizedBox(height: 8),
+              ],
               Row(
                 children: [
                   Expanded(

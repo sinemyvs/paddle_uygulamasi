@@ -23,7 +23,8 @@ final yardimBolumleri = [
     'Konuşmak için ekranın üst yarısına bir kez dokunun, telefon titreyince söyleyin.',
     'Dinle, kaydet, yeni ürün, tekrar söyle, ne eksik, ışığı aç diyebilir ya da soru sorabilirsiniz.',
     'Ortam karanlıksa uygulama ışığı kendisi açar ve söyler.',
-    'Bir bilgi yanlışsa Yanlış okudu düğmesine dokunup onu seçin. Uygulama yeniden okur.',
+    'Okunan bilgileri görmek için kameranın altındaki Bilgiler düğmesine dokunun. Yeniden dokununca kapanır.',
+    'Bir bilgi yanlışsa Bilgiler içindeki Yanlış okudu düğmesine dokunup onu seçin. Uygulama yeniden okur.',
     'Okuma bitince ya da uzun süre yeni bilgi gelmezse telefon titrer ve sizi dinler.',
     'En altta soldan sağa Dinle, Kaydet ve Yeni ürün düğmeleri vardır. Parmağınızı gezdirince adları söylenir, seçmek için iki kez dokunun.',
     'Kaydedince bilgiler silinmez, soru sormaya devam edebilirsiniz. Başka ürüne geçerken yeni ürün deyin.',
@@ -67,7 +68,6 @@ final yardimBolumleri = [
   YardimBolumu('Kaydedilen ürünler', Icons.inventory_2, Renk.urunler, [
     'Ürünlerim bölümünde kaydettiğiniz ürünler durur.',
     'Ürünleri arayabilir, son kullanma tarihine göre sıralayabilirsiniz.',
-    'Ürünün içindeki Karşılaştır düğmesiyle iki ürünü karşılaştırabilirsiniz.',
     'Kaydettiğiniz ürünü yeniden okutursanız uygulama barkodundan tanıyabilir.',
     'Ayarlar bölümünden son kullanma tarihi bildirimini açabilirsiniz.',
     'Ürüne dokununca bütün bilgileri açılır. Orada da soru sorabilirsiniz.',

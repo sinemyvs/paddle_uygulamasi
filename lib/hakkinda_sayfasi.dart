@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'gorunum.dart';
 
-const surum = '1.2.4'; // pubspec.yaml ile aynı (test/arayuz_test.dart)
+const surum = '1.2.5'; // pubspec.yaml ile aynı (test/arayuz_test.dart)
 
 /// (iş, model, hazırlayan, lisans, değişiklik)
 const _modeller = [

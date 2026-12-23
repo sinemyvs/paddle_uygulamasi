@@ -36,8 +36,11 @@ class SoruDugmesi extends StatefulWidget {
 
   /// Ana düğme gizlenir (kamera ekranında üst yarı aynı işi yapar); anlaşılan söz ve Evet / Hayır görünür.
   final bool dugmeGizli;
+
+  /// Anlaşılan söz ve cevap kamera görüntüsünün üstünde, okunaklı bir kutuda gösterilir (kamera ekranı).
+  final bool kutulu;
   const SoruDugmesi({super.key, required this.urun, this.cevaplandi, this.hemen = false, this.komut,
-      this.parmakYeri, this.secili = false, this.dugmeGizli = false});
+      this.parmakYeri, this.secili = false, this.dugmeGizli = false, this.kutulu = false});
 
   @override
   State<SoruDugmesi> createState() => SoruDugmesiState();
@@ -129,12 +132,14 @@ class SoruDugmesiState extends State<SoruDugmesi> {
         return;
       }
       if (mounted) setState(() => _anliyor = true);
+      _soru.cevaplaniyor = true; // canlı ekran bu sırada kamera karesi okumaz
       final metin = await _soru.bitir();
       HapticFeedback.lightImpact();
       await _isle(_soru.sonDurum == BekciDurumu.sessiz ? null : metin);
     } catch (e) {
       if (mounted) setState(() => _hata = 'Dinleme hatası: $e');
     } finally {
+      _soru.cevaplaniyor = false;
       _basliyor = false;
       if (mounted) setState(() => _anliyor = false);
       _sohbet(); // beklenmez
@@ -242,18 +247,36 @@ class SoruDugmesiState extends State<SoruDugmesi> {
   /// Ekrandaki Evet / Hayır. Mikrofon açıksa önce kapatılır.
   Future<void> _onayDugmesi(bool evet) async {
     if (_anliyor || _basliyor) return;
+    _soru.cevaplaniyor = true;
     try {
       if (_soru.dinliyor.value) await _soru.bitir();
       await _onayla(evet);
       _sohbet(); // beklenmez
     } catch (e) {
       if (mounted) setState(() => _hata = 'Seslendirilemedi: $e');
+    } finally {
+      _soru.cevaplaniyor = false;
     }
   }
 
   Future<void> _soyle(String s) async {
     if (mounted) setState(() => _cevap = s);
     await SesServisi.ornek.oku(s);
+  }
+
+  Widget _metinKutusu(BuildContext context, Widget yazi) {
+    if (!widget.kutulu) return Padding(padding: const EdgeInsets.only(top: 6), child: yazi);
+    final r = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: r.surface.withValues(alpha: 0.93), borderRadius: BorderRadius.circular(12)),
+      // Uzun cevapta kutu kameranın çoğunu kapatmasın: en çok 5 satır görünür, kalanı kaydırılır.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 120),
+        child: SingleChildScrollView(reverse: true, child: yazi),
+      ),
+    );
   }
 
   @override
@@ -278,11 +301,11 @@ class SoruDugmesiState extends State<SoruDugmesi> {
             valueListenable: _soru.canliMetin,
             builder: (context, metin, _) => metin.isEmpty && _hata == null && _cevap == null
                 ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(_hata ?? 'Anlaşılan: $metin${_cevap == null ? '' : '\n$_cevap'}',
-                        style: TextStyle(fontSize: 16, color: _hata != null ? Theme.of(context).colorScheme.error : null)),
-                  ),
+                : _metinKutusu(context, Text(_hata ?? 'Anlaşılan: $metin${_cevap == null ? '' : '\n$_cevap'}',
+                    style: TextStyle(
+                        fontSize: widget.kutulu ? 17 : 16,
+                        height: 1.3,
+                        color: _hata != null ? Theme.of(context).colorScheme.error : null))),
           ),
           if (_oneri != null)
             Padding(
