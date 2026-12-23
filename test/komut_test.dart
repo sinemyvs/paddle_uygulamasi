@@ -45,6 +45,8 @@ void main() {
       ('ışığı aç', Komut.isikAc), ('ışığı kapat', Komut.isikKapat), ('feneri söndür', Komut.isikKapat),
       ('üşü aç', Komut.isikAc), ('üşü kapat', Komut.isikKapat), ('kapağı nasıl açılır', null),
       ('tekrar içindekileri oku', null), ('içinde süt var mı', null), ('kaç kalori', null),
+      ('bilgileri aç', Komut.bilgiAc), ('bilgiler açılsın', Komut.bilgiAc), ('bilgileri göster', Komut.bilgiAc),
+      ('bilgileri kapat', Komut.bilgiKapat), ('bilgiyi gizle', Komut.bilgiKapat), ('bilgi ver', null),
     ]) {
       expect(kameraKomutu(s), k, reason: s);
     }

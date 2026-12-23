@@ -3,7 +3,7 @@
 import '../soru/soru_cevap.dart' show katla;
 import 'arama.dart' show aramaSozu;
 
-enum Komut { urunOku, urunlerim, yardim, ayarlar, anaSayfa, dinle, kaydet, soruSor, yanlis, yeniUrun, tekrar, eksik, isikAc, isikKapat, soyle, bul, aramaBitir }
+enum Komut { urunOku, urunlerim, yardim, ayarlar, anaSayfa, dinle, kaydet, soruSor, yanlis, yeniUrun, tekrar, eksik, isikAc, isikKapat, soyle, bul, aramaBitir, bilgiAc, bilgiKapat }
 
 List<String> _kelimeler(String metin) => katla(metin).split(' ');
 
@@ -37,6 +37,11 @@ Komut? kameraKomutu(String metin) {
     return Komut.tekrar;
   }
   if (bas('eksik')) return Komut.eksik;
+  // "Bilgileri aç" ışıktan önce bakılır: iki kelimelik "… aç" aşağıda ışık sayılıyor.
+  if (k.length <= 3 && bas('bilgi')) {
+    if (k.any((w) => RegExp(r'^(kapat|gizle)').hasMatch(w))) return Komut.bilgiKapat;
+    if (k.any((w) => RegExp(r'^(ac|goster)').hasMatch(w))) return Komut.bilgiAc;
+  }
   // "Işığı aç" çoğu kez "üşü aç" diye tanınıyor (12 denemenin 9'u). Bu ekranda açılıp kapanan tek şey ışık
   // olduğundan iki kelimelik "… aç" / "… kapat" ışık sayılır.
   final kapat = k.any((w) => RegExp(r'^(kapat|sondur)').hasMatch(w));

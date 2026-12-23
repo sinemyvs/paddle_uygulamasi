@@ -383,7 +383,6 @@ class _CanliSayfaState extends State<CanliSayfa> {
     if (_dinlenecek.isEmpty) return _oku('Henüz bir şey okunmadı.', sakla: true);
     _dinlenen = _dinlenecek;
     await _oku(_dinlenen);
-    _bitinceDinle();
   }
 
   void _konus() => _soruDugmesi.currentState?.dokun();
@@ -407,13 +406,13 @@ class _CanliSayfaState extends State<CanliSayfa> {
         : (canli, '');
   }
 
-  /// Ürün okundu: sıradaki adım söylenir, mikrofon kendiliğinden açılır.
+  /// Ürün okundu: sıradaki adım söylenir. Mikrofon kendiliğinden açılmaz; kullanıcı istemeden açılması
+  /// telefonda "kafasına göre açıyor" diye yakınılmıştı (23 Aralık 2026).
   Future<void> _bittiSoyle(String soz) async {
     if (!SesliSecim.acik(context)) {
       return _oku('$soz Dinle, Soru sor ya da Kaydet düğmesine basabilirsiniz.', sakla: true);
     }
-    await _oku('$soz Dinle, içindekileri oku, soru sor ya da kaydet diyebilirsiniz.', sakla: true);
-    await _bitinceDinle();
+    await _oku('$soz Konuşmak için kameraya bir kez dokunun.', sakla: true);
   }
 
   Future<void> _bitinceDinle() async {
@@ -428,8 +427,17 @@ class _CanliSayfaState extends State<CanliSayfa> {
     switch (kameraKomutu(metin)) {
       case Komut.dinle:
         await _dinle();
+        _bitinceDinle();
       case Komut.kaydet:
         await _kaydet();
+        _bitinceDinle();
+      case Komut.bilgiAc || Komut.bilgiKapat:
+        final ac = kameraKomutu(metin) == Komut.bilgiAc;
+        if (ac != _bilgiAcik) {
+          _bilgiDegistir();
+        } else {
+          await _oku(ac ? 'Bilgiler zaten açık.' : 'Bilgiler zaten kapalı.', sakla: true);
+        }
       case Komut.soruSor:
         await _oku('Sorunuzu söyleyin.', sakla: true);
         _bitinceDinle(); // beklenmez: düğme önce bu sözü bitirmeli
@@ -698,8 +706,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
     if (!mounted || !SesliSecim.acik(context)) {
       return _oku('$bas Soru sorabilir ya da Yeni ürün düğmesine basabilirsiniz.');
     }
-    await _oku('$bas Soru sorabilir ya da yeni ürün diyebilirsiniz.');
-    _bitinceDinle();
+    await _oku('$bas Soru sormak için kameraya bir kez dokunun.');
   }
 
   bool get _okunanVar => _satir.values.any((v) => v.$1.isNotEmpty);
@@ -1031,29 +1038,16 @@ class _CanliSayfaState extends State<CanliSayfa> {
 
   List<String> get _anaAlanlar => ['urun_adi', 'marka', 'gramaj', 'skt', 'fiyat', icindekilerAlani(_satir)];
 
-  /// Kamera altında hep görünen kısa durum: alerji uyarısı ve kaç bilginin okunduğu.
-  Widget _durumSatiri() {
+  /// Kamera altında hep görünen alerji uyarısı. Kaç bilginin okunduğu Bilgiler düğmesinde yazar: ayrı satır
+  /// kamerayı küçültüyordu.
+  Widget _durumSatiri() => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+        child: AlerjiBandi(alerjiUyarisi(alerjiBul(_satir, Ayarlar.ornek.alerjiler))),
+      );
+
+  String get _okunanSayisi {
     final ana = _anaAlanlar;
-    final okunan = ana.where((a) => _satir[a]!.$1.isNotEmpty).length;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        AlerjiBandi(alerjiUyarisi(alerjiBul(_satir, Ayarlar.ornek.alerjiler))),
-        Row(children: [
-          Flexible(
-            flex: 3,
-            child: Text('$okunan / ${ana.length} bilgi okundu', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 1,
-            child: ExcludeSemantics(
-              child: LinearProgressIndicator(value: okunan / ana.length, minHeight: 8, borderRadius: BorderRadius.circular(4)),
-            ),
-          ),
-        ]),
-      ]),
-    );
+    return '${ana.where((a) => _satir[a]!.$1.isNotEmpty).length} / ${ana.length} bilgi okundu';
   }
 
   /// Açılan bilgi listesi: Yanlış okudu, okunanlar, besin değerleri.
@@ -1081,6 +1075,15 @@ class _CanliSayfaState extends State<CanliSayfa> {
     setState(() => _bilgiAcik = !_bilgiAcik);
     HapticFeedback.selectionClick();
     _oku(_bilgiAcik ? 'Bilgiler açıldı.' : 'Bilgiler kapandı.', sakla: true);
+  }
+
+  /// Kırpılmış görüntüde çerçevenin yeri: çerçeve karenin tamamına göredir, ekranda kenarlar kesilir.
+  Rect _ekrandakiCerceve(CameraController k, Size alan) {
+    final oran = k.value.isInitialized ? k.value.aspectRatio : 16 / 9;
+    final o = math.max(alan.width / 1000, alan.height / (1000 * oran));
+    final g = 1000 * o, y = 1000 * oran * o;
+    final x0 = (alan.width - g) / 2, y0 = (alan.height - y) / 2;
+    return Rect.fromLTWH(x0 + cerceve.left * g, y0 + cerceve.top * y, cerceve.width * g, cerceve.height * y);
   }
 
   /// Kamera görüntüsü alanı boydan boya doldurur (kenarları kırpılır); alan büyüyüp küçülse de görüntü
@@ -1227,7 +1230,11 @@ class _CanliSayfaState extends State<CanliSayfa> {
               color: Colors.transparent,
               child: k == null
                   ? Center(child: _hata.isEmpty ? const CircularProgressIndicator() : Text(_hata))
-                  : LayoutBuilder(
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: LayoutBuilder(
                           builder: (context, alan) => Stack(
                               children: [
                                 Positioned.fill(child: _doluGoruntu(k)),
@@ -1270,11 +1277,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
                                     ),
                                   ),
                                 if (_cerceveAcik)
-                                  Positioned(
-                                    left: cerceve.left * alan.maxWidth,
-                                    top: cerceve.top * alan.maxHeight,
-                                    width: cerceve.width * alan.maxWidth,
-                                    height: cerceve.height * alan.maxHeight,
+                                  Positioned.fromRect(
+                                    rect: _ekrandakiCerceve(k, alan.biggest),
                                     child: Container(
                                       decoration: BoxDecoration(
                                         border: Border.all(color: Colors.yellowAccent, width: 3),
@@ -1285,6 +1289,8 @@ class _CanliSayfaState extends State<CanliSayfa> {
                               ],
                             ),
                         ),
+                      ),
+                    ),
               ),
             ),
           ),
@@ -1314,7 +1320,7 @@ class _CanliSayfaState extends State<CanliSayfa> {
               secili: secili == _bilgiYeri,
               simge: _bilgiAcik ? Icons.expand_less : Icons.expand_more,
               yazi: _bilgiAcik ? 'Bilgileri kapat' : 'Bilgiler',
-              aciklama: _bilgiAcik ? null : 'Okunanlar, içindekiler, besin değerleri',
+              aciklama: _okunanSayisi,
               renkler: Renk.yardim,
               dokun: () => _dugme(() async => _bilgiDegistir()),
             ),

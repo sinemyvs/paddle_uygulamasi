@@ -299,8 +299,11 @@ void main() {
     expect(File('${k.path}/urun_tablosu.csv').readAsStringSync(), once);
     expect(t.takeException(), isNull);
     // Listenin üstünde başlayan dokunuş düğme sayılmaz.
+    expect(find.text('0 / 6 bilgi okundu'), findsOneWidget); // Bilgiler düğmesinde yazar
+    await _cift(t, find.text('Bilgiler'));
+    await t.pump(const Duration(milliseconds: 400));
     s.sozler.clear();
-    final l = await t.startGesture(t.getCenter(find.text('0 / 6 bilgi okundu')));
+    final l = await t.startGesture(t.getCenter(find.text('Ürün bilgileri')));
     await t.pump(const Duration(milliseconds: 400));
     await l.moveTo(t.getCenter(find.text('Kaydet')));
     await t.pump(const Duration(milliseconds: 400));
